@@ -71,6 +71,71 @@ Agreed with the owner in chat on 2026-12-13, to be confirmed by the spike.
 | REDnode | Its own repo | What must run in the game's runtime |
 | REDbridge | Its own repo | Reading and writing game files |
 
+## Many levels, not one space
+
+Decided with the owner on 2026-12-13: cyberspace is **many separate levels**, each designed on its own, not one big space.
+
+| Why | |
+|---|---|
+| A level is a session | It is spawned on entry and removed on leaving, so only one exists at a time anyway |
+| The budget is per level | Points, colliders and the dome are sized for one level; one big space would have to stream |
+| Mods do not collide | Two authors' levels never need to agree on coordinates |
+| The editor follows | One file per level, one editor tab per file; a project holds as many as the author likes |
+
+A sense of one connected cyberspace comes from **links**: a marker in one level that takes V to an arrival in another.
+
+## A level file
+
+One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `models/` and are named by relative path. Positions are metres, Z up, as the game's; `yaw` is degrees about Z, 0 facing +Y.
+
+| Part | Fields |
+|---|---|
+| The level | `format`, `id` (stable, used by doors, links and quests), `name`, `notes` |
+| `ground` | `size` [x, y] in metres, `show` (`points`, `none`), `spacing` of its grid lines, `color`. Always walkable |
+| `look` | `tint`, `pointSize`, `density` (points per square metre, the level's default) |
+| `sky` | `top` and `horizon` colours, an optional `image`, `radius` |
+| `sun` | `shown`, `azimuth`, `elevation` (degrees), `size`, `color`, `strength` |
+| `objects[]` | `id`, `name`, `model`, `position`, `yaw`, `scale`, `show` (`points`, `solid`, `both`), `density` and `color` (each optional, over the level's), `walkable` (gets colliders), `motion` (optional: `kind` `spin`, `bob` or `pulse`, with `speed` and `amount`) |
+| `markers[]` | `id`, `kind`, `name`, `position`, `yaw`, and for a link `to` { `level`, `marker` } |
+
+### Markers
+
+| Kind | What it is |
+|---|---|
+| `arrival` | Where V appears. A level has at least one; the first is the default |
+| `exit` | A spot where V may jack out. With none, V may leave anywhere |
+| `waypoint` | A named spot other tools can point at, such as a quest's destination |
+| `link` | Takes V to an arrival in another level |
+
+**Quest pathing** (the owner, 2026-12-13; not designed): a quest destination in cyberspace is a level id and a marker id. In Night City the path leads to a chair or bath that opens that level (the quest's author picks which); inside, it resumes to the marker. So marker ids are stable and never reused.
+
+### Motion
+
+The owner's picture: sparse levels with prominent structures V moves between, and animated geometric objects standing for hacking defence systems. `motion` is the simple looping kind (a spin, a bob, a pulse), previewed in the editor. A prop with an animation of its own would come from EDGEfab; not designed.
+
+## The editor
+
+Phases that do not wait on the spike:
+
+| Phase | What |
+|---|---|
+| E1 | The level file, the level editor (one tab per level), and the side bar's Level, Models and Properties views |
+| E2 | The Desk, the Project view and the Library, as the other EDGE tools have them |
+| Later | Game Assets (the game's own meshes, through REDbridge), Add to Project (the bake), Play |
+
+The side bar:
+
+| View | Shows |
+|---|---|
+| Desk | Levels being worked on outside any project |
+| Project | The open WolvenKit project's levels |
+| Library | Levels kept for reuse, in the shared EDGE Library |
+| Level | The active level's parts: ground, sky, sun, its objects and its markers |
+| Models | The models beside the active level, to place |
+| Properties | The selected part's values |
+
+The level editor draws the ground, each object as points, as a solid, or both (the points sampled from the model's surface in the editor, with a count against the game's 262,144 a chunk), the sky dome and the sun, and the markers. An object is picked by a click, and moved, turned and sized with a handle or by its numbers. A switch shows the level close to the game's look (dark, glowing points) or plainly.
+
 ## Open questions
 
 1. Does V look different inside (the game swaps V for a cyberspace body)?
