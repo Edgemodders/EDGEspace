@@ -18,6 +18,7 @@ dist/nexus/**
 node_modules/**
 esbuild.mjs
 tsconfig.json
+tsconfig.webview.json
 **/*.vsix
 CLAUDE.md
 README.md

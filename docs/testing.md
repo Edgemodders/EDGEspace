@@ -10,12 +10,88 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Check | What |
 |---|---|
-| `npm run typecheck` | The extension's types |
-| `npm run build` | The bundle |
-| `npm test` | Unit tests in `test/` (2 at S0: the docs link, and every pack's `pack.json`) |
+| `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
+| `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
+| `npm test` | 47 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys and says what the page sent for each. Run `npm run build` first |
 
 ## Hand tests
 
-None yet in this repo. S0 has nothing to run by hand beyond the extension starting (F5, **Run EDGEspace**: the EDGEspace icon shows in the activity bar, and its Levels view links to the docs); not run.
+| Test | For | State |
+|---|---|---|
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Not run |
+| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Not run |
+
+Run both in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
+
+### E1: the level editor
+
+Needs: the sample level's folder, `test/fixtures/` in this repo, for its three models. Not run.
+
+1. Click the EDGEspace icon in the activity bar. The side bar shows six views in this order: Desk, Project, Library, Level, Models, Properties.
+2. In the Desk view, click **New Level**. Type `Test One` and press Enter. A tab named `test_one.edgespace.json` opens with a 3D view: a dark sky, a sun low over the horizon, a grid on the ground, a red wall round the ground's edge, and one yellow marker named Arrival at the middle.
+3. Look: does the ground read as a sparse grid of thin glowing lines, not as a field of dots?
+4. Look at the status strip at the bottom. It says `0 points, 0 chunks of 262,144` on the left, and `view` with a distance on the right.
+5. Drag with the left button: the view turns. Drag with the right button: it slides. Turn the wheel: it moves in and out, and the `view` distance changes. Zoom far out until the whole 2 km ground shows.
+6. Look: while you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off?
+7. Click **Frame all** in the tool bar. The whole ground fills the view.
+8. In the Models view, click **Add a Model File...** (the plus in the view's title). Pick `box.glb`, `pyramid.glb` and `ring.glb` from this repo's `test/fixtures/models`. The Models view lists the three files.
+9. Zoom in until the Arrival marker is near the middle of the view. In the Models view, click `box.glb`. A box of points, about 2 m across, appears at the middle of the view, on the ground. The Level view shows it under Objects, and the status strip's count is above 0.
+10. With the box selected, press F. The view moves to frame the box. Its points are coloured cyan at the foot and magenta at the top.
+11. In Properties, set **Scale** to `20` and press Enter. The box grows to 40 m, with 384,000 points. The status strip shows the box's own count, and Properties shows the same count under **Points**.
+12. In Properties, set **Points per square metre** to `200`. The count shows 1,048,576 points and says it is the most one object gets.
+13. Look: while the points were made, did the editor stay usable (the view still turned), with `Making points...` in the status strip?
+14. Clear **Points per square metre** (empty the box and press Enter). The count drops to the level's density.
+15. In Properties, set **Shown as** to `Solid`: the box is a lit solid and its points are gone. Set it to `Points and solid`: both show.
+16. Press W. A move handle shows on the box, with no up arrow (Snap to ground is on). Drag the box along the ground and let go. Properties shows the new position, with Z still 0.
+17. Press Ctrl+Z. The box goes back. Press Ctrl+Y: it moves again. The tab shows the unsaved dot.
+18. Press E and drag the ring: the box turns about the up axis, and **Turned, degrees** changes. Press R and drag a handle: the box changes size evenly, and **Scale** changes.
+19. Click **Snap to ground** to turn it off. Press W: the handle now has an up arrow. Lift the box. Turn the snap on again, move the box a little: it rests on the ground again.
+20. In Properties, set **Motion** to `Spin`. The box turns by itself. Click **Motion** in the tool bar: it stops. Click it again: it turns.
+21. Click **Cyberspace look** to turn it off. The points become flat dots in their own colours, the sky dims, and the ground is grey. Turn it on again.
+22. Look: with the look on, do the points glow against the dark, and does the look off show the same level plainly?
+23. Click **Add a Marker**, then **Link**. A purple ring named Link appears at the middle of the view, with `to no target` on its label. The Level view lists it under Markers.
+24. In Properties, type `test_one` into **Level id**, and the Arrival's id (shown under the Arrival marker's Properties as `Id: mk_...`) into **Arrival id**. The label reads `Link to Test One: Arrival`.
+25. Click the Arrival marker in the editor, then press Delete. A message says a level keeps at least one arrival. The marker stays.
+26. Click **Add a Zip Line**. A green line 200 m long appears from the middle of the view, with a ball at each end and its length on its label. The Level view lists it under Zip lines.
+27. Click one of its end balls, then press W. Drag the end onto the top of the box and let go. The end sits on the box's top (its Z in Properties is the box's height), and the label's length changed.
+28. In the Level view, right-click the zip line: **Rename...**, **Duplicate** and **Remove** are there. Choose **Duplicate**: a second zip line appears beside the first. Choose **Remove** on it: it goes.
+29. Click **Boundary** in the Level view. In Properties, set it to `Nothing`: the red wall goes and a thin line marks the ground's edge. Set it back to `Blackwall`.
+30. Look: is the Blackwall a tall translucent red wall with a pattern of glowing dots, seen from near, and still a clear red edge from far away?
+31. Click **Ground** in the Level view. Set **Size** to `16000` and `16000`. Click **Frame all**. The whole 16 km ground shows, and turning the view is as quick as before.
+32. Set the ground's X size to `20000`. A message says the size must be from 10 to 16000, and the size stays.
+33. Click **Sun**. Change **Bearing** and **Height**: the sun moves round and up. Untick **Shown**: it goes.
+34. Press Ctrl+S. The unsaved dot goes. Close the tab and click `Test One` in the Desk view. The level opens as it was, in the view you left it in.
+35. Open a second level (New Level, `Test Two`). Both tabs stay open; the Level, Models and Properties views follow the tab in front.
+36. Right-click the `Test One` tab's file in the Desk view, **Reveal in File Explorer**, and open its `.edgespace.json` in Notepad. Change `"format": 1` to `"format": 2` and save. In VS Code the editor shows a red line saying the file has a fault and the last good version is shown. Put `1` back and save: the line goes.
+
+### E2: the Desk, the Project view and the Library
+
+Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one is fine: an empty folder with an empty file named `Scratch.cpmodproj` and a `source` folder. The first Add to Library asks where the EDGE Library is, unless another EDGE tool has set it. Do E1 first: this test uses its `Test One` level, with the box in it. Not run.
+
+1. With no folder open (and no project open in REDcode, if REDcode is installed), look at the Project view. It says no WolvenKit project is open.
+2. In the Desk view, `Test One` and `Test Two` are listed, the one saved last on top, each with its count of objects.
+3. Right-click `Test One`: **Open**, **Add to Project**, **Duplicate...**, **Add to Library**, **Reveal in File Explorer**, **Copy Path** and **Remove from the Desk...** are there.
+4. Choose **Duplicate...**. The box offers `Test One copy`; press Enter. A new level opens, with the same box in it. Its Level view shows the id `test_one_copy`.
+5. Choose **Reveal in File Explorer** on the copy. Explorer shows `test_one_copy.edgespace.json`, with a `models` folder beside it holding the three GLB files.
+6. Choose **Add to Project** on `Test One`. A message says to open a WolvenKit project first.
+7. Open the scratch project's folder (File > Open Folder), and click the EDGEspace icon again. The Project view's title shows the project's name, and its text says the project has no levels yet.
+8. In the Desk view, choose **Add to Project** on `Test One`. A message says it is in the project, with its path under `source/raw/edgespace/test_one/`, and that it is not in the game yet. The Project view lists `Test One`; opening its row out shows its three model files.
+9. In Explorer, look in the project's `source/raw/edgespace/test_one`. It holds `test_one.edgespace.json` and a `models` folder with the three files. Nothing was written under `source/archive`.
+10. Choose **Add to Project** on `Test One` again. A question asks whether to replace the project's copy. Answer **Replace**.
+11. Click `Test One` in the Project view. The project's copy opens in the level editor; its tab's path is the project's.
+12. In the Desk view, choose **Add to Library** on `Test One`. If asked, pick where the EDGE Library goes. Then pick **New Folder...**, type `Levels/Tests`. A message says it is in the EDGE Library, in Levels/Tests, with its models. The Library view shows the folders Levels and Tests, and `Test One` in them with `v1`.
+13. Open `Test One` from the Desk, move the box, save. Choose **Add to Library** on it again. A question asks whether to replace the Library's copy. Answer **Replace**. The Library shows `v2`.
+14. In the Library view, right-click `Test One`: **Open**, **Add to Project**, **Copy to the Desk**, **Reveal in File Explorer**, **Copy Path** and **Remove from Library** are there.
+15. In the Desk view, choose **Remove from the Desk...** on `Test One` and confirm. It leaves the Desk (to the Recycle Bin). The Library's and the project's copies stay.
+16. In the Library view, choose **Copy to the Desk** on `Test One`. It is on the Desk again and opens, with the box where you moved it.
+17. In the Project view, choose **Remove from Project...** on `Test One` and confirm. It leaves the Project view, and its folder is gone from `source/raw/edgespace`.
+18. In the Library view, choose **Add to Project** on `Test One`. The Project view lists it again. The project's `source/library.json` has an entry with `"by": "edgespace"` and `"kind": "edgespace"`.
+19. Choose **Copy Path** on a row in each of the three views and paste into a text file: each is the full path of that level's `.edgespace.json`.
+20. Click **Refresh** in the title of each of the three views: the lists stay the same.
+21. Open the Command Palette and type `EDGEspace`. It lists New Level..., Open a Level..., Add a Model..., Add a Marker..., Add a Zip Line, Frame All, Add a Model File... and Open the Docs.
+22. In the Library view, choose **Remove from Library** on `Test One` and confirm. It leaves the Library. The Desk's and the project's copies stay.
+
+## The spike
 
 The spike's in-game steps (a point cloud of our own, a metal piece and a stand-in sun beside it, and the jack-in chair) are in the README of its project on the dev PC, `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike`, outside this repo; not run. Their results go into the [design](design.html).

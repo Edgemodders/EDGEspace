@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEspace/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: S0 repo set up">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: E1 and E2 built">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -18,18 +18,18 @@ A cyberspace world building tool for Cyberpunk 2077: levels in the look of the g
 **[Docs](https://edgemodders.github.io/EDGEspace/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: S0, the repo set up on 2026-12-13. Nothing is released and there is nothing to install yet.** The research and the direction are in [docs/design.md](docs/design.md): the game draws its cyberspace environments as point clouds kept in textures, a mod can write the same textures, and a level is entered as a session, not as a place on the map. A spike is testing the first of that in the game.
+> **Status: EDGEspace 0.1.0, the level editor and the side bar built on 2026-12-13, hand tests not run. Nothing is released and there is nothing to install yet; a level cannot be baked into the game yet.** The research and the direction are in [docs/design.md](docs/design.md): the game draws its cyberspace environments as point clouds kept in textures, a mod can write the same textures, and a level is entered as a session, not as a place on the map. A spike is testing the first of that in the game.
 
 ## Repo layout
 
 | Folder | What |
 |---|---|
-| `src/` | The VS Code extension (`edgemodders.edgespace`). At S0: the side bar view and a link to the docs |
+| `src/` | The VS Code extension (`edgemodders.edgespace`): the level file, the level editor and the side bar's views (Desk, Project, Library, Level, Models, Properties). `src/webview/` is the editor's page, drawn with three.js. Built, hand tests not run; nothing is baked into the game yet |
 | `packs/` | App packs for REDnode, each with its own version, changelog and Nexus page. `edgespace` is planned |
-| `test/` | Unit tests, `npm test` |
+| `test/` | Unit tests, `npm test`. `test/fixtures/` holds a sample level and three small models of our own |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEspace/ |
 | `nexus/` | The extension's Nexus Mods page source and upload settings (no page yet) |
-| `tools/` | `brand/` renders the banner, icon and badges; `release-notes.mjs` and `nexus-zip.mjs` serve the Release workflow; `release/readme-check.mjs` is shared with the other EDGE repos |
+| `tools/` | `brand/` renders the banner, icon and badges; `preview/` draws the level editor's page in headless Chrome, for a look without VS Code; `release-notes.mjs` and `nexus-zip.mjs` serve the Release workflow; `release/readme-check.mjs` is shared with the other EDGE repos |
 
 ## Build
 

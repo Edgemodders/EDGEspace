@@ -84,6 +84,20 @@ Decided with the owner on 2026-12-13: cyberspace is **many separate levels**, ea
 
 A sense of one connected cyberspace comes from **links**: a marker in one level that takes V to an arrival in another.
 
+## Levels are large
+
+The owner's picture (2026-12-13): a level is a wide exterior landscape, not an indoor space. Structures stand what looks like miles apart; V moves between them mostly by fast **zip lines**, walking only a little. A facility can be entered from the landscape, as buildings are in Night City.
+
+| Consequence | Direction |
+|---|---|
+| Size | A level is kilometres across. The game's world reaches about 16 km from its centre, which bounds a level |
+| The ground | Not a field of points per metre: over kilometres that is millions of points. The ground is drawn sparsely (lines, or a material that draws its own pattern); the points are spent on structures |
+| Far structures | Each structure needs a cheap far look (few points, or a glowing outline) and its full points only when V is near |
+| Streaming | Night City streams its content by sectors as V moves. A level spawned at run time has no sectors, so the in-game half streams it itself: each structure is brought in and taken out by V's distance. Baking a level into real sectors is the other route; it gives the engine's own streaming but fixes the level to one place in the world. Not decided; not tried |
+| A facility's inside | **A level swap** (decided with the owner on 2026-12-13): the inside is its own level, reached by a link at the door, and a link inside leads back out. Nothing has to stream. A seamless inside, streamed in near the door, is not planned |
+| The edge | A Blackwall bounds the landscape (the owner, 2026-12-13), reusing the game's own. Read from the game's files: the Voodoo Boys scene's Blackwall is one entity, `base\fx\meshes\cyberparticles\q110_blackwall.ent`, with 11 mesh parts: three wall layers, a floor strip, and close, far and distant extensions to each side, out to 1.3 km either way. It is drawn by a material of its own (`cyberparticles_blackwall.mt`) that makes its points from a size and a count, with no baked points, so it costs no point budget. One wall is straight and about 2.6 km wide; a level's four edges take four of them, or copies with the size changed. **Not tried** outside its quest |
+| Zip lines | Part of the level file: a line from one point to another that carries V fast. How V is moved along it in the game is not researched |
+
 ## A level file
 
 One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `models/` and are named by relative path. Positions are metres, Z up, as the game's; `yaw` is degrees about Z, 0 facing +Y.
@@ -91,12 +105,14 @@ One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `
 | Part | Fields |
 |---|---|
 | The level | `format`, `id` (stable, used by doors, links and quests), `name`, `notes` |
-| `ground` | `size` [x, y] in metres, `show` (`points`, `none`), `spacing` of its grid lines, `color`. Always walkable |
+| `ground` | `size` [x, y] in metres, `show` (`points`, `none`), `spacing` of its grid lines, `color`. Always walkable. Minimal by intent: a grid of sparse lines (the owner, 2026-12-13) |
+| `boundary` | `kind` (`blackwall`, `none`): what stands at the ground's four edges |
 | `look` | `tint`, `pointSize`, `density` (points per square metre, the level's default) |
 | `sky` | `top` and `horizon` colours, an optional `image`, `radius` |
 | `sun` | `shown`, `azimuth`, `elevation` (degrees), `size`, `color`, `strength` |
 | `objects[]` | `id`, `name`, `model`, `position`, `yaw`, `scale`, `show` (`points`, `solid`, `both`), `density` and `color` (each optional, over the level's), `walkable` (gets colliders), `motion` (optional: `kind` `spin`, `bob` or `pulse`, with `speed` and `amount`) |
 | `markers[]` | `id`, `kind`, `name`, `position`, `yaw`, and for a link `to` { `level`, `marker` } |
+| `zips[]` | `id`, `name`, `from` and `to` (positions), `speed` in metres a second, `twoWay` |
 
 ### Markers
 
@@ -108,6 +124,34 @@ One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `
 | `link` | Takes V to an arrival in another level |
 
 **Quest pathing** (the owner, 2026-12-13; not designed): a quest destination in cyberspace is a level id and a marker id. In Night City the path leads to a chair or bath that opens that level (the quest's author picks which); inside, it resumes to the marker. So marker ids are stable and never reused.
+
+### What happens at a marker: quest facts
+
+Decided with the owner on 2026-12-13. In Night City a quest's trigger area and marker are tied to a NodeRef, a named place baked into the world's sectors. A level spawned at run time has none. So the in-game half watches V's distance to each marker and, when V arrives, **sets a quest fact**; a quest waits on that fact, which is a condition the game's quests already have.
+
+| Point | Direction |
+|---|---|
+| The fact's name | Made from the level's id and the marker's id, such as `edgespace_<level>_<marker>`. Exact form not settled |
+| Who uses it | EDGEquest waits on it (a place in a cyberspace level becomes a wait on the fact); an EDGEdirector scene starts at it and is placed from the marker's position; links and exits use the same watcher |
+| How near is "at" | A radius per marker. Not in format 1 yet |
+| The marker V follows | A pin registered at the marker's world position at run time, as the Hong Kong map's script does. No road path applies inside a level |
+| Entering and leaving | Facts for V being inside a level at all, so a quest can tell |
+
+Not built and not tried. A `request` issue goes to EDGEquest once a level runs in the game.
+
+### A map of the level
+
+The owner's wish (2026-12-13): a map while inside a level, looking as the game's maps do (Night City's, Hong Kong's), with no special material. Not designed; what is known:
+
+| Point | State |
+|---|---|
+| A second map screen works | Proven by the Hong Kong map: its own model on the game's map screen, pins, V's marker, and the right map opening by where V stands |
+| The map's model | Can be made by the bake from the level itself: its structures as simple meshes in the game's map materials, the ground's outline, the Blackwall as its edge, zip lines as thin strips. EDGEmap's bake already turns models into map meshes |
+| Markers | Arrivals, exits, links and waypoints become map pins |
+| Lining up | A map and its place must share coordinates for V's marker and the pins to sit right. So every level uses one fixed spot in the world, chosen once |
+| Several maps installed | Each map mod replaces the game's menu list today (EDGEmap's open item). Levels' maps should go through EDGEmap's framework, not a second scheme |
+| Travel on the map | A click on an arrival's pin could take V there, as Hong Kong's does. Optional |
+| The map is an EDGEmap map | The owner's idea (2026-12-13): a level names an EDGEmap map as its map, and that map opens from the hub while V is inside the level. So the map is made and edited in EDGEmap, with its markers, districts and look, and EDGEspace only points at it. EDGEspace can write a first map from the level (its structures, edge and markers) for the author to refine. The level file gets a `map` field for the map's id; not in format 1 yet |
 
 ### Motion
 
@@ -135,6 +179,73 @@ The side bar:
 | Properties | The selected part's values |
 
 The level editor draws the ground, each object as points, as a solid, or both (the points sampled from the model's surface in the editor, with a count against the game's 262,144 a chunk), the sky dome and the sun, and the markers. An object is picked by a click, and moved, turned and sized with a handle or by its numbers. A switch shows the level close to the game's look (dark, glowing points) or plainly.
+
+## E1 and E2: built
+
+Built on 2026-12-13 in EDGEspace 0.1.0. The hand tests are in [Tests](testing.html), **not run**. Checked outside VS Code only: the unit tests, and the editor's page drawn in headless Chrome by `tools/preview` (three pictures, and a few clicks and keys).
+
+Nothing here writes game files or calls REDbridge or REDnode. Add to Project is a copy of the level's file and its models folder.
+
+### What the build settled
+
+Choices the design above left open. Each is small and can change.
+
+| Point | Choice |
+|---|---|
+| Ids | An object's is `obj_` and six random letters and digits, a marker's `mk_`, a zip line's `zip_`. Random and not counted, so a removed id does not come back (to 1 in 2 thousand million) and the file keeps no counter. A file written by hand may use any ids that are not repeated |
+| Arrivals | The file may have none while it is worked on (the editor says so); the editor does not remove the last one, or make it another kind |
+| Reach | "Within 8000 m of the origin horizontally" is read as X and Y each from -8000 to 8000, the ground's own limit |
+| `yaw` | Counter-clockwise seen from above; 0 faces +Y |
+| The sun | `azimuth` is a compass bearing (0 at +Y, 90 at +X); `size` is degrees across the sky |
+| `motion` | `spin`: `speed` degrees a second about Z, `amount` not used. `bob`: `amount` metres up and down, `speed` times a second. `pulse`: grows and shrinks by the share `amount`, `speed` times a second |
+| `scale` | One number, the same along all three axes |
+| An object's point colour | The model's vertex colours; else its texture, times its base colour; else its base colour when that is not plain white; else the object's `color`; else the level's tint |
+| An object's points | Its surface in the level (its model's area times its scale squared) times the density, at most 4 chunks (1,048,576). Seeded by its id, so they are the same each time |
+| The ground | Drawn as lines by its material, not as points, and not counted. `show` keeps the file's words: `points` shows the grid, `none` hides it |
+| The sky's `radius` | Kept in the file for the game. The editor draws the sky and the sun round the camera |
+| The boundary | The editor's Blackwall is a 45 m wall of its own drawing, not the game's entity |
+| On disk | A level has a folder of its own: `<name>/<name>.edgespace.json` with `models/` beside it. In a project that is `source/raw/edgespace/<name>/`; on the Desk and in the Library the same path inside an item folder `<name>.edgespace.asset` with an `asset.json` of kind `edgespace` |
+| The Desk | `%LOCALAPPDATA%\EDGEspace\desk` |
+| The project | REDcode's open project when REDcode is installed and has one; else the project round the level in front; else the open folder's. REDcode is not needed |
+| A link's target | Looked up among the levels kept beside the level, and the Desk's |
+
+### Code map
+
+Pure modules have no `vscode` import and are unit tested.
+
+| File | What |
+|---|---|
+| `src/model.ts` | Pure. The level file: its types, defaults, `newLevel`, `parseLevel` (faults name their field), `levelProblems`, ids, and the edits (`addObject`, `addMarker`, `addZip`, `duplicateItem`, `patchItem`, `removeItem`) |
+| `src/points.ts` | Pure. Point counts and chunks, the cap for one object, how many points a far object is drawn with, the sun's direction and size, a seeded source of numbers |
+| `src/viewState.ts` | Pure. The camera's view of each level, kept on this PC, never in the level file |
+| `src/levelFiles.ts` | Pure. A level on disk with its `models` folder: `copyLevel`, `keepModel`, `modelFiles`, the levels beside a level, a link's target in words |
+| `src/desk.ts` | Pure. The Desk's items: `asset.json`, new, duplicate, copy to the Desk, the version raised at a save |
+| `src/library.ts` | Pure. The EDGE Library: its root (`%APPDATA%\EDGE\library.json`), folders, items, Add to Library, the came-from note (`source/library.json`) |
+| `src/projectFiles.ts` | Pure. A project's levels: finding the project, listing, Add to Project (a copy) |
+| `src/editor.ts` | The custom editor `edgespace.editor` over `*.edgespace.json`, and the page's HTML with its content policy |
+| `src/session.ts` | One open level: its document, selection, the models and sky picture sent to the page, the page's messages. Every change is a document edit, so undo, redo and save are VS Code's. The hub knows the level in front |
+| `src/views.ts` | The Level view and the Models view |
+| `src/properties.ts` | The Properties view's host side |
+| `src/storeViews.ts` | The Desk, Project and Library views |
+| `src/storeCommands.ts` | Their commands: New Level, Open, Duplicate, Remove, Add to Project, Add to Library, Copy to the Desk, Reveal, Copy Path, Refresh |
+| `src/extension.ts` | Registers the views, the editor and the level's commands (Add a Model, Add a Marker, Add a Zip Line, Rename, Duplicate, Remove, Frame All) |
+| `src/webview/level.ts` | The editor's page (three.js): the scene, the camera, picking, the handles, the tool bar, the status strip, the messages |
+| `src/webview/shaders.ts` | Its materials: the ground's grid, the Blackwall, the sky, the sun, the points |
+| `src/webview/sampling.ts` | A model's surface turned into coloured points, a slice at a time |
+| `src/webview/props.ts` | The Properties form |
+| `src/webview/style.ts` | Both pages' styles |
+| `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |
+| `tools/preview/make-models.mjs` | Makes the three GLB models in `test/fixtures/models/` |
+| `test/fixtures/sample.edgespace.json` | The sample level: 3 km across, five structures, two zip lines |
+
+### Not built
+
+| What | State |
+|---|---|
+| The bake, Play, Game Assets, an MCP server | Later phases; no button stands in for them |
+| Refresh from Library | EDGEhack has it for a project's quickhacks; left out here. The came-from note is written, so it can be added |
+| A far look for a structure | The editor draws fewer points from afar; the game's far look is not designed |
+| A marker's radius, quest facts, the level's map | In the design above; not in format 1 |
 
 ## Open questions
 

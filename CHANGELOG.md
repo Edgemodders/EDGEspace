@@ -9,3 +9,15 @@ How to keep it (the Edgemodders convention):
 - Links are full URLs, since the same text goes to GitHub and Nexus.
 
 ## Unreleased
+
+**New**
+
+- The level file, `<name>.edgespace.json` (format 1): a ground up to 16 km a side, a boundary, a sky, a sun, objects, markers (arrival, exit, waypoint, link) and zip lines.
+- The level editor: a 3D view of a level, one tab per level. It draws the ground as a sparse grid, each object as points, as a solid or both, the sky and the sun, the Blackwall at the ground's edges, the markers and the zip lines.
+- Points are made from each model's surface in the editor, by a density in points per square metre. The status strip counts the level's points against the game's chunks of 262,144, and one object is held to 4 chunks.
+- A click selects an object, a marker or a zip line; Move, Rotate and Scale handles change it, with a snap to the ground. Delete removes, Ctrl+D duplicates, F frames the selection, Q, W, E and R switch the tool. Every change can be undone.
+- A Cyberspace look switch (dark, glowing points) and a Motion switch for the objects' spin, bob and pulse.
+- The side bar's Level view (the level's parts), Models view (the GLB files beside the level, to place) and Properties view (the selected part's values).
+- The Desk, for levels worked on outside a project: New Level, Open, Duplicate, Remove.
+- The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`. It does not make game files yet.
+- The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.

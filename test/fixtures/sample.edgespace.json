@@ -1,0 +1,150 @@
+{
+  "format": 1,
+  "id": "sample_reach",
+  "name": "Sample Reach",
+  "notes": "The sample level of the tests and of tools/preview: 3 km across, five structures hundreds of metres apart, two zip lines.",
+  "ground": {
+    "size": [3000, 3000],
+    "show": "points",
+    "spacing": 50,
+    "color": "#19f3ff"
+  },
+  "boundary": {
+    "kind": "blackwall"
+  },
+  "look": {
+    "tint": "#19f3ff",
+    "pointSize": 0.6,
+    "density": 2
+  },
+  "sky": {
+    "top": "#02030a",
+    "horizon": "#0a2238",
+    "radius": 4000
+  },
+  "sun": {
+    "shown": true,
+    "azimuth": 20,
+    "elevation": 9,
+    "size": 6,
+    "color": "#ff5a3c",
+    "strength": 1
+  },
+  "objects": [
+    {
+      "id": "obj_citadel",
+      "name": "Citadel",
+      "model": "models/box.glb",
+      "position": [0, 0, 0],
+      "yaw": 20,
+      "scale": 60,
+      "show": "both",
+      "walkable": true
+    },
+    {
+      "id": "obj_spire",
+      "name": "North spire",
+      "model": "models/pyramid.glb",
+      "position": [-900, 800, 0],
+      "yaw": 0,
+      "scale": 90,
+      "show": "points",
+      "density": 3,
+      "walkable": false
+    },
+    {
+      "id": "obj_gate",
+      "name": "East gate",
+      "model": "models/ring.glb",
+      "position": [1000, 300, 0],
+      "yaw": 60,
+      "scale": 70,
+      "show": "points",
+      "density": 6,
+      "walkable": false,
+      "motion": {
+        "kind": "spin",
+        "speed": 12,
+        "amount": 0
+      }
+    },
+    {
+      "id": "obj_vault",
+      "name": "South vault",
+      "model": "models/box.glb",
+      "position": [500, -1000, 0],
+      "yaw": 45,
+      "scale": 40,
+      "show": "solid",
+      "walkable": true
+    },
+    {
+      "id": "obj_beacon",
+      "name": "West beacon",
+      "model": "models/pyramid.glb",
+      "position": [-1100, -700, 0],
+      "yaw": 30,
+      "scale": 50,
+      "show": "points",
+      "density": 4,
+      "walkable": false,
+      "motion": {
+        "kind": "pulse",
+        "speed": 0.4,
+        "amount": 0.08
+      }
+    }
+  ],
+  "markers": [
+    {
+      "id": "mk_arrive",
+      "kind": "arrival",
+      "name": "Landing",
+      "position": [0, -220, 0],
+      "yaw": 0
+    },
+    {
+      "id": "mk_exit",
+      "kind": "exit",
+      "name": "Jack out",
+      "position": [120, -260, 0],
+      "yaw": 0
+    },
+    {
+      "id": "mk_spire",
+      "kind": "waypoint",
+      "name": "Spire foot",
+      "position": [-900, 660, 0],
+      "yaw": 180
+    },
+    {
+      "id": "mk_gate",
+      "kind": "link",
+      "name": "Gate",
+      "position": [1000, 300, 0],
+      "yaw": 60,
+      "to": {
+        "level": "deep_vault",
+        "marker": "mk_arrive"
+      }
+    }
+  ],
+  "zips": [
+    {
+      "id": "zip_spire",
+      "name": "Citadel to the spire",
+      "from": [0, 0, 120],
+      "to": [-900, 800, 180],
+      "speed": 60,
+      "twoWay": true
+    },
+    {
+      "id": "zip_gate",
+      "name": "Citadel to the gate",
+      "from": [0, 0, 120],
+      "to": [1000, 300, 175],
+      "speed": 80,
+      "twoWay": false
+    }
+  ]
+}

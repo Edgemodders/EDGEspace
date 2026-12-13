@@ -9,7 +9,9 @@ It is one of the Edgemodders repos, checked out side by side in `E:\Modding\Cybe
 - **Asked for by the owner on 2026-12-13:** the repo cloned and set up with the scaffolding every EDGE extension gets. The tool's idea, the owner's: start with a plane, add meshes, turn them into point clouds, set the sky dome and the sun, preview in the editor, add the level to the game and visit it.
 - **S0 done (2026-12-13), EDGEspace 0.0.1, not released:** the extension skeleton (the side bar's empty Levels view and **Open the Docs**), 2 unit tests, the Check, Release, Docs site and Verify publish tokens workflows, the brand (`tools/brand/`), the Nexus page source (`nexus/`, no page yet), `packs/` with its README and `packs/edgespace/pack.json` (`"unreleased": true`, no app), the docs site and the design (draft 0: the research and the direction).
 - **Where the work is now:** a spike, run from REDnode's session, in `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike` (outside every repo; its README has the steps): a test point cloud in the game's own format, packed as `zzz_cyberspace_spike.archive` and copied into the dev PC's game, and the **Jack-in spike** REDnode app (a netrunner chair and V's sitting poses), copied into the game's apps folder. **Its in-game half is not run** (the owner runs it). The offline half passed: the game's position texture decodes to plain XYZ, and a texture of our own points writes through REDbridge.
-- **Next:** the spike's in-game results, written into docs/design.md; then the level file and the phases, agreed with the owner before building.
+- **E1 and E2 built (2026-12-13), EDGEspace 0.1.0, hand tests not run** (docs/testing.md: E1 36 steps, E2 22 steps; docs/design.md, "E1 and E2: built"): the level file (format 1), the level editor (one tab per level, three.js), the Level, Models and Properties views, and the Desk, Project view and Library. Built by a background agent from EDGEmap's editor and EDGEhack's Desk and Library, checked by typecheck, build, 47 unit tests and the preview harness (`node tools/preview/preview.mjs`, screenshots in `tools/preview/out/`); nothing was run inside VS Code. Not built: Refresh from Library, the Library-inside-the-game check, a visual for `walkable`.
+- **Decided with the owner on 2026-12-13** (all in docs/design.md): many separate levels, each kilometres wide, with zip lines between far-apart structures; a minimal ground of sparse lines; a Blackwall at the edges, reusing the game's `q110_blackwall.ent`; a facility's inside is its own level, reached by a link (a level swap); arriving at a marker sets a quest fact, which EDGEquest waits on and EDGEdirector scenes start from; a level's map is an EDGEmap map it names, opened from the hub while V is inside; every level uses one fixed spot in the world.
+- **Next:** the owner's hand tests of E1 and E2 and the spike's in-game half; then the bake and the in-game half, agreed with the owner before building.
 - **Open on GitHub, for the owner:** the repo's social preview (upload `docs/assets/brand/social.png` in Settings > General); whether the organisation secrets `VSCE_PAT`, `OVSX_PAT` and `NEXUS_KEY` reach this repo (a session cannot list them); the Nexus pages (the extension's, and one per pack) when a first release is near.
 
 ## Safety
@@ -35,6 +37,26 @@ The same as REDnode's:
 - **Writing style:** plain, short sentences. Tables for comparisons and lists of facts. Mark anything unverified as unverified. Never "exposes" for a port or endpoint; always say how access is locked in the same place.
 - **Names:** REDnode already calls its sets of windows "spaces" (the launcher's Space row). A REDnode call for levels must not be named `spaces`.
 - **Requests to other repos** (REDnode for runtime calls, REDbridge for file reading and writing) go to that repo as a `request` issue with the shape that would work. Requests from other repos come here the same way: read open `request` issues at the start of a session.
+
+## Code map
+
+The extension at 0.1.0 (phases E1 and E2; the full table and what the build settled are in docs/design.md, "E1 and E2: built"). Pure modules have no `vscode` import and are unit tested: keep new logic there.
+
+| File | What |
+|---|---|
+| `src/model.ts` | Pure. The level file (format 1): types, defaults, `newLevel`, `parseLevel`, ids, and every edit (`addObject`, `addMarker`, `addZip`, `duplicateItem`, `patchItem`, `removeItem`) |
+| `src/points.ts` | Pure. Point counts, chunks of 262,144, the cap for one object, points drawn from afar, the sun's direction |
+| `src/viewState.ts` | Pure. Each level's camera view, kept on this PC |
+| `src/levelFiles.ts`, `src/desk.ts`, `src/library.ts`, `src/projectFiles.ts` | Pure. Levels on disk: a level's folder with its `models`, the Desk, the EDGE Library, a project's levels and Add to Project (a copy) |
+| `src/editor.ts`, `src/session.ts` | The custom editor `edgespace.editor` and one open level: every change is a document edit; the hub knows the level in front |
+| `src/views.ts`, `src/properties.ts` | The Level, Models and Properties views |
+| `src/storeViews.ts`, `src/storeCommands.ts` | The Desk, Project and Library views and their commands |
+| `src/extension.ts` | Registers it all, and the level's own commands |
+| `src/webview/level.ts`, `shaders.ts`, `sampling.ts` | The editor's page (three.js): the scene, picking and handles; the materials; a model's surface made into points |
+| `src/webview/props.ts`, `style.ts` | The Properties form; both pages' styles |
+| `tools/preview/` | `preview.mjs` draws the editor's page in headless Chrome or Edge (pictures in `tools/preview/out/`, and `--check` for a few clicks and keys); `make-models.mjs` makes the models in `test/fixtures/models/` |
+
+The page and the extension talk in messages (`session.ts`, `onMessage` and `post`; `level.ts`, the `message` listener). The page keeps no level of its own: it draws the last `doc` message. `src/webview` has its own `tsconfig.webview.json` (DOM types); `npm run typecheck` checks both.
 
 ## Tests
 
