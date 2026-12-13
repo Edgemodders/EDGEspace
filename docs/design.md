@@ -39,8 +39,10 @@ From CD Projekt RED's SIGGRAPH 2021 talk, "The Tech and Art of Cyberspaces in Cy
 | A cloud needs its reveal effect | No: it draws as soon as the entity is spawned |
 | Colours | A plain float colour texture works; the game's compressed format is not needed |
 | Points are walkable | No: points carry no collision. Walkable objects need colliders of their own |
-| A solid game mesh beside the points | Mikoshi's metal floor spawned and showed. Whether it hides points and reflects them: not reported |
-| A glowing mesh as a sun | The game's glowing cube showed 400 m away, spawned with `alwaysSpawned`. Glow and reflection: not reported |
+| A solid metal object beside the points | Works with the game's standard metal material (`engine\materials\metal_base.remt`) once its values are set: full metalness and low roughness give polished metal. With no values it is matte grey, as Mikoshi's floor mesh is by itself |
+| Reflections in polished metal | **The sun reflects; the points do not.** Likely because the material places points in the shader, where the game's reflections cannot see them (unverified). A shiny object mirrors the sky, the sun and other solids, never the clouds |
+| A solid hides points behind it | Not seen yet |
+| A glowing mesh as a sun | The game's glowing cube showed 400 m away, spawned with `alwaysSpawned`, with a halo and a reflection in metal. The halo is square because the mesh is a cube: a sun of our own is a disc or a sphere with a glowing material |
 | Far objects | A spawn 300 m or more from V times out unless it is `alwaysSpawned` |
 | The game's Blackwall entity | **Did not show** outside its scene, with its reveal started, and as a copy on the Default render layer. Its sound plays. Its material is not the clouds': it has a blended pass, and a texture named `VideoRT` (likely fed by a video the scene plays; unverified). Parked: the boundary is drawn as a cloud of our own |
 | How far away a mesh still draws (for a dome and a sun) | 400 m seen; further unverified |
