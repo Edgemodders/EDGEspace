@@ -20,7 +20,7 @@ As of 2026-12-13. Each phase ends with a hand test by the owner.
 | S0 Repo | Done 2026-12-13: the scaffold, the workflows, the brand, the folder for the app packs, and the research and direction in the design |
 | E1 The level editor | Built 2026-12-13 (EDGEspace 0.1.0), hand test not run: the level file, the editor with one tab per level, and the Level, Models and Properties views |
 | E2 Desk, Project, Library | Built 2026-12-13, hand test not run |
-| The spike | In progress: a point cloud of our own in the game's format is built; its in-game test is not run |
+| The spike | In progress: a point cloud of our own showed in the game on 2026-12-13; the game's Blackwall did not; the jack-in chair is not run |
 | The bake and the in-game half | Planned, after the spike: Add to Project making game files, entering and leaving a level, markers setting quest facts, the map |
 
 EDGEspace is not affiliated with CD Projekt RED. Source code and issues: [github.com/Edgemodders/EDGEspace](https://github.com/Edgemodders/EDGEspace)

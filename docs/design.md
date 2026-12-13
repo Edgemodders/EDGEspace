@@ -34,9 +34,16 @@ From CD Projekt RED's SIGGRAPH 2021 talk, "The Tech and Art of Cyberspaces in Cy
 |---|---|
 | A position texture is plain X, Y, Z per pixel in metres, local to the entity, Z up, alpha 1 | Read from the game's file, 2026-12-13 |
 | A float texture of our own points can be written through REDbridge with no texture importer | Written and read back, 2026-12-13 |
-| Our points draw in the game with the game's material | **Not run**: the spike's in-game half |
-| Solid objects hide points; points reflect in metal; a glowing mesh works as a sun | **Not run**: the same spike |
-| How far away a mesh still draws (for a dome and a sun) | Unverified |
+| Our points draw in the game with the game's material | **Seen in the game, 2026-12-13** (game 2.51): the spike's 262,144 points, in their colours, in place, with the material's shimmer |
+| What a cloud needs | An entity file whose mesh component has `numInstances` set (the cloud mesh is 64 quads; 4,096 instances draw 262,144 points). A bare mesh spawn with no instance count draws nothing. The game's own cloud entity draws outside its quest the same way |
+| A cloud needs its reveal effect | No: it draws as soon as the entity is spawned |
+| Colours | A plain float colour texture works; the game's compressed format is not needed |
+| Points are walkable | No: points carry no collision. Walkable objects need colliders of their own |
+| A solid game mesh beside the points | Mikoshi's metal floor spawned and showed. Whether it hides points and reflects them: not reported |
+| A glowing mesh as a sun | The game's glowing cube showed 400 m away, spawned with `alwaysSpawned`. Glow and reflection: not reported |
+| Far objects | A spawn 300 m or more from V times out unless it is `alwaysSpawned` |
+| The game's Blackwall entity | **Did not show** outside its scene, with its reveal started, and as a copy on the Default render layer. Its sound plays. Its material is not the clouds': it has a blended pass, and a texture named `VideoRT` (likely fed by a video the scene plays; unverified). Parked: the boundary is drawn as a cloud of our own |
+| How far away a mesh still draws (for a dome and a sun) | 400 m seen; further unverified |
 | The reveal and dissolve animations, V's cyberspace body, the post effects | Not researched |
 
 ## The direction
@@ -256,6 +263,6 @@ Pure modules have no `vscode` import and are unit tested.
 
 ## Next
 
-1. The spike's in-game half, and its results written here.
-2. The level file: what a level is made of on disk.
-3. The phases: a bake from one model, entering and leaving, the editor with its preview, the dome and the sun, the look.
+1. The rest of the spike: the jack-in chair (not run), and what was not reported (points hidden by and reflected in metal, the sun's glow).
+2. The owner's hand tests of E1 and E2.
+3. The bake, agreed with the owner first: a level's objects as position and colour textures, a copy of the cloud mesh and an entity file per chunk with its instance count; colliders for walkable objects; the boundary as a cloud of our own.
