@@ -41,7 +41,7 @@ From CD Projekt RED's SIGGRAPH 2021 talk, "The Tech and Art of Cyberspaces in Cy
 | Points are walkable | No: points carry no collision. Walkable objects need colliders of their own |
 | A solid metal object beside the points | Works with the game's standard metal material (`engine\materials\metal_base.remt`) once its values are set: full metalness and low roughness give polished metal. With no values it is matte grey, as Mikoshi's floor mesh is by itself |
 | Reflections in polished metal | **The sun reflects; the points do not.** Likely because the material places points in the shader, where the game's reflections cannot see them (unverified). A shiny object mirrors the sky, the sun and other solids, never the clouds |
-| A solid hides points behind it | Not seen yet |
+| A solid hides points behind it | Yes: a cactus of the game's world hid the cloud's points behind it (2026-12-13) |
 | A glowing mesh as a sun | The game's glowing cube showed 400 m away, spawned with `alwaysSpawned`, with a halo and a reflection in metal. The halo is square because the mesh is a cube: a sun of our own is a disc or a sphere with a glowing material |
 | Far objects | A spawn 300 m or more from V times out unless it is `alwaysSpawned` |
 | The game's Blackwall entity | **Did not show** outside its scene, with its reveal started, and as a copy on the Default render layer. Its sound plays. Its material is not the clouds': it has a blended pass, and a texture named `VideoRT` (likely fed by a video the scene plays; unverified). Parked: the boundary is drawn as a cloud of our own |
@@ -59,6 +59,7 @@ Agreed with the owner in chat on 2026-12-13, to be confirmed by the spike.
 | A level is a session, not a place | It is spawned in a reserved spot when V enters and removed when V leaves; V returns to where they were. An opaque dome hides Night City |
 | The way in | Not the hub's map list. A netrunner chair (the lighter route) or an ice bath (a deep dive, as the Voodoo Boys' scene) placed in the world, with a "Jack in" choice on it; a plain list of levels as the fallback and for testing |
 | Placing the chair | A cloned chair entity that EDGEbuilder can place, such as in V's apartment |
+| What the jack-in spike showed (2026-12-13) | The game's player poses play on V and V is given back. The ice tub pose carries its own climbing in and looked good with no tub at all. The chair poses face the right way on the game's netrunner chair but V floats above the seat, and V clips into the Voodoo Boys chair: a pose plays at V's feet, so each chair and pose pair needs its own height and place. V's first person view cannot look down at the seat |
 | Collision | Unseen box colliders from the plane and the solid models. The point cloud itself has none |
 
 ## From level to game
@@ -265,6 +266,6 @@ Pure modules have no `vscode` import and are unit tested.
 
 ## Next
 
-1. The rest of the spike: the jack-in chair (not run), and what was not reported (points hidden by and reflected in metal, the sun's glow).
+1. The way in, a second spike: a tub under the ice tub pose, or a chair with its height and place worked out, seen from outside.
 2. The owner's hand tests of E1 and E2.
 3. The bake, agreed with the owner first: a level's objects as position and colour textures, a copy of the cloud mesh and an entity file per chunk with its instance count; colliders for walkable objects; the boundary as a cloud of our own.
