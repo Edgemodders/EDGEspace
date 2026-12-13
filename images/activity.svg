@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+  <!-- HUD brackets, as the other EDGE tools' icons, around a cube drawn as points:
+       the EDGEspace activity bar icon. Monochrome, uses currentColor. -->
+  <path d="M3 8V3h5"/>
+  <path d="M21 16v5h-5"/>
+  <g fill="currentColor" stroke="none">
+    <!-- top face -->
+    <circle cx="12" cy="6.5" r="1"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="10.5" r="1"/>
+    <!-- sides -->
+    <circle cx="8.5" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/><circle cx="12" cy="14" r="1"/>
+    <circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="17.5" r="1"/>
+  </g>
+</svg>

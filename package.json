@@ -1,0 +1,94 @@
+{
+  "name": "edgespace",
+  "displayName": "EDGEspace",
+  "description": "Cyberspace world building for Cyberpunk 2077: turn models into point clouds, set a sky and a sun, bake the level and walk it in the game. In early development.",
+  "version": "0.0.1",
+  "publisher": "edgemodders",
+  "preview": true,
+  "pricing": "Free",
+  "license": "MIT",
+  "icon": "docs/assets/brand/icon.png",
+  "galleryBanner": {
+    "color": "#08090d",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Edgemodders/EDGEspace"
+  },
+  "homepage": "https://edgemodders.github.io/EDGEspace/",
+  "bugs": {
+    "url": "https://github.com/Edgemodders/EDGEspace/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "cyberpunk",
+    "cyberpunk 2077",
+    "cyberspace",
+    "point cloud",
+    "world building",
+    "modding",
+    "edgespace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "edgespace",
+          "title": "EDGEspace",
+          "icon": "images/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "edgespace": [
+        {
+          "id": "edgespace.levels",
+          "name": "Levels"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "edgespace.levels",
+        "contents": "EDGEspace is in early development: there is nothing to edit yet.\n[Read the plan](command:edgespace.openDocs)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "edgespace.openDocs",
+        "title": "Open the Docs",
+        "category": "EDGEspace",
+        "icon": "$(book)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
+    "nexus-zip": "node tools/nexus-zip.mjs",
+    "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
+    "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",
+    "release:notes": "node tools/release-notes.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "ovsx": "^1.3.0",
+    "typescript": "~5.9.3"
+  }
+}

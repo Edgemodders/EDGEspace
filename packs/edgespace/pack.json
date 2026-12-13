@@ -1,0 +1,10 @@
+{
+  "id": "edgespace",
+  "name": "EDGEspace for REDnode",
+  "version": "0.0.1",
+  "unreleased": true,
+  "rednode": ">=0.92.0",
+  "summary": "The in-game half of EDGEspace: takes V into a cyberspace level and back. Planned: no app yet.",
+  "guide": "https://edgemodders.github.io/EDGEspace/",
+  "apps": []
+}
