@@ -293,6 +293,11 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 | Size | Exterior levels need 5 km and more |
 | The horizon | A perceptible horizon, likely from a glow at the sky's foot meeting the floor |
 | A set sun | A sky whose sun has set below the horizon. Baked into the dome: cyberspace has no passing of time |
+| Hiding the dome's foot | The floor is drawn past the dome in every direction, so the dome's open underside is never seen |
+| Floors | A choice of floors is useful |
+| Moving through a large exterior | V does not run around on her body there: a floating camera avatar, and zip lines between points of interest placed in the level designer (in the game or in the editor). So a large exterior needs no walkable ground of its size |
+
+The sky: the game's sky hemisphere carries `base\materials\skybox.mt`, whose textures are `DiffuseDayTime` and `DiffuseNightTime`, so a baked sky is one texture of ours on the game's own dome. A glowing piece is `metal_base` with `EmissiveColor`, `EmissiveEV` and an `Emissive` texture (the game's round sun; our grid floor).
 
 ## Open questions
 
