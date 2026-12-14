@@ -259,6 +259,41 @@ Pure modules have no `vscode` import and are unit tested.
 | A far look for a structure | The editor draws fewer points from afar; the game's far look is not designed |
 | A marker's radius, quest facts, the level's map | In the design above; not in format 1 |
 
+## The way in and an open exterior: what the spikes found (2026-12-14)
+
+Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its README has each run. These are findings and the owner's wishes for the build plan, not a design yet.
+
+**The way in.** The owner wants the whole sequence built into EDGEspace; to talk through once the editor's tests start.
+
+| Step | Found |
+|---|---|
+| The tub | The pose's own tub is a chest freezer, `poor_refrigerator_c.mesh`. With the pose `player__sit_ice_tub__sit_around__01.workspot` (it climbs in and loops) V starts 0.80 m along the tub from its origin end, on its centre line, 0.05 m above its origin, facing along it. The owner uses this tub for now and would alter it for a new one |
+| The ice | The game's own piece, `npc_adds_ice_cubes__sim_bathtub.ent`, 1.08 m along the tub and 0.14 m up, turned 90°; its effect `enter_bathtub_effect`; the sound is the event `q110_sc_13_V_goes_in_bathtube_ice` |
+| The choice | A dialog choice near the tub, written into the game's dialog list by a script and taken with the game's own key. REDnode has no call for it yet |
+| The jumps | V snaps to the start spot, then to where the pose's entry begins. A fade to black around both hides them (1 s held after the pose starts) |
+| The transition | V carries the game's own effects, `warp_into_cyberspace` (the one the owner knows, a short screen swipe with sound) and `cyberspace_teleport`. The cloud's own `reveal_effect` after it is built, not seen yet |
+| The trip | In and out ran: the tub, a wait, the cover, V in the level, "Jack out", V back in the tub and out of it |
+
+**An open exterior.** The owner's aim: a large landscape with a horizon, a round sun and a sky dome, Night City hidden.
+
+| Piece | Found |
+|---|---|
+| A place to stand | An unseen solid ground of our own (one box collider, 4 km square) holds V 1.5 km and 3 km above the city |
+| Hiding Night City | Height alone does not: the city shows in the distance. A dome around the level does |
+| The sun | Phantom Liberty's glowing sphere, `ep1\lighting\emissive_sphere.mesh`, reads as a round sun |
+| The dome | The game's sky hemisphere and its inward-facing sphere both work as a dome up to 1.9 km. At 5 km the owner saw an opening below the dome creeping above the horizon, perhaps the dome tilted; not explained yet |
+| The game's own look | Cyberspace in the game is environment settings (fog, atmosphere, clouds, light, colour grading): `24h_cyberspace.env` and `.envparam` files. How one is applied to a place is not read |
+| Weather | REDnode's weather call does not work on game 2.51 |
+
+**For the build plan (the owner, 2026-12-14):**
+
+| Wish | Detail |
+|---|---|
+| A companion app in the game | A REDnode app beside the VS Code editor, where a level's look is designed live: the sun's size, style and colour; the floor's size, material and features (grid lines on or off, their colour and spacing); the sky's type, texture and features (stars, clouds) |
+| Size | Exterior levels need 5 km and more |
+| The horizon | A perceptible horizon, likely from a glow at the sky's foot meeting the floor |
+| A set sun | A sky whose sun has set below the horizon. Baked into the dome: cyberspace has no passing of time |
+
 ## Open questions
 
 1. Does V look different inside (the game swaps V for a cyberspace body)?
