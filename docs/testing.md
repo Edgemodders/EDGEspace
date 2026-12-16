@@ -105,7 +105,7 @@ Found, and what was done:
 
 | Step | Seen | Done |
 |---|---|---|
-| E1 7 | After Frame or F the arrival's label stayed where it was before the jump, about 160 px from its marker, until the view next moved | Fixed on main: labels were placed with the camera's matrices of the frame before (the renderer brings them up to date only when it draws); the page now does it before placing them. Typecheck and build pass; not seen in VS Code yet |
+| E1 7 | After Frame or F the arrival's label stayed where it was before the jump, about 160 px from its marker, until the view next moved | Fixed on main: labels were placed with the camera's matrices of the frame before (the renderer brings them up to date only when it draws); the page now does it before placing them. Checked again by script the same night on 0a13827: right after Frame all, and after F on the selected arrival, the label sits at its marker, and a picture 1.5 s later is the same |
 | E1 10 | The box's top reads white to pale lilac at 2 m, not magenta; at 40 m the magenta is clear | Open: the height colour of a small object |
 | E1 13 | "Making points..." showed for about 0.2 s at 1,048,576 points, too short to picture | The look's question stands for the owner; the step may need a heavier model |
 | E1 32 | The refusal names the field as `ground.size[0]` | Open: say "the ground's size" |
