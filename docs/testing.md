@@ -19,8 +19,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Test | For | State |
 |---|---|---|
-| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Not run |
-| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Not run |
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15, nothing failed outright; its five looks wait for the owner |
+| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15; steps 15, 17 and 22 stopped at their question |
 
 Run both in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
@@ -91,6 +91,32 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 20. Click **Refresh** in the title of each of the three views: the lists stay the same.
 21. Open the Command Palette and type `EDGEspace`. It lists New Level..., Open a Level..., Add a Model..., Add a Marker..., Add a Zip Line, Frame All, Add a Model File... and Open the Docs.
 22. In the Library view, choose **Remove from Library** on `Test One` and confirm. It leaves the Library. The Desk's and the project's copies stay.
+
+### E1 and E2: first run, by script (2026-12-15)
+
+Run by EDGEweb's session in a trial EDGEkit: EDGEspace 0.1.0 packed from a scratch clone at 9eaeca7, `EDGESPACE_DESK` and `EDGE_LIBRARY_CONFIG` on scratch folders, a scratch project, REDcode and REDbridge off. Real mouse drags, wheel and keys reached the page; the extension host's log had no error from EDGEspace. It was the editor's first run inside VS Code.
+
+| | Result |
+|---|---|
+| E1, 36 steps | All ran. 31 as expected or with small differences; the five looks (3, 6, 13, 22, 30) have pictures and wait for the owner; step 36 was done another way (the file changed by script, Reveal read in the menu and not pressed) |
+| E2, 22 steps | 19 ran as expected. Steps 15, 17 and 22 were stopped at their question, since they move files to the real Recycle Bin: each question showed with the right words. Step 5's Reveal was not pressed |
+
+Found, and what was done:
+
+| Step | Seen | Done |
+|---|---|---|
+| E1 7 | After Frame or F the arrival's label stayed where it was before the jump, about 160 px from its marker, until the view next moved | Fixed on main: labels were placed with the camera's matrices of the frame before (the renderer brings them up to date only when it draws); the page now does it before placing them. Typecheck and build pass; not seen in VS Code yet |
+| E1 10 | The box's top reads white to pale lilac at 2 m, not magenta; at 40 m the magenta is clear | Open: the height colour of a small object |
+| E1 13 | "Making points..." showed for about 0.2 s at 1,048,576 points, too short to picture | The look's question stands for the owner; the step may need a heavier model |
+| E1 32 | The refusal names the field as `ground.size[0]` | Open: say "the ground's size" |
+| E1 34 | The tool went back to Select from Move at a reopen | Open: decide whether the tool is kept |
+| E2 19 | The Project view's path starts with a lowercase drive letter | Open, small |
+| Tool bar | A button just clicked keeps a focus outline that looks like "on" (Snap to ground, Cyberspace look, Motion, Frame) | Open: the outline should not read as on |
+| Labels | The mouse wheel does nothing while the pointer is over a label | Open |
+| Points and solid | From straight above, a darker four-sided patch on the box's top | Open, not looked into |
+| New zip line, Link | They land at the middle of the view on the ground, which may be behind an object, so only the label shows | Open |
+| Library | `source/library.json` lists only the level's json under files, not its models | Open: to check against what the Library should hold |
+| Cyberspace look | Once read off when on was expected; not repeatable, possibly the script | Not followed |
 
 ## The spike
 

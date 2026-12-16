@@ -1151,6 +1151,11 @@ function tick(): void {
   needsRender = false;
   const t = clock.getElapsedTime();
 
+  // Labels are placed below, before the frame is drawn, so the camera's matrices must be this
+  // frame's own: the renderer only brings them up to date when it draws. Without this a label
+  // stayed where the frame before put it after a jump (Frame, F) until the view next moved.
+  camera.updateMatrixWorld();
+
   // The sky and the sun stay round the camera, so they are never cut off.
   sky.position.copy(camera.position);
   const dir = sun.userData.dir as THREE.Vector3 | undefined;
