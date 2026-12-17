@@ -101,6 +101,14 @@ Run by EDGEweb's session in a trial EDGEkit: EDGEspace 0.1.0 packed from a scrat
 | E1, 36 steps | All ran. 31 as expected or with small differences; the five looks (3, 6, 13, 22, 30) have pictures and wait for the owner; step 36 was done another way (the file changed by script, Reveal read in the menu and not pressed) |
 | E2, 22 steps | 19 ran as expected. Steps 15, 17 and 22 were stopped at their question, since they move files to the real Recycle Bin: each question showed with the right words. Step 5's Reveal was not pressed |
 
+The owner's answers to the looks, from EDGEweb's results page (2026-12-16):
+
+| Look | Question | Answer |
+|---|---|---|
+| E1 3 | Does the ground read as a sparse grid of thin glowing lines, not as a field of dots? | Yes |
+| E1 6 | While you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off? (stills at 3.51 km, 19.7 km and 60 km) | Yes |
+| E1 13, 22, 30 | | No answer yet |
+
 Found, and what was done:
 
 | Step | Seen | Done |
