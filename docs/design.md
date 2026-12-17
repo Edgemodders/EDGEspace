@@ -299,6 +299,19 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 
 **No sun or atmosphere of the game's (the owner, 2026-12-15):** a cyberspace level should have none of the normal game environment's sun and atmosphere, or have it in total darkness, so the level brings its own sun and light. Seen the same day: by day the game's exposure makes a sky dome blinding, so a dome alone is not enough. Read from the game's types (not tried): an environment is a `worldEnvironmentAreaParameters` file (`.envparam`) whose settings include the sun's and moon's colour and size (`LightAreaSettings`), the sky's colour, skylight and stars (`AtmosphereAreaSettings`), the exposure's limits (`ExposureAreaSettings`), fog and clouds. The game applies one to a place in three ways: a `worldEnvAreaNotifier` on a trigger area node in a sector (the file, a priority, fade distances, blend times), a quest node (`questPlayEnv_NodeType`: enable, the file, a blend time), and as a weather state of the world. Only `worldTriggerAreaNode` carries notifiers, so there is no entity to spawn for it: a level would bring a sector with one trigger area around it and an environment file of its own, which fits a baked level at a fixed place. The game's own cyberspace files (`24h_cyberspace_v002.envparam` and the rest) are the starting point.
 
+**A designed horizon (the owner, 2026-12-17):** the game's natural light will not give the artificial look wanted, so the sky gets a band of colours at the horizon that the author designs: the band's height, the number of colours, each colour's own height, and how it blends into the next (how abruptly). A reasonable default: dark midnight blue or black overhead, and a sunset band from deep purple through reds and orange to yellow at the horizon. Other combinations must be possible, such as black to deep blue to purple only, for a lower sunset.
+
+Proposed shape, not agreed, for the next level format (format 1's sky has `top`, `horizon`, `radius` and `image`):
+
+| Field | Meaning |
+|---|---|
+| `sky.top` | The colour overhead, above the band |
+| `sky.band` | A list of stops, from the horizon upward. Each has `color`, `height` (how far up this colour reaches, in degrees above the horizon) and `soft` (0 a hard edge into the next colour, 1 a blend over the whole of its height) |
+| `sky.brightness` | One number for the whole sky, apart from its colours |
+| Presets | Sunset (yellow, orange, red, deep purple, then the top), Low sunset (purple, deep blue, then black), and the author's own, kept with the level |
+
+The editor draws the band live on its sky; the bake writes it into the dome's texture, which is what the spike's `tools/make_sky.py` already does for one fixed sky; the in-game companion would change it in place. The two colours of format 1 (`top`, `horizon`) read as a band of one stop.
+
 The sky: the game's sky hemisphere carries `base\materials\skybox.mt`, whose textures are `DiffuseDayTime` and `DiffuseNightTime`, so a baked sky is one texture of ours on the game's own dome. A glowing piece is `metal_base` with `EmissiveColor`, `EmissiveEV` and an `Emissive` texture (the game's round sun; our grid floor).
 
 ## Open questions
