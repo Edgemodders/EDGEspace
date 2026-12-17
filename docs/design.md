@@ -309,6 +309,8 @@ Proposed shape, not agreed, for the next level format (format 1's sky has `top`,
 | `sky.band` | A list of stops, from the horizon upward. Each has `color`, `height` (how far up this colour reaches, in degrees above the horizon) and `soft` (0 a hard edge into the next colour, 1 a blend over the whole of its height) |
 | `sky.brightness` | One number for the whole sky, apart from its colours |
 | Presets | Sunset (yellow, orange, red, deep purple, then the top), Low sunset (purple, deep blue, then black), and the author's own, kept with the level |
+| `sun.direction`, `sun.height` | The sun prop is placed where the author wants it in the sky: its compass direction and its height, which may be below zero, so it can sit halfway under the horizon (the floor hides the lower part) |
+| `sky.sunBloom` | Optional (the owner, 2026-12-17): the band is brighter where the sun is. Off, the band is the same all the way round. On, it has a `strength`, a `width` (how far round the horizon it reaches) and a `height`, and it follows the sun's direction |
 
 The editor draws the band live on its sky; the bake writes it into the dome's texture, which is what the spike's `tools/make_sky.py` already does for one fixed sky; the in-game companion would change it in place. The two colours of format 1 (`top`, `horizon`) read as a band of one stop.
 
