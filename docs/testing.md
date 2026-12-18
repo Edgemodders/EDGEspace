@@ -125,6 +125,7 @@ Found, and what was done:
 | New zip line, Link | They land at the middle of the view on the ground, which may be behind an object, so only the label shows | Open |
 | Library | `source/library.json` lists only the level's json under files, not its models | Open: to check against what the Library should hold |
 | Cyberspace look | Once read off when on was expected; not repeatable, possibly the script | Not followed |
+| The sun below the horizon (a check by script on 2026-12-17, at 0a13827) | The sun's height takes 0, -2 and -10 and refuses -91 with a message, and undo steps back. But the disc is never cut by the ground: it stays a whole circle and only moves down, at -10 a whole disc below the horizon. The Level view's row says "-10° up"; the field is "Height, degrees" while the message says `sun.elevation`; the toast cuts the message short | Open: the owner wants a sun that can sit half under the horizon, so the part below must be hidden (nothing solid is drawn there: the ground is a sparse grid). With the polish, after the remaining looks |
 
 ## The spike
 
