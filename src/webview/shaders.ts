@@ -155,8 +155,11 @@ export function sunMaterial(): THREE.ShaderMaterial {
     uniforms: { color: { value: new THREE.Color(0xff5a3c) }, strength: { value: 1 }, glow: { value: 1 } },
     vertexShader: `
       varying vec2 vUv;
+      varying float vAbove;
       void main() {
         vUv = uv;
+        // How far this spot of the card is above the eye's own level: the sky's horizon is there.
+        vAbove = (modelMatrix * vec4(position, 1.0)).z - cameraPosition.z;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         gl_Position.z = gl_Position.w * 0.999998;
       }`,
@@ -164,7 +167,11 @@ export function sunMaterial(): THREE.ShaderMaterial {
       uniform vec3 color;
       uniform float strength, glow;
       varying vec2 vUv;
+      varying float vAbove;
       void main() {
+        // A sun set below the horizon: what is under the horizon is hidden, disc and halo alike,
+        // as a ground that reaches the horizon would hide it.
+        if (vAbove < 0.0) discard;
         float r = length(vUv - 0.5) * 8.0;
         float disc = smoothstep(1.0, 0.92, r);
         float halo = exp(-max(r - 1.0, 0.0) * 1.6) * (1.0 - smoothstep(3.2, 4.0, r));
