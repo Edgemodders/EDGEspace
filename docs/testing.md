@@ -139,7 +139,7 @@ EDGEfx's button states were taken as they are on 2026-12-19 (58ab327; `src/webvi
 | Keyboard focus | A 1 px outline set 2 px off the button, in the theme's focus colour. The REDnode HUD theme's focus colour is the same yellow, so there focus and "on" share a colour (the ring is set off from the button); in Default Light Modern it is blue |
 | Properties | The one button a waypoint's form has, Remove the marker, is red at rest and yellow when pointed at; its click flashed while the button was still in the page |
 | Cannot be used | Not testable: no button was disabled |
-| A light theme | The accent turned dark olive and the pointed-at fill near white on the always-dark tool bar, hard to read. Fixed in 79b09da: the level's page keeps the bright accent and its own dark for the fills in light themes too. Not seen since |
+| A light theme | The accent turned dark olive and the pointed-at fill near white on the always-dark tool bar, hard to read. Fixed in 79b09da: the level's page keeps the bright accent and its own dark for the fills in light themes too. Checked again by script at 8de8d09 in Default Light Modern: the level page's buttons read the same as in the REDnode HUD theme (yellow border and text, the dark faint fill); the Properties form keeps the theme's darker accent, as meant. Its Remove button was not pointed at in that run |
 
 Also seen: Remove the marker removes at once with no question (Undo brings it back). The owner's look ("Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on?") is open.
 
