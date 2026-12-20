@@ -127,6 +127,22 @@ Found, and what was done:
 | Cyberspace look | Once read off when on was expected; not repeatable, possibly the script | Not followed |
 | The sun below the horizon (a check by script on 2026-12-17, at 0a13827) | The sun's height takes 0, -2 and -10 and refuses -91 with a message, and undo steps back. But the disc is never cut by the ground: it stays a whole circle and only moves down, at -10 a whole disc below the horizon. The Level view's row says "-10° up"; the field is "Height, degrees" while the message says `sun.elevation`; the toast cuts the message short | Open: the owner wants a sun that can sit half under the horizon, so the part below must be hidden (nothing solid is drawn there: the ground is a sparse grid). Built on 2026-12-18 at the owner's word, ahead of the polish: the sun's card is cut at the eye's own level, where the sky's horizon is (its shader drops what lies below), and the row reads "10° below the horizon". Typecheck, build and the 47 automated tests pass. Checked by script on 2026-12-18 on that build: at 0 the upper half of the disc rests on the horizon line with the halo cut on the same line, at -2 a small cap with a faint glow, at -10 nothing; the rows read "0° up", "2° below the horizon", "10° below the horizon"; from 11.7 km out and tilting down the half disc stays on the sky's horizon band and the cut never crosses the ground. The owner's look at the pictures is open. The message's field name and the cut toast stay with the polish |
 
+### The buttons' shared states: checked by script (2026-12-19)
+
+EDGEfx's button states were taken as they are on 2026-12-19 (58ab327; `src/webview/buttons.ts`, `tools/take-buttons.mjs`), at the owner's word for every EDGE tool. EDGEweb's session checked them by script that night on that build, in the REDnode HUD theme:
+
+| Step | Result |
+|---|---|
+| Pointed at | Border and text turn the accent yellow with a faint fill, and go back when the pointer leaves |
+| Clicked | `hit` is added at the click and removed 108 ms later, with the stronger fill; afterwards the button is at rest with no outline, though it has the focus |
+| On and off | Snap to ground, Cyberspace look and Motion: yellow border and text while on, plain grey while off |
+| Keyboard focus | A 1 px outline set 2 px off the button, in the theme's focus colour. The REDnode HUD theme's focus colour is the same yellow, so there focus and "on" share a colour (the ring is set off from the button); in Default Light Modern it is blue |
+| Properties | The one button a waypoint's form has, Remove the marker, is red at rest and yellow when pointed at; its click flashed while the button was still in the page |
+| Cannot be used | Not testable: no button was disabled |
+| A light theme | The accent turned dark olive and the pointed-at fill near white on the always-dark tool bar, hard to read. Fixed in 79b09da: the level's page keeps the bright accent and its own dark for the fills in light themes too. Not seen since |
+
+Also seen: Remove the marker removes at once with no question (Undo brings it back). The owner's look ("Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on?") is open.
+
 ## The spike
 
 The spike's in-game steps (a point cloud of our own, a metal piece and a stand-in sun beside it, and the jack-in chair) are in the README of its project on the dev PC, `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike`, outside this repo; not run. Their results go into the [design](design.html).
