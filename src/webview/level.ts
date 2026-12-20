@@ -42,7 +42,11 @@ const MARKER_HINTS: Record<MarkerKind, string> = {
 // ---- page
 
 const style = document.createElement("style");
-style.textContent = LEVEL_CSS + BUTTONS_CSS;
+// The level's page is dark whatever the theme, so the shared button states get the bright accent
+// and this page's own dark to mix their fills with, in light themes too (there the accent would turn
+// dark olive and the pointed-at fill near white, on the dark tool bar).
+const LEVEL_BUTTONS = "\nbody.level, body.level.vscode-light, body.level.vscode-high-contrast-light { --edge-accent: #fcee0a; --vscode-editor-background: #08090d; }\n";
+style.textContent = LEVEL_CSS + BUTTONS_CSS + LEVEL_BUTTONS;
 wireButtons();
 document.head.appendChild(style);
 document.body.innerHTML = `
