@@ -7,6 +7,7 @@ import {
 } from "../model";
 import { CHUNK_POINTS, MOST_OBJECT_POINTS, chunkCount, countText, distanceText } from "../points";
 import { PROPS_CSS } from "./style";
+import { BUTTONS_CSS, wireButtons } from "./buttons";
 
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void };
 const vscode = acquireVsCodeApi();
@@ -29,7 +30,8 @@ interface Show {
 }
 
 const style = document.createElement("style");
-style.textContent = PROPS_CSS;
+style.textContent = PROPS_CSS + BUTTONS_CSS;
+wireButtons();
 document.head.appendChild(style);
 const root = document.createElement("div");
 document.body.appendChild(root);

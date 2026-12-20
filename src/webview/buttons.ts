@@ -1,0 +1,65 @@
+// EDGEfx's button states, taken as they are from its media/buttons.css by tools/take-buttons.mjs.
+// Do not edit here: change EDGEfx's file and take it again. The states: yellow when pointed at, a
+// stronger fill while pressed and for 100 ms on each click (.hit, a script's click too), .on for what
+// is switched on, faded when it cannot be used.
+
+export const BUTTONS_CSS = `
+/* How EDGEfx's buttons answer, in a file of its own so another EDGE tool can take it as it is. It styles the
+   states only, so each tool keeps its own shapes. It needs --edge-accent, the HUD's yellow.
+
+   The button says one thing: it was pressed, at once. The theme is flat, so it says so by fill and border, with no
+   shadow and nothing that moves. What the press started is told elsewhere: progress in a notification.
+
+   | State           | Shows                                              | Set by                                 |
+   | pointed at      | accent border and text, a faint fill               | CSS                                    |
+   | pressed         | a stronger fill; the main button's goes darker     | CSS while it is held, and .hit for     |
+   |                 |                                                    | 100 ms on each click, a script's too   |
+   | on              | accent border and text stay, such as on what plays | .on                                    |
+   | cannot be used  | faded, no hover                                    | disabled                               |
+
+   The script for .hit, once per page:
+
+     document.addEventListener('click', (e) => {
+       const b = e.target.closest('button');
+       if (!b || b.disabled) return;
+       b.classList.add('hit');
+       setTimeout(() => b.classList.remove('hit'), 100);
+     }); */
+:root { --edge-accent: #fcee0a; }
+body.vscode-light, body.vscode-high-contrast-light { --edge-accent: #7a6b00; }
+
+button:hover:not(:disabled), select:hover {
+  border-color: var(--edge-accent); color: var(--edge-accent);
+  background-color: color-mix(in srgb, var(--edge-accent) 12%, var(--vscode-editor-background));
+}
+/* The main button keeps its own colour: its words must stay readable on it. */
+button.main:hover:not(:disabled) {
+  color: var(--vscode-button-foreground); border-color: var(--edge-accent); background-color: var(--vscode-button-hoverBackground);
+  box-shadow: 0 0 0 1px var(--edge-accent);
+}
+
+button.on { border-color: var(--edge-accent); color: var(--edge-accent); }
+button.main.on { color: var(--vscode-button-foreground); box-shadow: 0 0 0 1px var(--edge-accent); }
+
+button:active:not(:disabled), button.hit:not(:disabled) {
+  border-color: var(--edge-accent); color: var(--edge-accent);
+  background-color: color-mix(in srgb, var(--edge-accent) 32%, var(--vscode-editor-background));
+}
+button.main:active:not(:disabled), button.main.hit:not(:disabled) {
+  color: var(--vscode-button-foreground); box-shadow: 0 0 0 1px var(--edge-accent);
+  background-color: color-mix(in srgb, #000 35%, var(--vscode-button-background));
+}
+
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+`;
+
+/** The script for .hit, once per page, as the CSS's header gives it. */
+export function wireButtons(): void {
+  document.addEventListener("click", (e) => {
+    const b = (e.target as Element | null)?.closest?.("button");
+    if (!b || (b as HTMLButtonElement).disabled) return;
+    b.classList.add("hit");
+    setTimeout(() => b.classList.remove("hit"), 100);
+  });
+}

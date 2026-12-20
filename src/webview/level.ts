@@ -18,6 +18,7 @@ import { FARTHEST, NEAREST } from "../viewState";
 import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial, wallMaterial } from "./shaders";
 import { ModelPart, SampleJob, meshArea, samplePoints } from "./sampling";
 import { LEVEL_CSS } from "./style";
+import { BUTTONS_CSS, wireButtons } from "./buttons";
 
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void; getState(): any; setState(s: unknown): void };
 const vscode = acquireVsCodeApi();
@@ -41,7 +42,8 @@ const MARKER_HINTS: Record<MarkerKind, string> = {
 // ---- page
 
 const style = document.createElement("style");
-style.textContent = LEVEL_CSS;
+style.textContent = LEVEL_CSS + BUTTONS_CSS;
+wireButtons();
 document.head.appendChild(style);
 document.body.innerHTML = `
 <canvas id="view" tabindex="0"></canvas>

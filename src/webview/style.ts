@@ -9,11 +9,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #08090d; fon
 #overlay > * { position: absolute; left: 0; top: 0; will-change: transform; }
 #toolbar { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; pointer-events: none; }
 #toolbar .set { display: flex; gap: 2px; align-items: center; padding: 3px; background: rgba(8, 9, 13, 0.86); border: 1px solid #262c3d; pointer-events: auto; position: relative; }
-#toolbar button { background: transparent; color: #d7dbe6; border: 1px solid transparent; padding: 4px 9px; font: inherit; cursor: pointer; white-space: nowrap; }
-#toolbar button:hover { border-color: rgba(25, 243, 255, 0.7); color: #19f3ff; }
-#toolbar button.on { background: rgba(25, 243, 255, 0.14); border-color: rgba(25, 243, 255, 0.7); color: #19f3ff; }
-#toolbar button.primary { border-color: rgba(252, 238, 10, 0.6); color: #fcee0a; }
-#toolbar button.primary:hover { background: rgba(252, 238, 10, 0.14); border-color: #fcee0a; color: #fcee0a; }
+#toolbar button { padding: 4px 9px; font: inherit; cursor: pointer; white-space: nowrap; }
+:where(#toolbar) button { background: transparent; color: #d7dbe6; border: 1px solid transparent; }
+:where(#toolbar) button.primary { border-color: rgba(252, 238, 10, 0.6); color: #fcee0a; }
 #toolbar kbd { font: inherit; opacity: 0.55; margin-left: 5px; }
 #kinds { position: absolute; left: 0; top: 100%; margin-top: 4px; display: flex; flex-direction: column; min-width: 230px; padding: 3px; background: rgba(8, 9, 13, 0.96); border: 1px solid #262c3d; z-index: 5; }
 #kinds button { text-align: left; }
@@ -54,8 +52,7 @@ textarea { min-height: 60px; resize: vertical; }
 .row .axis { display: flex; align-items: center; gap: 4px; }
 .row .axis span { color: var(--vscode-descriptionForeground); }
 input[type=color] { width: 44px; height: 26px; padding: 0; border: 1px solid var(--vscode-input-border, transparent); background: none; flex: none; }
-button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: none; padding: 4px 10px; font: inherit; cursor: pointer; flex: none; }
-button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid transparent; padding: 3px 9px; font: inherit; cursor: pointer; flex: none; }
 button.danger { margin-top: 16px; color: var(--vscode-errorForeground); background: transparent; border: 1px solid var(--vscode-errorForeground); }
 .checks label { display: flex; align-items: center; gap: 6px; margin: 8px 0 3px; color: var(--vscode-foreground); }
 .hint { color: var(--vscode-descriptionForeground); margin: 6px 0; }
