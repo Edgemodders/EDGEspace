@@ -108,6 +108,8 @@ The owner's answers to the looks, from EDGEweb's results page (2026-12-16):
 | E1 3 | Does the ground read as a sparse grid of thin glowing lines, not as a field of dots? | Yes |
 | E1 6 | While you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off? (stills at 3.51 km, 19.7 km and 60 km) | Yes |
 | E1 13, 22, 30 | | No answer yet |
+| The sun below the horizon (2026-12-18's check) | Does a sun set to the horizon show as half a disc resting on the horizon line? | Yes (2026-12-20) |
+| The buttons' shared states (2026-12-19's check) | Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on? | Yes (2026-12-20) |
 
 Found, and what was done:
 
