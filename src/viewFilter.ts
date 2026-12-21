@@ -54,7 +54,7 @@ export class ViewFilter {
   async ask(): Promise<void> {
     const typed = await vscode.window.showInputBox({
       title: "Filter",
-      prompt: "Words that must all be in the name or the path, in any order. Leave it empty to clear the filter.",
+      prompt: "Words that must all be in the name or in the names of its folders here, in any order. Leave it empty to clear the filter.",
       placeHolder: "Filter...",
       value: this.text,
     });

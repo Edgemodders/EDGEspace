@@ -159,7 +159,7 @@ As expected on all five: the funnel "Filter..." in the header, the box holding t
 | 4 | Project: a level once opened by a filter stayed open under the next filter and after Clear | The same mend |
 | 5 | Level: an error in the extension host's log ("Failed to resolve tree node for element 1/group:zips") when a level came to the front with a filter on and its selection hidden by the filter | Mended in 68dd3de: a row the filter hides is not shown from the editor's selection |
 
-A second look by script on 68dd3de the same night: the four mends hold on screen (26 things as expected), and four more points came out, mended in 6099596 and not seen since:
+A second look by script on 68dd3de the same night: the four mends hold on screen (26 things as expected), and four more points came out, mended in 6099596. A third look that night found all 17 checks as expected: the Desk and the Library hide every row for "edgespace", "asset" and "space" and still find a level by its id; Models keeps its welcome text and button in a level with no models; five filters are still on after Reload Window and after a restart on the same folder, and nothing is left in the workspace's state once they are cleared.
 
 | | Seen | Done |
 |---|---|---|
