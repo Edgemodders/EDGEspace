@@ -93,36 +93,36 @@
       {
         "view": "edgespace.desk",
         "contents": "Levels you work on outside a project wait here, until you add them to one.\n[New Level](command:edgespace.newLevel)\n[Open the Docs](command:edgespace.openDocs)",
-        "when": "!edgespace.filtered.desk"
+        "when": "!edgespace.filterHides.desk"
       },
       {
         "view": "edgespace.project",
-        "when": "!edgespace.projectOpen && !edgespace.filtered.project",
+        "when": "!edgespace.projectOpen && !edgespace.filterHides.project",
         "contents": "No WolvenKit project is open. Open a project's folder, or a project in REDcode, to see its levels here."
       },
       {
         "view": "edgespace.project",
-        "when": "edgespace.projectOpen && !edgespace.filtered.project",
+        "when": "edgespace.projectOpen && !edgespace.filterHides.project",
         "contents": "This project has no levels yet. EDGEspace looks for them in source/raw/edgespace/<name>/<name>.edgespace.json.\nAdd to Project on a level in the Desk view or the Library view copies one here, with its models."
       },
       {
         "view": "edgespace.library",
         "contents": "Levels you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on a level in the Desk view puts one here, with its models. The first time, it asks where the Library goes.\n[About the EDGE Library](https://edgemodders.ai/wiki/library.html)",
-        "when": "!edgespace.filtered.library"
+        "when": "!edgespace.filterHides.library"
       },
       {
         "view": "edgespace.level",
         "contents": "Open a level to see its parts here.\n[New Level](command:edgespace.newLevel)",
-        "when": "!edgespace.filtered.level"
+        "when": "!edgespace.filterHides.level"
       },
       {
         "view": "edgespace.models",
-        "when": "!edgespace.hasLevel && !edgespace.filtered.models",
+        "when": "!edgespace.hasLevel && !edgespace.filterHides.models",
         "contents": "Open a level to see the models beside it here."
       },
       {
         "view": "edgespace.models",
-        "when": "edgespace.hasLevel && !edgespace.filtered.models",
+        "when": "edgespace.hasLevel && !edgespace.filterHides.models",
         "contents": "This level has no models yet. They are GLB files, kept in the models folder beside the level's file.\n[Add a Model File...](command:edgespace.models.addFile)"
       }
     ],

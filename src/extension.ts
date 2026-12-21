@@ -77,6 +77,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!sel || !levelTree.visible) return;
     const node: LevelNode =
       sel.kind === "object" || sel.kind === "marker" || sel.kind === "zip" ? { kind: sel.kind, id: sel.id } : { kind: "part", part: sel.kind };
+    if (!level.shows(node)) return;
     void levelTree.reveal(node, { select: true, focus: false }).then(undefined, () => {});
   });
 

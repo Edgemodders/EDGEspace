@@ -8,6 +8,7 @@ import { filterMessage, filterWords, matchesWords } from "./filterText";
 
 export class ViewFilter {
   private text = "";
+  private hides = false;
   /** The view it marks, set once the tree view is made. */
   view?: { message?: string };
 
@@ -26,6 +27,11 @@ export class ViewFilter {
     return filterWords(this.text);
   }
 
+  /** The words as typed, for a row's id: a row gets a new one under each filter. */
+  get key(): string {
+    return this.words.join(" ");
+  }
+
   /** True when a row with these texts (its name, its path) stays. */
   keeps(...texts: (string | undefined)[]): boolean {
     return matchesWords(this.words, texts);
@@ -34,6 +40,10 @@ export class ViewFilter {
   /** The view tells how many of its rows stayed, each time it lists them. */
   count(shown: number, total: number): void {
     if (this.view) this.view.message = this.on ? filterMessage(this.text, shown, total, this.what) : undefined;
+    // The view's welcome text is held back only when the filter is what emptied it: a view with
+    // nothing of its own still says so, and still offers its buttons.
+    const hides = this.on && total > 0;
+    if (hides !== this.hides) void vscode.commands.executeCommand("setContext", `edgespace.filterHides.${this.id}`, (this.hides = hides));
   }
 
   /** Filter...: asks for the words, with the ones in place to change. An empty answer clears it. */
@@ -56,7 +66,7 @@ export class ViewFilter {
   private set(text: string): void {
     this.text = text.trim();
     void vscode.commands.executeCommand("setContext", `edgespace.filtered.${this.id}`, this.on);
-    if (!this.on && this.view) this.view.message = undefined;
+    if (!this.on) this.count(0, 0);
     this.refresh();
   }
 }

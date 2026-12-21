@@ -2,7 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { filterMessage, filterWords, matchesWords } from "../src/filterText";
+import { filterMessage, filterPath, filterWords, matchesWords } from "../src/filterText";
 
 const root = path.resolve(__dirname, "..");
 
@@ -21,6 +21,17 @@ test("every typed word is required, in any order, in the name or the path", () =
   assert.equal(matchesWords(filterWords("tow"), texts), true);
 });
 
+test("a path is read below the view's own folder and without its ending", () => {
+  // The folders above the view (the Desk's own place, the user's name) are in every row's path.
+  assert.equal(filterPath("C:\\Users\\data\\AppData\\Local\\EDGEspace\\desk\\neon_tower\\neon_tower.edgespace.json", "C:\\Users\\data\\AppData\\Local\\EDGEspace\\desk"), "neon_tower/neon_tower");
+  assert.equal(filterPath("source/raw/edgespace/vault/vault.edgespace.json"), "source/raw/edgespace/vault/vault");
+  assert.equal(filterPath("ring.glb"), "ring");
+  // A file outside the root is read by its name alone.
+  assert.equal(filterPath("D:/elsewhere/ring.glb", "C:/desk"), "ring");
+  assert.equal(matchesWords(filterWords("glb"), [filterPath("ring.glb")]), false);
+  assert.equal(matchesWords(filterWords("json"), ["Data Fortress", filterPath("data_fortress.edgespace.json")]), false);
+});
+
 test("no words keeps every row, and a missing text is skipped", () => {
   assert.equal(matchesWords([], ["anything"]), true);
   assert.equal(matchesWords(["a"], [undefined, "Arrival"]), true);
@@ -31,7 +42,7 @@ test("the message says how many stayed, or that the filter emptied the list", ()
   assert.equal(filterMessage("neon", 2, 5, "levels"), 'Filter "neon": 2 of 5 levels shown.');
   assert.equal(filterMessage("zzz", 0, 5, "levels"), 'The filter "zzz" hides all 5 levels. Clear the Filter to see them.');
   assert.equal(filterMessage("zzz", 0, 1, "levels"), 'The filter "zzz" hides all 1 levels. Clear the Filter to see it.');
-  assert.equal(filterMessage("zzz", 0, 0, "levels"), 'Filter "zzz" is on. There is nothing here to filter.');
+  assert.equal(filterMessage("zzz", 0, 0, "levels"), 'Filter "zzz" is on.');
 });
 
 test("every browsing view has Filter... and Clear the Filter in its header, and Properties has none", () => {
@@ -47,7 +58,7 @@ test("every browsing view has Filter... and Clear the Filter in its header, and 
     assert.ok(title.some((m) => m.command === `edgespace.${v}.filter` && m.when === `view == edgespace.${v}`), `${v}: the funnel is in the header`);
     assert.ok(title.some((m) => m.command === `edgespace.${v}.clearFilter` && m.when.includes(`edgespace.filtered.${v}`)), `${v}: Clear shows only while it is on`);
     // A welcome text would say the view is empty while it is the filter that emptied it.
-    for (const w of pkg.contributes.viewsWelcome.filter((x: { view: string }) => x.view === `edgespace.${v}`)) assert.ok(String(w.when).includes(`!edgespace.filtered.${v}`), `${v}: the welcome text waits`);
+    for (const w of pkg.contributes.viewsWelcome.filter((x: { view: string }) => x.view === `edgespace.${v}`)) assert.ok(String(w.when).includes(`!edgespace.filterHides.${v}`), `${v}: the welcome text waits`);
   }
   assert.equal(commands.some((c) => c.command.startsWith("edgespace.properties.") && /filter/i.test(c.command)), false);
   assert.equal(commands.some((c) => /search|find/i.test(c.title)), false, "no Search and no Find: there is nothing beyond names to search");

@@ -13,6 +13,7 @@ import { LibraryItem, itemOfFile, libraryConfigFile, libraryItems, readLibraryRo
 import { ProjectLevel, findProject, projectLevels, projectName } from "./projectFiles";
 import type { LevelFile } from "./model";
 import type { ViewFilter } from "./viewFilter";
+import { filterPath } from "./filterText";
 
 const OPEN = "edgespace.openLevel";
 
@@ -69,7 +70,7 @@ export class DeskView implements vscode.TreeDataProvider<DeskNode> {
     // Empty, the view shows its welcome text.
     if (node) return [];
     const all = deskItems();
-    const kept = all.filter((i) => !this.filter || this.filter.keeps(i.level?.name, path.basename(i.folder), i.file));
+    const kept = all.filter((i) => !this.filter || this.filter.keeps(i.level?.name, path.basename(i.folder)));
     this.filter?.count(kept.length, all.length);
     return kept.map((item) => ({ kind: "desk", item }));
   }
@@ -196,14 +197,14 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     if (node?.kind === "projectLevel") {
       // A level kept for one of its models shows only the models that match.
       const whole = !f || this.keptWhole.has(node.entry.file);
-      return node.entry.models.filter((file) => whole || f.keeps(path.basename(file), file)).map((file) => ({ kind: "projectModel", file, parent: node.entry.file }));
+      return node.entry.models.filter((file) => whole || f.keeps(filterPath(path.basename(file)))).map((file) => ({ kind: "projectModel", file, parent: node.entry.file }));
     }
     if (node) return [];
     const dir = this.where();
     // Empty, the view's welcome text says the project has no level and where they are looked for.
     const all = dir ? projectLevels(dir) : [];
-    this.keptWhole = new Set(all.filter((e) => !f || f.keeps(e.level?.name, e.rel, e.file)).map((e) => e.file));
-    const kept = all.filter((e) => this.keptWhole.has(e.file) || e.models.some((file) => f!.keeps(path.basename(file), file)));
+    this.keptWhole = new Set(all.filter((e) => !f || f.keeps(e.level?.name, path.basename(path.dirname(e.file)))).map((e) => e.file));
+    const kept = all.filter((e) => this.keptWhole.has(e.file) || e.models.some((file) => f!.keeps(filterPath(path.basename(file)))));
     f?.count(kept.length, all.length);
     return kept.map((entry) => ({ kind: "projectLevel", entry }));
   }
@@ -220,8 +221,9 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
       return item;
     }
     const e = node.entry;
-    const row = levelRow(`project:${e.file}`, e.file, e.level, e.error, e.level ? "edgespace.project.level" : "edgespace.project.broken");
-    if (e.models.length) row.collapsibleState = this.filter?.on && !this.keptWhole.has(e.file) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+    const forModel = !!this.filter?.on && !this.keptWhole.has(e.file);
+    const row = levelRow(forModel ? `project:${e.file}:for:${this.filter!.key}` : `project:${e.file}`, e.file, e.level, e.error, e.level ? "edgespace.project.level" : "edgespace.project.broken");
+    if (e.models.length) row.collapsibleState = forModel ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     row.tooltip = `${row.tooltip ?? ""}\nIn the project: ${e.rel}`;
     return row;
   }
@@ -288,7 +290,7 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
     if (!node) {
       // The folders are drawn from the levels kept, so the tree stays and empty folders go.
       const all = libraryItems(root);
-      this.items = all.filter((i) => !this.filter || this.filter.keeps(i.asset.name, i.level?.name, i.place, i.file));
+      this.items = all.filter((i) => !this.filter || this.filter.keeps(i.asset.name, i.level?.name, i.place, path.basename(i.folder)));
       this.filter?.count(this.items.length, all.length);
     }
     if (node?.kind === "item") return [];

@@ -8,6 +8,7 @@ import { MARKER_NAMES, MarkerKind, PartKind, Selection, zipLength } from "./mode
 import { modelFiles, modelsDir } from "./levelFiles";
 import { distanceText } from "./points";
 import type { ViewFilter } from "./viewFilter";
+import { filterPath } from "./filterText";
 
 export type LevelNode =
   | { kind: "part"; part: "level" | "ground" | "boundary" | "sky" | "sun" }
@@ -51,11 +52,11 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   private textsOf(node: LevelNode): (string | undefined)[] {
     const level = this.hub.active?.level;
     if (!level) return [];
-    if (node.kind === "part") return [node.part === "level" ? level.name || "Level" : { ground: "Ground", boundary: "Boundary", sky: "Sky", sun: "Sun" }[node.part], node.part === "level" ? level.id : undefined, node.part === "sky" ? level.sky.image : undefined];
+    if (node.kind === "part") return [node.part === "level" ? level.name || "Level" : { ground: "Ground", boundary: "Boundary", sky: "Sky", sun: "Sun" }[node.part], node.part === "level" ? level.id : undefined, node.part === "sky" && level.sky.image ? filterPath(path.basename(level.sky.image)) : undefined];
     if (node.kind === "group") return [GROUPS[node.group]];
     if (node.kind === "object") {
       const o = level.objects.find((x) => x.id === node.id);
-      return [o?.name, node.id, o?.model];
+      return [o?.name, node.id, o?.model ? filterPath(path.basename(o.model)) : undefined];
     }
     if (node.kind === "marker") {
       const m = level.markers.find((x) => x.id === node.id);
@@ -63,6 +64,16 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
     }
     const z = level.zips.find((x) => x.id === node.id);
     return [z?.name || "Zip line", node.id];
+  }
+
+  /** True when the filter leaves this row in the view: a selection in the editor is shown only then. */
+  shows(node: LevelNode): boolean {
+    const f = this.filter;
+    if (!f?.on) return true;
+    if (node.kind === "part") return f.keeps(...this.textsOf(node));
+    if (node.kind === "group") return f.keeps(GROUPS[node.group]) || this.rowsOf(node.group).length > 0;
+    const group = node.kind === "object" ? "objects" : node.kind === "marker" ? "markers" : "zips";
+    return this.rowsOf(group).some((n) => n.kind !== "part" && n.kind !== "group" && n.id === node.id);
   }
 
   /** A group's rows the filter keeps: all of them when the group's own name matches. */
@@ -126,7 +137,8 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
       const count = node.group === "objects" ? level.objects.length : node.group === "markers" ? level.markers.length : level.zips.length;
       const item = new vscode.TreeItem(GROUPS[node.group], count ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
       item.id = `group:${node.group}`;
-      item.description = count ? String(count) : undefined;
+      const kept = this.filter?.on ? this.rowsOf(node.group).length : count;
+      item.description = !count ? undefined : kept === count ? String(count) : `${kept} of ${count}`;
       item.contextValue = `edgespace.group.${node.group}`;
       return item;
     }
@@ -203,7 +215,7 @@ export class ModelsView implements vscode.TreeDataProvider<ModelNode> {
     const file = this.hub.active?.file;
     if (node || !file) return [];
     const all = modelFiles(file);
-    const kept = all.filter((model) => !this.filter || this.filter.keeps(path.basename(model), model));
+    const kept = all.filter((model) => !this.filter || this.filter.keeps(filterPath(path.basename(model))));
     this.filter?.count(kept.length, all.length);
     return kept.map((model) => ({ kind: "modelFile", model }));
   }
