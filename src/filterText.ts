@@ -22,13 +22,13 @@ export function filterPath(file: string, root?: string): string {
   const r = root ? root.replace(/\\/g, "/").replace(/\/+$/, "") : "";
   if (r && p.toLowerCase().startsWith(`${r.toLowerCase()}/`)) p = p.slice(r.length + 1);
   else if (r) p = p.split("/").pop() ?? p;
-  return p.replace(/(\.edgespace\.json|\.[a-z0-9]+)$/i, "");
+  return p.replace(/(\.edgespace\.(json|asset)|\.[a-z0-9]+)$/i, "");
 }
 
 /** What a view's message says while its filter is on: how many stayed, or that the filter emptied it. */
-export function filterMessage(text: string, shown: number, total: number, what: string): string {
+export function filterMessage(text: string, shown: number, total: number, what: string): string | undefined {
+  if (!total) return undefined;
   const typed = `"${text.trim()}"`;
-  if (!total) return `Filter ${typed} is on.`;
   if (!shown) return `The filter ${typed} hides all ${total} ${what}. Clear the Filter to see ${total === 1 ? "it" : "them"}.`;
   return `Filter ${typed}: ${shown} of ${total} ${what} shown.`;
 }

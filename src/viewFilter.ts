@@ -16,8 +16,12 @@ export class ViewFilter {
    * @param id the view's short name, as in its commands and its context key (`edgespace.filtered.<id>`)
    * @param what what the view lists, in the plural, for its message ("levels")
    * @param refresh draws the view again
+   * @param kept where the words are kept between windows: the workspace's own state
    */
-  constructor(readonly id: string, private readonly what: string, private readonly refresh: () => void) {}
+  constructor(readonly id: string, private readonly what: string, private readonly refresh: () => void, private readonly kept?: vscode.Memento) {
+    this.text = String(kept?.get(`edgespace.filter.${id}`) ?? "").trim();
+    if (this.on) void vscode.commands.executeCommand("setContext", `edgespace.filtered.${id}`, true);
+  }
 
   get on(): boolean {
     return this.words.length > 0;
@@ -65,6 +69,7 @@ export class ViewFilter {
 
   private set(text: string): void {
     this.text = text.trim();
+    void this.kept?.update(`edgespace.filter.${this.id}`, this.text || undefined);
     void vscode.commands.executeCommand("setContext", `edgespace.filtered.${this.id}`, this.on);
     if (!this.on) this.count(0, 0);
     this.refresh();

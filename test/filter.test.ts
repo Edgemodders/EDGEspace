@@ -26,6 +26,10 @@ test("a path is read below the view's own folder and without its ending", () => 
   assert.equal(filterPath("C:\\Users\\data\\AppData\\Local\\EDGEspace\\desk\\neon_tower\\neon_tower.edgespace.json", "C:\\Users\\data\\AppData\\Local\\EDGEspace\\desk"), "neon_tower/neon_tower");
   assert.equal(filterPath("source/raw/edgespace/vault/vault.edgespace.json"), "source/raw/edgespace/vault/vault");
   assert.equal(filterPath("ring.glb"), "ring");
+  // A level's own folder on the Desk and in the Library.
+  assert.equal(filterPath("neon_tower.edgespace.asset"), "neon_tower");
+  assert.equal(matchesWords(filterWords("edgespace"), ["Neon Tower", filterPath("neon_tower.edgespace.asset")]), false);
+  assert.equal(matchesWords(filterWords("asset"), ["Neon Tower", filterPath("neon_tower.edgespace.asset")]), false);
   // A file outside the root is read by its name alone.
   assert.equal(filterPath("D:/elsewhere/ring.glb", "C:/desk"), "ring");
   assert.equal(matchesWords(filterWords("glb"), [filterPath("ring.glb")]), false);
@@ -42,7 +46,8 @@ test("the message says how many stayed, or that the filter emptied the list", ()
   assert.equal(filterMessage("neon", 2, 5, "levels"), 'Filter "neon": 2 of 5 levels shown.');
   assert.equal(filterMessage("zzz", 0, 5, "levels"), 'The filter "zzz" hides all 5 levels. Clear the Filter to see them.');
   assert.equal(filterMessage("zzz", 0, 1, "levels"), 'The filter "zzz" hides all 1 levels. Clear the Filter to see it.');
-  assert.equal(filterMessage("zzz", 0, 0, "levels"), 'Filter "zzz" is on.');
+  // A view with nothing of its own gets no line: VS Code shows a view's welcome text only without one.
+  assert.equal(filterMessage("zzz", 0, 0, "levels"), undefined);
 });
 
 test("every browsing view has Filter... and Clear the Filter in its header, and Properties has none", () => {

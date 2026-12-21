@@ -51,11 +51,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   // Each browsing view's Filter: the funnel in its header, and Clear the Filter while it is on.
   const filters: [ViewFilter, { filter?: ViewFilter }, { message?: string }][] = [
-    [new ViewFilter("desk", "levels", () => desk.refresh()), desk, deskTree],
-    [new ViewFilter("project", "levels", () => project.refresh()), project, projectTree],
-    [new ViewFilter("library", "levels", () => library.refresh()), library, libraryTree],
-    [new ViewFilter("level", "rows", () => level.refresh()), level, levelTree],
-    [new ViewFilter("models", "models", () => models.refresh()), models, modelsTree],
+    [new ViewFilter("desk", "levels", () => desk.refresh(), context.workspaceState), desk, deskTree],
+    [new ViewFilter("project", "levels", () => project.refresh(), context.workspaceState), project, projectTree],
+    [new ViewFilter("library", "levels", () => library.refresh(), context.workspaceState), library, libraryTree],
+    [new ViewFilter("level", "rows", () => level.refresh(), context.workspaceState), level, levelTree],
+    [new ViewFilter("models", "models", () => models.refresh(), context.workspaceState), models, modelsTree],
   ];
   for (const [filter, provider, tree] of filters) {
     filter.view = tree;

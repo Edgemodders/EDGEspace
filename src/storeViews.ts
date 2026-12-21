@@ -70,7 +70,7 @@ export class DeskView implements vscode.TreeDataProvider<DeskNode> {
     // Empty, the view shows its welcome text.
     if (node) return [];
     const all = deskItems();
-    const kept = all.filter((i) => !this.filter || this.filter.keeps(i.level?.name, path.basename(i.folder)));
+    const kept = all.filter((i) => !this.filter || this.filter.keeps(i.level?.name, filterPath(path.basename(i.folder))));
     this.filter?.count(kept.length, all.length);
     return kept.map((item) => ({ kind: "desk", item }));
   }
@@ -290,7 +290,7 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
     if (!node) {
       // The folders are drawn from the levels kept, so the tree stays and empty folders go.
       const all = libraryItems(root);
-      this.items = all.filter((i) => !this.filter || this.filter.keeps(i.asset.name, i.level?.name, i.place, path.basename(i.folder)));
+      this.items = all.filter((i) => !this.filter || this.filter.keeps(i.asset.name, i.level?.name, i.place, filterPath(path.basename(i.folder))));
       this.filter?.count(this.items.length, all.length);
     }
     if (node?.kind === "item") return [];
