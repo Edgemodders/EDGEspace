@@ -159,7 +159,15 @@ As expected on all five: the funnel "Filter..." in the header, the box holding t
 | 4 | Project: a level once opened by a filter stayed open under the next filter and after Clear | The same mend |
 | 5 | Level: an error in the extension host's log ("Failed to resolve tree node for element 1/group:zips") when a level came to the front with a filter on and its selection hidden by the filter | Mended in 68dd3de: a row the filter hides is not shown from the editor's selection |
 
-Smaller, from the same run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
+A second look by script on 68dd3de the same night: the four mends hold on screen (26 things as expected), and four more points came out, mended in 6099596 and not seen since:
+
+| | Seen | Done |
+|---|---|---|
+| a, b | Desk and Library: "edgespace", "asset" and "space" kept every row, since a level's own folder there is named `<id>.edgespace.asset` | The folder is matched by its id alone. Tested |
+| c | Models in a level with no models, a filter on: only the line 'Filter "tower" is on.', no welcome text and no Add a Model File... (VS Code shows a view's welcome text only while the view has no message) | A view with nothing of its own gets no line under a filter, so its welcome text and buttons show. Tested for the message |
+| d | No filter survived Developer: Reload Window | Each view's words are kept in the workspace's state and are on again after a reload |
+
+Smaller, from the first run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
 
 ## The spike
 
