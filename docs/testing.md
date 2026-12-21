@@ -145,6 +145,22 @@ EDGEfx's button states were taken as they are on 2026-12-19 (58ab327; `src/webvi
 
 Also seen: Remove the marker removes at once with no question (Undo brings it back). The owner's look ("Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on?") is open.
 
+### The views' Filter: checked by script (2026-12-20)
+
+A Filter in the Desk, Project, Library, Level and Models views was built on 2026-12-20 (5ee10a5), by the owner's rule for every EDGE tool's browsing views. EDGEweb's session ran it by script that night on all five views (a development build in EDGEkit, scratch folders, the HUD theme): 46 things as expected, 5 not.
+
+As expected on all five: the funnel "Filter..." in the header, the box holding the words in place, one word, two words in either order, a word with no match ("The filter "zzz" hides all 6 levels. Clear the Filter to see them.", no welcome text), Clear the Filter only while one is on, the filter still on after leaving the view and coming back, the Library's tree kept, an empty answer clearing it, and no funnel on Properties.
+
+| | Not as expected | Done |
+|---|---|---|
+| 1 | Desk, Project, Library: the whole path on disk was matched, so a word in a folder above the view ("work", and for a player "data", "local", "desk", the user's name) or a file ending ("json", "glb") kept every row | Mended in 68dd3de: only the level's name and its own folder's name are matched (in the Library its place too), and a model by its file name without the ending. Tested |
+| 2 | Desk folded with a filter on: the header says only "Desk" | Waits for the owner's look |
+| 3 | Project: a level kept for one of its models did not open when its row was already on screen | Mended in 68dd3de: such a row has an id of its own under that filter, since VS Code keeps a row's open state by its id. Not seen since |
+| 4 | Project: a level once opened by a filter stayed open under the next filter and after Clear | The same mend |
+| 5 | Level: an error in the extension host's log ("Failed to resolve tree node for element 1/group:zips") when a level came to the front with a filter on and its selection hidden by the filter | Mended in 68dd3de: a row the filter hides is not shown from the editor's selection |
+
+Smaller, from the same run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
+
 ## The spike
 
 The spike's in-game steps (a point cloud of our own, a metal piece and a stand-in sun beside it, and the jack-in chair) are in the README of its project on the dev PC, `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike`, outside this repo; not run. Their results go into the [design](design.html).
