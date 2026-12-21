@@ -57,6 +57,15 @@ export function activate(context: vscode.ExtensionContext): void {
     [new ViewFilter("level", "rows", () => level.refresh(), context.workspaceState), level, levelTree],
     [new ViewFilter("models", "models", () => models.refresh(), context.workspaceState), models, modelsTree],
   ];
+  // What the modder opened or folded, kept by the views themselves (see their notes).
+  context.subscriptions.push(
+    projectTree.onDidExpandElement((e) => project.noteOpen(e.element, true)),
+    projectTree.onDidCollapseElement((e) => project.noteOpen(e.element, false)),
+    libraryTree.onDidExpandElement((e) => library.noteOpen(e.element, true)),
+    libraryTree.onDidCollapseElement((e) => library.noteOpen(e.element, false)),
+    levelTree.onDidExpandElement((e) => level.noteOpen(e.element, true)),
+    levelTree.onDidCollapseElement((e) => level.noteOpen(e.element, false)),
+  );
   for (const [filter, provider, tree] of filters) {
     filter.view = tree;
     provider.filter = filter;

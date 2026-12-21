@@ -39,9 +39,20 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   readonly onDidChangeTreeData = this.changed.event;
   /** The view's Filter, set once at activation. */
   filter?: ViewFilter;
+  // VS Code forgets whether a row was open once a filter has hidden it, and draws it again at
+  // its first state (found by EDGEfx, 2026-12-20). So the view keeps what the modder opened or
+  // folded itself and gives it back to a row that returns.
+  private readonly folded = new Set<string>();
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.changed.fire());
+  }
+
+  /** A group's row was opened or folded by hand. */
+  noteOpen(node: LevelNode, open: boolean): void {
+    if (node.kind !== "group") return;
+    if (open) this.folded.delete(node.group);
+    else this.folded.add(node.group);
   }
 
   refresh(): void {
@@ -135,7 +146,7 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
     }
     if (node.kind === "group") {
       const count = node.group === "objects" ? level.objects.length : node.group === "markers" ? level.markers.length : level.zips.length;
-      const item = new vscode.TreeItem(GROUPS[node.group], count ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      const item = new vscode.TreeItem(GROUPS[node.group], count && !this.folded.has(node.group) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
       item.id = `group:${node.group}`;
       const kept = this.filter?.on ? this.rowsOf(node.group).length : count;
       item.description = !count ? undefined : kept === count ? String(count) : `${kept} of ${count}`;
