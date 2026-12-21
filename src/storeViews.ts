@@ -12,6 +12,7 @@ import { DeskItem, deskItems, deskRoot } from "./desk";
 import { LibraryItem, itemOfFile, libraryConfigFile, libraryItems, readLibraryRoot } from "./library";
 import { ProjectLevel, findProject, projectLevels, projectName } from "./projectFiles";
 import type { LevelFile } from "./model";
+import type { ViewFilter } from "./viewFilter";
 
 const OPEN = "edgespace.openLevel";
 
@@ -45,6 +46,8 @@ type DeskNode = { kind: "desk"; item: DeskItem };
 export class DeskView implements vscode.TreeDataProvider<DeskNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  /** The view's Filter, set once at activation. */
+  filter?: ViewFilter;
 
   refresh(): void {
     this.changed.fire();
@@ -64,7 +67,11 @@ export class DeskView implements vscode.TreeDataProvider<DeskNode> {
 
   getChildren(node?: DeskNode): DeskNode[] {
     // Empty, the view shows its welcome text.
-    return node ? [] : deskItems().map((item) => ({ kind: "desk", item }));
+    if (node) return [];
+    const all = deskItems();
+    const kept = all.filter((i) => !this.filter || this.filter.keeps(i.level?.name, path.basename(i.folder), i.file));
+    this.filter?.count(kept.length, all.length);
+    return kept.map((item) => ({ kind: "desk", item }));
   }
 
   getTreeItem(node: DeskNode): vscode.TreeItem {
@@ -105,6 +112,10 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   private watched = "";
   private levelInFront = "";
   view?: vscode.TreeView<ProjectNode>;
+  /** The view's Filter, set once at activation. */
+  filter?: ViewFilter;
+  /** The levels the filter kept by their own name or path: all their models show. */
+  private keptWhole = new Set<string>();
 
   constructor(private readonly hub: Hub) {
     const subs = hub.context.subscriptions;
@@ -181,11 +192,20 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   }
 
   getChildren(node?: ProjectNode): ProjectNode[] {
-    if (node?.kind === "projectLevel") return node.entry.models.map((file) => ({ kind: "projectModel", file, parent: node.entry.file }));
+    const f = this.filter;
+    if (node?.kind === "projectLevel") {
+      // A level kept for one of its models shows only the models that match.
+      const whole = !f || this.keptWhole.has(node.entry.file);
+      return node.entry.models.filter((file) => whole || f.keeps(path.basename(file), file)).map((file) => ({ kind: "projectModel", file, parent: node.entry.file }));
+    }
     if (node) return [];
     const dir = this.where();
     // Empty, the view's welcome text says the project has no level and where they are looked for.
-    return dir ? projectLevels(dir).map((entry) => ({ kind: "projectLevel", entry })) : [];
+    const all = dir ? projectLevels(dir) : [];
+    this.keptWhole = new Set(all.filter((e) => !f || f.keeps(e.level?.name, e.rel, e.file)).map((e) => e.file));
+    const kept = all.filter((e) => this.keptWhole.has(e.file) || e.models.some((file) => f!.keeps(path.basename(file), file)));
+    f?.count(kept.length, all.length);
+    return kept.map((entry) => ({ kind: "projectLevel", entry }));
   }
 
   getTreeItem(node: ProjectNode): vscode.TreeItem {
@@ -201,7 +221,7 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
     }
     const e = node.entry;
     const row = levelRow(`project:${e.file}`, e.file, e.level, e.error, e.level ? "edgespace.project.level" : "edgespace.project.broken");
-    if (e.models.length) row.collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
+    if (e.models.length) row.collapsibleState = this.filter?.on && !this.keptWhole.has(e.file) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     row.tooltip = `${row.tooltip ?? ""}\nIn the project: ${e.rel}`;
     return row;
   }
@@ -224,6 +244,8 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   private items: LibraryItem[] = [];
   private watcher: vscode.FileSystemWatcher | undefined;
   private watchedRoot: string | undefined;
+  /** The view's Filter, set once at activation. */
+  filter?: ViewFilter;
 
   refresh(): void {
     this.follow();
@@ -263,7 +285,12 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   getChildren(node?: LibraryNode): LibraryNode[] {
     const root = readLibraryRoot();
     if (!root) return [];
-    if (!node) this.items = libraryItems(root);
+    if (!node) {
+      // The folders are drawn from the levels kept, so the tree stays and empty folders go.
+      const all = libraryItems(root);
+      this.items = all.filter((i) => !this.filter || this.filter.keeps(i.asset.name, i.level?.name, i.place, i.file));
+      this.filter?.count(this.items.length, all.length);
+    }
     if (node?.kind === "item") return [];
     const at = node?.kind === "folder" ? node.rel : "";
     const under = (place: string) => at === "" || place === at || place.startsWith(`${at}/`);

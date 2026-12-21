@@ -7,6 +7,7 @@ import { Hub } from "./session";
 import { MARKER_NAMES, MarkerKind, PartKind, Selection, zipLength } from "./model";
 import { modelFiles, modelsDir } from "./levelFiles";
 import { distanceText } from "./points";
+import type { ViewFilter } from "./viewFilter";
 
 export type LevelNode =
   | { kind: "part"; part: "level" | "ground" | "boundary" | "sky" | "sun" }
@@ -35,30 +36,65 @@ export function selectionOfNode(node: LevelNode): Selection | undefined {
 export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  /** The view's Filter, set once at activation. */
+  filter?: ViewFilter;
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.changed.fire());
   }
 
+  refresh(): void {
+    this.changed.fire();
+  }
+
+  /** The texts a row is filtered by: its name, and what it is made from. */
+  private textsOf(node: LevelNode): (string | undefined)[] {
+    const level = this.hub.active?.level;
+    if (!level) return [];
+    if (node.kind === "part") return [node.part === "level" ? level.name || "Level" : { ground: "Ground", boundary: "Boundary", sky: "Sky", sun: "Sun" }[node.part], node.part === "level" ? level.id : undefined, node.part === "sky" ? level.sky.image : undefined];
+    if (node.kind === "group") return [GROUPS[node.group]];
+    if (node.kind === "object") {
+      const o = level.objects.find((x) => x.id === node.id);
+      return [o?.name, node.id, o?.model];
+    }
+    if (node.kind === "marker") {
+      const m = level.markers.find((x) => x.id === node.id);
+      return [m?.name, MARKER_NAMES[m?.kind ?? "waypoint"], node.id];
+    }
+    const z = level.zips.find((x) => x.id === node.id);
+    return [z?.name || "Zip line", node.id];
+  }
+
+  /** A group's rows the filter keeps: all of them when the group's own name matches. */
+  private rowsOf(group: "objects" | "markers" | "zips"): LevelNode[] {
+    const level = this.hub.active?.level;
+    if (!level) return [];
+    const all: LevelNode[] = group === "objects" ? level.objects.map((o) => ({ kind: "object", id: o.id })) : group === "markers" ? level.markers.map((m) => ({ kind: "marker", id: m.id })) : level.zips.map((z) => ({ kind: "zip", id: z.id }));
+    const f = this.filter;
+    if (!f?.on || f.keeps(GROUPS[group])) return all;
+    return all.filter((n) => f.keeps(...this.textsOf(n)));
+  }
+
   getChildren(node?: LevelNode): LevelNode[] {
     const level = this.hub.active?.level;
     if (!level) return [];
+    const f = this.filter;
     if (!node) {
-      return [
-        { kind: "part", part: "level" },
-        { kind: "part", part: "ground" },
-        { kind: "part", part: "boundary" },
-        { kind: "part", part: "sky" },
-        { kind: "part", part: "sun" },
-        { kind: "group", group: "objects" },
-        { kind: "group", group: "markers" },
-        { kind: "group", group: "zips" },
-      ];
+      const parts: LevelNode[] = (["level", "ground", "boundary", "sky", "sun"] as const).map((part) => ({ kind: "part", part }));
+      const groups = ["objects", "markers", "zips"] as const;
+      if (!f?.on) {
+        f?.count(0, 0);
+        return [...parts, ...groups.map((group): LevelNode => ({ kind: "group", group }))];
+      }
+      // The tree stays: a group shows when its own name matches or one of its rows does.
+      const keptParts = parts.filter((n) => f.keeps(...this.textsOf(n)));
+      const keptGroups = groups.filter((group) => f.keeps(GROUPS[group]) || this.rowsOf(group).length > 0);
+      const rows = groups.reduce((n, group) => n + this.rowsOf(group).length, 0);
+      f.count(keptParts.length + rows, parts.length + level.objects.length + level.markers.length + level.zips.length);
+      return [...keptParts, ...keptGroups.map((group): LevelNode => ({ kind: "group", group }))];
     }
     if (node.kind !== "group") return [];
-    if (node.group === "objects") return level.objects.map((o) => ({ kind: "object", id: o.id }));
-    if (node.group === "markers") return level.markers.map((m) => ({ kind: "marker", id: m.id }));
-    return level.zips.map((z) => ({ kind: "zip", id: z.id }));
+    return this.rowsOf(node.group);
   }
 
   getParent(node: LevelNode): LevelNode | undefined {
@@ -136,6 +172,8 @@ export class ModelsView implements vscode.TreeDataProvider<ModelNode> {
   readonly onDidChangeTreeData = this.changed.event;
   private watcher: vscode.FileSystemWatcher | undefined;
   private watched = "";
+  /** The view's Filter, set once at activation. */
+  filter?: ViewFilter;
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.refresh());
@@ -164,7 +202,10 @@ export class ModelsView implements vscode.TreeDataProvider<ModelNode> {
   getChildren(node?: ModelNode): ModelNode[] {
     const file = this.hub.active?.file;
     if (node || !file) return [];
-    return modelFiles(file).map((model) => ({ kind: "modelFile", model }));
+    const all = modelFiles(file);
+    const kept = all.filter((model) => !this.filter || this.filter.keeps(path.basename(model), model));
+    this.filter?.count(kept.length, all.length);
+    return kept.map((model) => ({ kind: "modelFile", model }));
   }
 
   getTreeItem(node: ModelNode): vscode.TreeItem {

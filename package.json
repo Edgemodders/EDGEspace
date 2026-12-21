@@ -92,34 +92,37 @@
     "viewsWelcome": [
       {
         "view": "edgespace.desk",
-        "contents": "Levels you work on outside a project wait here, until you add them to one.\n[New Level](command:edgespace.newLevel)\n[Open the Docs](command:edgespace.openDocs)"
+        "contents": "Levels you work on outside a project wait here, until you add them to one.\n[New Level](command:edgespace.newLevel)\n[Open the Docs](command:edgespace.openDocs)",
+        "when": "!edgespace.filtered.desk"
       },
       {
         "view": "edgespace.project",
-        "when": "!edgespace.projectOpen",
+        "when": "!edgespace.projectOpen && !edgespace.filtered.project",
         "contents": "No WolvenKit project is open. Open a project's folder, or a project in REDcode, to see its levels here."
       },
       {
         "view": "edgespace.project",
-        "when": "edgespace.projectOpen",
+        "when": "edgespace.projectOpen && !edgespace.filtered.project",
         "contents": "This project has no levels yet. EDGEspace looks for them in source/raw/edgespace/<name>/<name>.edgespace.json.\nAdd to Project on a level in the Desk view or the Library view copies one here, with its models."
       },
       {
         "view": "edgespace.library",
-        "contents": "Levels you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on a level in the Desk view puts one here, with its models. The first time, it asks where the Library goes.\n[About the EDGE Library](https://edgemodders.ai/wiki/library.html)"
+        "contents": "Levels you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on a level in the Desk view puts one here, with its models. The first time, it asks where the Library goes.\n[About the EDGE Library](https://edgemodders.ai/wiki/library.html)",
+        "when": "!edgespace.filtered.library"
       },
       {
         "view": "edgespace.level",
-        "contents": "Open a level to see its parts here.\n[New Level](command:edgespace.newLevel)"
+        "contents": "Open a level to see its parts here.\n[New Level](command:edgespace.newLevel)",
+        "when": "!edgespace.filtered.level"
       },
       {
         "view": "edgespace.models",
-        "when": "!edgespace.hasLevel",
+        "when": "!edgespace.hasLevel && !edgespace.filtered.models",
         "contents": "Open a level to see the models beside it here."
       },
       {
         "view": "edgespace.models",
-        "when": "edgespace.hasLevel",
+        "when": "edgespace.hasLevel && !edgespace.filtered.models",
         "contents": "This level has no models yet. They are GLB files, kept in the models folder beside the level's file.\n[Add a Model File...](command:edgespace.models.addFile)"
       }
     ],
@@ -298,6 +301,66 @@
         "title": "Copy Path",
         "category": "EDGEspace",
         "icon": "$(copy)"
+      },
+      {
+        "command": "edgespace.desk.filter",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.desk.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEspace",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgespace.project.filter",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.project.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEspace",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgespace.library.filter",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.library.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEspace",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgespace.level.filter",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.level.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEspace",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgespace.models.filter",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.models.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEspace",
+        "icon": "$(clear-all)"
       }
     ],
     "menus": {
@@ -361,6 +424,56 @@
           "command": "edgespace.models.refresh",
           "when": "view == edgespace.models",
           "group": "navigation@2"
+        },
+        {
+          "command": "edgespace.desk.filter",
+          "when": "view == edgespace.desk",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.desk.clearFilter",
+          "when": "view == edgespace.desk && edgespace.filtered.desk",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgespace.project.filter",
+          "when": "view == edgespace.project",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.project.clearFilter",
+          "when": "view == edgespace.project && edgespace.filtered.project",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgespace.library.filter",
+          "when": "view == edgespace.library",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.library.clearFilter",
+          "when": "view == edgespace.library && edgespace.filtered.library",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgespace.level.filter",
+          "when": "view == edgespace.level",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.level.clearFilter",
+          "when": "view == edgespace.level && edgespace.filtered.level",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgespace.models.filter",
+          "when": "view == edgespace.models",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.models.clearFilter",
+          "when": "view == edgespace.models && edgespace.filtered.models",
+          "group": "navigation@9"
         }
       ],
       "view/item/context": [
@@ -593,6 +706,46 @@
         },
         {
           "command": "edgespace.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.desk.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.desk.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.project.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.project.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.library.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.library.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.level.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.level.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.models.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.models.clearFilter",
           "when": "false"
         }
       ]

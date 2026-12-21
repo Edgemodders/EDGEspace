@@ -19,5 +19,8 @@ How to keep it (the Edgemodders convention):
 - A Cyberspace look switch (dark, glowing points) and a Motion switch for the objects' spin, bob and pulse.
 - The side bar's Level view (the level's parts), Models view (the GLB files beside the level, to place) and Properties view (the selected part's values).
 - The Desk, for levels worked on outside a project: New Level, Open, Duplicate, Remove.
+- A Filter in the Desk, Project, Library, Level and Models views: the funnel in a view's header narrows what it shows to the rows whose name or path has every word typed, until Clear the Filter.
+- The buttons answer as in every EDGE tool: yellow when pointed at, a brief flash on each click, yellow while switched on.
+- The sun can be set below the horizon, and the part of it under the horizon is hidden.
 - The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`. It does not make game files yet.
 - The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.
