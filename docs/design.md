@@ -289,7 +289,7 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 
 | Wish | Detail |
 |---|---|
-| A companion app in the game | A REDnode app beside the VS Code editor, where a level's look is designed live: the sun's size, style and colour; the floor's size, material and features (grid lines on or off, their colour and spacing); the sky's type, texture and features (stars, clouds) |
+| A companion app in the game | A REDnode app beside the VS Code editor, where a level's look is designed live: the sun's size, style and colour; the floor's size, material and features (grid lines on or off, their colour and spacing); the sky's type, texture and features (stars, clouds). The owner's first list for it (2026-12-21): grid line spacing, colour and glow strength; sky type (sunset, dusk, midnight with stars); sun size, type, colour, place, brightness and haze. The Jack-in spike 0.8.0 tries these as its "The look" section |
 | Size | Exterior levels need 5 km and more |
 | The horizon | A perceptible horizon, likely from a glow at the sky's foot meeting the floor |
 | A set sun | A sky whose sun has set below the horizon. Baked into the dome: cyberspace has no passing of time |
