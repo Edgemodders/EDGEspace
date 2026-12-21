@@ -293,6 +293,8 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 | Size | Exterior levels need 5 km and more |
 | The horizon | A perceptible horizon, likely from a glow at the sky's foot meeting the floor |
 | A set sun | A sky whose sun has set below the horizon. Baked into the dome: cyberspace has no passing of time |
+| The game's own sky as a choice | The owner, 2026-12-21: no dome (the game's own sky over the black floor) looks good and stays an option. A level that uses it sets the hour and the weather as V enters and gives the game's own back as V leaves. REDnode already holds and gives back weather; the hour was set in a test with `SetGameTimeByHMS` and set back by hand |
+| Sky brightness from dark to light | The owner, 2026-12-21: every sky dome tried was far too bright, and its brightness choice changed nothing (the game's `skybox.mt`). A level's sky needs a control from dark to light; the spike now draws its skies on a glowing material at a range of strengths |
 | Hiding the dome's foot | The floor is drawn past the dome in every direction, so the dome's open underside is never seen |
 | Floors | A choice of floors is useful |
 | Moving through a large exterior | V does not run around on her body there: a floating camera avatar, and zip lines between points of interest placed in the level designer (in the game or in the editor). So a large exterior needs no walkable ground of its size |
