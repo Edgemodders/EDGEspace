@@ -175,9 +175,12 @@ Smaller, from the first run: a group under a filter showed its full number (now 
 
 Asked by EDGEkit's session at the owner's word, through EDGEweb: a book in the tool's top side bar header (`viewContainer/title`) that opens the tool's front page. A tool with several views has only the "..." menu there in VS Code; EDGEkit (its main at 6b5845e, out with its next release) lets the 15 EDGE extensions add to their own header. Built: the command `edgespace.openWiki` ("Open the EDGEspace Wiki", `$(book)`) opens the docs front page with `vscode.env.openExternal`, since EDGEspace has no wiki section yet (point it at the wiki when one comes); the entry names only `workbench.view.extension.edgespace`. No `enabledApiProposals`, so publishing is unchanged. In VS Code and VSCodium the book does not show and the editor logs an error for the entry ("proposed menu identifier"); the extension still works. Each view's own book stays. Typecheck, build and the 53 tests pass. Not seen on screen: it needs EDGEkit's next release or a build from EDGEkit's session.
 
+The same day, at the owner's word to EDGEkit (passed on by EDGEweb): every book opens its page in a tab of the editor's own browser (`workbench.action.browser.open` with the URL), and in the system browser only where the editor has none. Both books (the header's and the Desk's) go through it. Not seen on screen. A test VSIX shows only after Developer: Reload Window, and in EDGEkit a test VSIX needs a version above the copy built into EDGEkit.
+
 1. In EDGEkit (its next release), open the EDGEspace side bar. Look: is there a book in the side bar's top header, beside the "..."?
-2. Press it. Look: does EDGEspace's docs front page open in the browser?
-3. In VS Code, open the EDGEspace side bar. The book does not show there, and the views work as before.
+2. Press it. Look: does EDGEspace's docs front page open in a tab of the editor (not the system browser)?
+3. Press the Desk view's own book. Look: does it open the same way, in a tab?
+4. In VS Code, open the EDGEspace side bar. The header book does not show there, and the views work as before.
 
 ## The spike
 

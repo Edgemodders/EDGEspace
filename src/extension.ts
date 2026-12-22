@@ -99,10 +99,20 @@ export function activate(context: vscode.ExtensionContext): void {
   const register = (id: string, fn: (...args: any[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
   const failed = (err: unknown): void => void vscode.window.showErrorMessage(`EDGEspace: ${err instanceof Error ? err.message : String(err)}`);
 
-  register("edgespace.openDocs", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
+  // The books open their page in a tab of the editor's own browser (the owner's word, 2026-12-22,
+  // passed on by EDGEweb); the system browser where there is none (an older VS Code, or EDGEkit in a
+  // web browser). The tab has its own Open in External Browser.
+  const openPage = async (url: string): Promise<void> => {
+    try {
+      await vscode.commands.executeCommand("workbench.action.browser.open", url);
+    } catch {
+      await vscode.env.openExternal(vscode.Uri.parse(url));
+    }
+  };
+  register("edgespace.openDocs", () => openPage(DOCS_URL));
   // The book in the tool's top side bar header (viewContainer/title, shown by EDGEkit only): the
   // tool's front page. EDGEspace has no wiki section yet, so its docs front page.
-  register("edgespace.openWiki", () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL)));
+  register("edgespace.openWiki", () => openPage(DOCS_URL));
 
   registerStore(context, hub, desk, project, library);
 

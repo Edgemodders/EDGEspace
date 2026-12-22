@@ -23,5 +23,6 @@ How to keep it (the Edgemodders convention):
 - The buttons answer as in every EDGE tool: yellow when pointed at, a brief flash on each click, yellow while switched on.
 - The sun can be set below the horizon, and the part of it under the horizon is hidden.
 - A book in EDGEspace's top side bar header opens its front page (the docs, until it has a wiki section). It shows in EDGEkit only, from EDGEkit's next release.
+- The books open their page in a tab of the editor's own browser, or in the system browser where the editor has none.
 - The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`. It does not make game files yet.
 - The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.
