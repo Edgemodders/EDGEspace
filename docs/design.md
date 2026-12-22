@@ -284,6 +284,8 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 | The dome | The game's sky hemisphere and its inward-facing sphere both work as a dome up to 1.9 km. At 5 km the owner saw an opening below the dome creeping above the horizon, perhaps the dome tilted; not explained yet |
 | The game's own look | Cyberspace in the game is environment settings (fog, atmosphere, clouds, light, colour grading): `24h_cyberspace.env` and `.envparam` files. How one is applied to a place is not read |
 | Weather | REDnode's weather call does not work on game 2.51 |
+| Fine detail on a large mesh (2026-12-21) | Lost. The game stores a mesh's corners as 16-bit numbers scaled to its half size, so a mesh 12 km across places corners in 18 cm steps: thin grid lines snapped to nothing or to fat lines at uneven gaps. A floor grid is built from 1 km tiles (1.5 cm steps); anything with fine detail stays a small mesh, placed many times |
+| The game's light on our floor (2026-12-21) | With the game's sun up and our darkness off, the black floor glares toward a low sun (any surface reflects at a grazing angle) and a dark dome makes the game's exposure rise. The level's own environment (the game's sun and moon off, a fixed camera) is needed under a dome of ours |
 
 **For the build plan (the owner, 2026-12-14):**
 
