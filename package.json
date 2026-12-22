@@ -134,6 +134,12 @@
         "icon": "$(book)"
       },
       {
+        "command": "edgespace.openWiki",
+        "title": "Open the EDGEspace Wiki",
+        "category": "EDGEspace",
+        "icon": "$(book)"
+      },
+      {
         "command": "edgespace.newLevel",
         "title": "New Level...",
         "category": "EDGEspace",
@@ -364,6 +370,13 @@
       }
     ],
     "menus": {
+      "viewContainer/title": [
+        {
+          "command": "edgespace.openWiki",
+          "when": "viewContainer == workbench.view.extension.edgespace",
+          "group": "navigation"
+        }
+      ],
       "view/title": [
         {
           "command": "edgespace.newLevel",

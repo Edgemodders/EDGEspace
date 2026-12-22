@@ -22,5 +22,6 @@ How to keep it (the Edgemodders convention):
 - A Filter in the Desk, Project, Library, Level and Models views: the funnel in a view's header narrows what it shows to the rows whose name or path has every word typed, until Clear the Filter.
 - The buttons answer as in every EDGE tool: yellow when pointed at, a brief flash on each click, yellow while switched on.
 - The sun can be set below the horizon, and the part of it under the horizon is hidden.
+- A book in EDGEspace's top side bar header opens its front page (the docs, until it has a wiki section). It shows in EDGEkit only, from EDGEkit's next release.
 - The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`. It does not make game files yet.
 - The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.

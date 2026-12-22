@@ -171,6 +171,14 @@ Open rows after a filter (EDGEfx's finding, passed on by EDGEweb on 2026-12-20):
 
 Smaller, from the first run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
 
+### The book in the top header (2026-12-22)
+
+Asked by EDGEkit's session at the owner's word, through EDGEweb: a book in the tool's top side bar header (`viewContainer/title`) that opens the tool's front page. A tool with several views has only the "..." menu there in VS Code; EDGEkit (its main at 6b5845e, out with its next release) lets the 15 EDGE extensions add to their own header. Built: the command `edgespace.openWiki` ("Open the EDGEspace Wiki", `$(book)`) opens the docs front page with `vscode.env.openExternal`, since EDGEspace has no wiki section yet (point it at the wiki when one comes); the entry names only `workbench.view.extension.edgespace`. No `enabledApiProposals`, so publishing is unchanged. In VS Code and VSCodium the book does not show and the editor logs an error for the entry ("proposed menu identifier"); the extension still works. Each view's own book stays. Typecheck, build and the 53 tests pass. Not seen on screen: it needs EDGEkit's next release or a build from EDGEkit's session.
+
+1. In EDGEkit (its next release), open the EDGEspace side bar. Look: is there a book in the side bar's top header, beside the "..."?
+2. Press it. Look: does EDGEspace's docs front page open in the browser?
+3. In VS Code, open the EDGEspace side bar. The book does not show there, and the views work as before.
+
 ## The spike
 
 The spike's in-game steps (a point cloud of our own, a metal piece and a stand-in sun beside it, and the jack-in chair) are in the README of its project on the dev PC, `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike`, outside this repo; not run. Their results go into the [design](design.html).
