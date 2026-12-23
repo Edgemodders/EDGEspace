@@ -171,6 +171,25 @@ The owner's picture: sparse levels with prominent structures V moves between, an
 
 For the bake (from EDGEfab's reading of the game's files, 2026-12-23; not tried in the game): the game moves objects forever with no skeleton and no clip in two ways. On an entity, `gameTransformAnimatorComponent`: `animations[]` with `autoStart`, `looping`, `timeScale` and a timeline of `gameTransformAnimation_RotateOnAxis` (axis, `numberOfFullRotations`, `startAngle`, `reverseDirection`) and `gameTransformAnimation_Move` (start and target, an easing or a curve); the mesh component is bound to it by name with an `entHardTransformBinding`, and an animator can be bound to another, so an object can turn while it floats (examples: `base\gameplay\devices\holograms\casino_chip_a.ent`, the bobbing `base\fx\environment\holograms\japanese_lanterns\japanese_lanterns_hologram.ent`). In a sector, `worldRotatingMeshNode`: a mesh node with `rotationAxis`, `fullRotationTime` (seconds) and `reverseDirection`, needing no entity, likely lighter for a level of spinning shapes. `spin` maps onto either and `bob` onto a looping Move; `pulse` (a change of size) has no match found yet (a material or a clip, perhaps). EDGEfab's core `motion.ts` takes the same words and units for spin and bob (plus swing and slide) and writes these components; EDGEspace's bake can use it.
 
+### How a level plays out (the owner's idea, 2026-12-23; not designed)
+
+The owner, coming into focus, not thought through: a cyberspace level plays out. Things are placed; some spin or animate endlessly; others move between points or round a path between structures, at set times or in answer to events (V coming near, for one). Among them are abstract "vehicles": digital manifestations of things like space ships, smaller moving objects that resemble vehicles, not cars. So EDGEbuilder's scenes and EDGEdirector's direction have a part in a level.
+
+Three layers, as it reads today:
+
+| Layer | What | Whose |
+|---|---|---|
+| Placed, looping | Structures, objects, the look; endless spin, bob and the like | EDGEspace (`motion`; baked through the game's transform animator or a rotating mesh node, see Motion above) |
+| Paths | Routes between structures, open or looped | EDGEbuilder's paths ([its docs/paths.md](https://edgemodders.github.io/EDGEbuilder/paths.html), built 2026-12-22): a `path` object in a scene file (format 3, a draft), smooth or corner points, one curve rule every tool draws the same (centripetal Catmull-Rom handles on cubic Béziers), and a place at any distance along it for an even speed |
+| When and why things move | A mover travels a path at a time, or when V comes near, or on another event | EDGEdirector: a scene is a timeline of tracks; pins are named places a timeline uses, with "start when V is near" already designed; EDGEbuilder's scenes are its Sets, the stage |
+
+Questions for when it is designed:
+
+- Is a level a Set for EDGEdirector (as EDGEbuilder's scenes are), with the level's movers and paths its cast and routes?
+- Where a level's paths are made and kept: in the level file in EDGEbuilder's path format (EDGEspace's editor drawing and editing them with EDGEbuilder's curve module), or in an EDGEbuilder scene the level names.
+- How a mover moves in a player's game: a fixed loop baked into the game's own transform animator (its Move items take a curve or easing, so a path becomes a chain of moves), or driven at run time by EDGEdirector's player through REDnode (any timing and any trigger, but the movement is placed by calls, not by the engine each frame), or both: baked loops for the endless kind, the director for the event-driven kind.
+- The abstract vehicles: made in EDGEfab (props), perhaps as points or glowing lines as the spike's cyberspace vehicle did; whether they need physics at all, or only to be seen.
+
 ## The editor
 
 Phases that do not wait on the spike:
