@@ -225,7 +225,7 @@ The owner's first answers (2026-12-23; to address fully later):
 | 6 | EDGEfab likely makes new props in the cyberspace look, the author choosing what to place; better still, any prop given the cyberspace shader or the looks made for cyberspace (wireframe and the like): research needed |
 | 7 | The tools for editing inside a level: EDGEbuilder and the new EDGEspace app |
 | 8 | Yes |
-| 9 | The EDGEspace extension bakes and bundles everything into one package, pulling in scenes that live in the Library on their own without moving them, since they may belong to other mods too |
+| 9 | The EDGEspace extension bakes and bundles everything into one package, pulling in scenes that live in the Library on their own without moving them, since they may belong to other mods too. Copying an asset or scene into more than one project and shipping them all is the author's call: the tools do not prevent it, and point it out where practical without getting in the way of the work |
 
 ## The editor
 
@@ -381,6 +381,58 @@ Proposed shape, not agreed, for the next level format (format 1's sky has `top`,
 The editor draws the band live on its sky; the bake writes it into the dome's texture, which is what the spike's `tools/make_sky.py` already does for one fixed sky; the in-game companion would change it in place. The two colours of format 1 (`top`, `horizon`) read as a band of one stop.
 
 The sky: the game's sky hemisphere carries `base\materials\skybox.mt`, whose textures are `DiffuseDayTime` and `DiffuseNightTime`, so a baked sky is one texture of ours on the game's own dome. A glowing piece is `metal_base` with `EmissiveColor`, `EmissiveEV` and an `Emissive` texture (the game's round sun; our grid floor).
+
+## The in-game app (draft 0, 2026-12-23)
+
+The owner, 2026-12-23: what is known to work in the spike app belongs in the final EDGEspace app, until everything is there; still experimenting, not urgent. The app is a REDnode app, the Jack-in spike (`Projects\CyberspaceSpike\apps\jackin-spike`, 0.10.5) grown up: where a level's look is set live in the game (the owner's companion app of 2026-12-14), where the author stands inside the level while building with EDGEbuilder, and, with the extension, where a level is baked and packed (the owner's answer 3 above). Its files: the spike's `tools/` (the grid tiles, the strip band, the stars, the sun, the skies), moved into EDGEspace once agreed.
+
+### What goes in: proven in the game
+
+Each row worked in the game on game 2.51 (the spike's README has every run). The control is the spike's; "live" means it applies at once while V is in the level.
+
+| Panel | Controls | Found |
+|---|---|---|
+| Level | Where: our darkness (the game's sun, moon and sky off, a fixed camera) or the game's own sun and sky; go in, come back | The darkness is an environment area in a sector of our own, priority in the game's range (7, not 20). A solid ground holds V kilometres up |
+| Time | With the game's sky: the hour (half hours), held still, given back when V leaves | `TimeSystem.SetGameTimeByHMS`; held by setting it again every 20 s |
+| Floor | A black floor to the horizon; a grid of glowing lines: spacing (2 to 50 m), colour (8), glow (EV 0 to 7), reach (2 to 12 km); far lines wider and farther apart | Lines are geometry in 1 km tiles (a 12 km mesh stores corners in 18 cm steps). Far lines thinner than a pixel look dim and shimmer under the anti-aliasing (DLSS off being checked) |
+| Sky | A dome: sunset, dusk or midnight, brightness EV 0 to 12, radius, a turn; or no dome (the game's own sky) | On the glowing material; the game's own sky material takes no brightness. The dome's own colours are likely lost on that material (see the band); its brightness works |
+| Horizon band | A gradient from the horizon up: preset (sunset, low sunset, dusk, lower still, synth), brightness (EV 1 to 8), height | 48 stacked strips, each its colour in EmissiveColor: the glow material takes colour only from there, its texture for brightness only. The owner: "looks great" |
+| Sun | Ours or the game's glowing sphere; colour (8), brightness, size in degrees, height (0 is half below the horizon), distance, direction | A sphere placed by height and direction; seen half set |
+| Stars | Sparse or dense, tint, brightness | Geometry (small squares facing the middle); stars baked into a sky texture streaked |
+| Kept | Every setting kept between starts | The package's data folder, never its own folder |
+| The way in | A tub at a place: a dialog choice, a fade over the jumps, the game's warp, the trip in and out | The door and trip spikes (ES6, ES7) |
+
+### What does not go in (tried and dropped)
+
+| Tried | Why not |
+|---|---|
+| A haze round the sun; soft rings for the band | `hud_markers_transparent.mt` is not see-through here: dark edges, a jagged pattern |
+| Baked skies on the game's sky material | Takes no brightness: blinding at 2% |
+| A gradient in a texture on the glow material | Brightness only: a warm white |
+| A stretched grid texture; a grid repeated by LayerTile | Lines 23 m wide; nothing drawn |
+| An inward-facing sphere as a dome | All black, no horizon |
+
+### Open (experimenting)
+
+- The band's colours of the author's own: the strips are made ahead; a gradient of one's own means making them again (a bake, or the app asking REDbridge and swapping the archive in, seconds a change).
+- The sky as the author's picture (a PNG); the game's own star map and galaxy (`base\textures\stars\`); stars as shimmering cyberspace points.
+- The point cloud room and props in the cyberspace look (points, glowing lines), and light vehicles (their own surfaces not yet switched off; they sink into our floor).
+- The modes of travel (answer 5): V's body, a detached camera, an object avatar.
+
+### The level file it writes
+
+The app reads and writes the same `<name>.edgespace.json` as the editor, so a look set in the game is the level's. Format 1 has `ground`, `sky` and `sun` but not the proven controls; a format 2 (a draft, to agree) would add:
+
+| Part | Fields |
+|---|---|
+| `world` | `site` (where the level sits), `darkness` (true: our environment; false: the game's own sun and sky), `time` (hour and minute, with the game's sky) |
+| `ground.grid` | `spacing`, `color`, `glow`, `reach`, `farWider`, `farCoarser` |
+| `sky` | `kind` (`sunset`, `dusk`, `midnight`, `none`), `brightness`, `radius`, `turn` |
+| `band` | `preset`, `brightness`, `height` (later its own colour stops) |
+| `sun` | as now, plus `kind` (`ours`, `game`), `distance` |
+| `stars` | `density` (`none`, `sparse`, `dense`), `tint`, `brightness` |
+
+The spike app keeps its settings in its own file today; the move to the level file comes with the app.
 
 ## Open questions
 
