@@ -213,6 +213,20 @@ Joins to work out between the tools (Claude's reading, 2026-12-23):
 8. **Leaving gives the world back.** A level on the game's own sky gives back the hour and the weather on the way out; a save made inside a level loads right.
 9. **One package.** The level, its scenes and its quest ship as one mod (EDGEspace's Add to Project is the start).
 
+The owner's first answers (2026-12-23; to address fully later):
+
+| # | The owner |
+|---|---|
+| 1 | Somewhere the sky is visible, as the spike's sites are; specifics after more testing |
+| 2 | Scenes run by EDGEquest spawn on mission state or when V approaches the mission area; that can spawn an EDGEdirector scene, which can spawn its EDGEbuilder scene. Other EDGEbuilder scenes are permanent sets in the level |
+| 3 | Baked and packed into a mod by the EDGEspace extension and/or the EDGEspace in-game app, which the spike app becomes |
+| 4 | Ways in at places in the real game: a fixed tub prop V climbs into, or one EDGEquest spawns for a mission, entered at the mission's stage |
+| 5 | Modes of travel: V's own body (perhaps another mesh with glowing lines), a detached camera alone, or an object avatar such as a point of light |
+| 6 | EDGEfab likely makes new props in the cyberspace look, the author choosing what to place; better still, any prop given the cyberspace shader or the looks made for cyberspace (wireframe and the like): research needed |
+| 7 | The tools for editing inside a level: EDGEbuilder and the new EDGEspace app |
+| 8 | Yes |
+| 9 | The EDGEspace extension bakes and bundles everything into one package, pulling in scenes that live in the Library on their own without moving them, since they may belong to other mods too |
+
 ## The editor
 
 Phases that do not wait on the spike:
