@@ -169,6 +169,8 @@ The owner's wish (2026-12-13): a map while inside a level, looking as the game's
 
 The owner's picture: sparse levels with prominent structures V moves between, and animated geometric objects standing for hacking defence systems. `motion` is the simple looping kind (a spin, a bob, a pulse), previewed in the editor. A prop with an animation of its own would come from EDGEfab; not designed.
 
+For the bake (from EDGEfab's reading of the game's files, 2026-12-23; not tried in the game): the game moves objects forever with no skeleton and no clip in two ways. On an entity, `gameTransformAnimatorComponent`: `animations[]` with `autoStart`, `looping`, `timeScale` and a timeline of `gameTransformAnimation_RotateOnAxis` (axis, `numberOfFullRotations`, `startAngle`, `reverseDirection`) and `gameTransformAnimation_Move` (start and target, an easing or a curve); the mesh component is bound to it by name with an `entHardTransformBinding`, and an animator can be bound to another, so an object can turn while it floats (examples: `base\gameplay\devices\holograms\casino_chip_a.ent`, the bobbing `base\fx\environment\holograms\japanese_lanterns\japanese_lanterns_hologram.ent`). In a sector, `worldRotatingMeshNode`: a mesh node with `rotationAxis`, `fullRotationTime` (seconds) and `reverseDirection`, needing no entity, likely lighter for a level of spinning shapes. `spin` maps onto either and `bob` onto a looping Move; `pulse` (a change of size) has no match found yet (a material or a clip, perhaps). EDGEfab's core `motion.ts` takes the same words and units for spin and bob (plus swing and slide) and writes these components; EDGEspace's bake can use it.
+
 ## The editor
 
 Phases that do not wait on the spike:
