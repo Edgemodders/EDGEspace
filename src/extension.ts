@@ -102,12 +102,18 @@ export function activate(context: vscode.ExtensionContext): void {
   // The books open their page in a tab of the editor's own browser (the owner's word, 2026-12-22,
   // passed on by EDGEweb); the system browser where there is none (an older VS Code, or EDGEkit in a
   // web browser). The tab has its own Open in External Browser.
+  // Then VS Code's Simple Browser (EDGEhack's middle step, 2026-12-22), so an editor without the
+  // integrated browser (an older VS Code, VSCodium) still opens the page in a tab.
   const openPage = async (url: string): Promise<void> => {
-    try {
-      await vscode.commands.executeCommand("workbench.action.browser.open", url);
-    } catch {
-      await vscode.env.openExternal(vscode.Uri.parse(url));
+    for (const command of ["workbench.action.browser.open", "simpleBrowser.show"]) {
+      try {
+        await vscode.commands.executeCommand(command, url);
+        return;
+      } catch {
+        // not in this editor: the next way
+      }
     }
+    await vscode.env.openExternal(vscode.Uri.parse(url));
   };
   register("edgespace.openDocs", () => openPage(DOCS_URL));
   // The book in the tool's top side bar header (viewContainer/title, shown by EDGEkit only): the
