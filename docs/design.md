@@ -190,6 +190,29 @@ Questions for when it is designed:
 - How a mover moves in a player's game: a fixed loop baked into the game's own transform animator (its Move items take a curve or easing, so a path becomes a chain of moves), or driven at run time by EDGEdirector's player through REDnode (any timing and any trigger, but the movement is placed by calls, not by the engine each frame), or both: baked loops for the endless kind, the director for the event-driven kind.
 - The abstract vehicles: made in EDGEfab (props), perhaps as points or glowing lines as the spike's cyberspace vehicle did; whether they need physics at all, or only to be seen.
 
+### The authoring flow (the owner, 2026-12-23; proposed, not agreed)
+
+Simpler than the three layers above, in the owner's words: the cyberspace editor opens EDGEbuilder and EDGEdirector scenes and everything in them spawns into the level, paths included. A level can hold many scenes; baked ones spawn by the game's own streaming; an EDGEdirector scene may have other conditions, deferred.
+
+| Step | Who | What |
+|---|---|---|
+| 1 | EDGEspace (the editor and the in-game app) | The core level: its size and look (floor, grid, sky, sun, stars, the horizon band, the time and the darkness), as the spike app's controls do now |
+| 2 | EDGEbuilder, in the game inside the level | One or more scenes: buildings, props, objects, paths |
+| 3 | EDGEdirector | Some of those scenes scripted: motion along paths, timing, people doing things and talking |
+| 4 | EDGEquest | Missions and conversations with those people, and the player's events: approaching a structure starts music, a line, a quest step |
+
+Joins to work out between the tools (Claude's reading, 2026-12-23):
+
+1. **The level's place in the world.** A level occupies real coordinates (the spike's sites are high over the western sea); EDGEbuilder scenes are in world coordinates too, so they land inside a level only if it reserves its place. Many levels from many modders need a site each, and a check for overlap.
+2. **What streams by itself and what does not.** Baked content (EDGEbuilder's sectors, paths kept with them) streams by the game's own logic. EDGEdirector scenes are played at run time by its player through REDnode, so they need a start (entering the level, V near a pin), and a player needs REDnode for them; baked parts need only ArchiveXL.
+3. **The level's look baked.** The spike spawns floor, sky, sun and stars live; a shipped level has them as sector content (the darkness area already is). The in-game app becomes the editing tool.
+4. **The way in and out.** The tub, the fade, the warp and V's way back; likely EDGEquest's (a quest step sends V in and brings V back), the level giving its arrival point.
+5. **Moving through a large level.** The floating camera and the zip lines: the level format has markers and zip lines; something must run them in the game, and no tool owns that yet.
+6. **Props in the cyberspace look.** EDGEbuilder places the game's props as they are; in a cyberspace level they may be wanted as points or glowing lines (as the spike's vehicles), so EDGEspace's bake turns a scene's meshes into either, chosen per object.
+7. **Editing inside the level.** Building in EDGEbuilder inside a level needs the level's look loaded while editing: the spike app grows into that.
+8. **Leaving gives the world back.** A level on the game's own sky gives back the hour and the weather on the way out; a save made inside a level loads right.
+9. **One package.** The level, its scenes and its quest ship as one mod (EDGEspace's Add to Project is the start).
+
 ## The editor
 
 Phases that do not wait on the spike:
