@@ -440,6 +440,7 @@ The spike app keeps its settings in its own file today; the move to the level fi
 2. Is anything beyond walking in scope, such as combat?
 3. One level per mod, or packs of levels?
 4. Does a level say whether it needs an ice bath or accepts a chair?
+5. VR in a level (the owner's direction, 2026-12-23; research only, nothing designed or built): a headset with head tracking, a true 3D floating HUD touched with a wireframe hand, and controllers. REDnode's research is its [docs/vr.md](https://edgemodders.github.io/REDnode/vr.html) (spikes VR0 to VR5). The split proposed there: REDnode owns the runtime (the headset, the view, panels, hands, controllers); EDGEspace owns a level's side (how a level turns VR on, its movement and comfort settings, its HUD's content). EDGEspace's side waits for the owner's word.
 
 ## Next
 
