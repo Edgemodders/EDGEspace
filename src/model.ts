@@ -407,6 +407,27 @@ export function parseLevel(text: string): { level?: LevelFile; error?: string } 
   }
 }
 
+/** The file's fields as the Properties form names them, for a change the form or the editor refuses. */
+const FIELD_WORDS: Record<string, string> = {
+  "ground.size[0]": "the ground's X size",
+  "ground.size[1]": "the ground's Y size",
+  "ground.spacing": "the ground's grid spacing",
+  "look.pointSize": "the point size",
+  "look.density": "the points per square metre",
+  "sky.radius": "the sky's dome radius",
+  "sun.azimuth": "the sun's bearing",
+  "sun.elevation": "the sun's height",
+  "sun.size": "the sun's size",
+  "sun.strength": "the sun's strength",
+};
+
+/** A fault as `parseLevel` gives it, with the field in the form's words. A field it has no words for stays as it is. */
+export function faultInWords(error: string): string {
+  const field = /^\S+/.exec(error)?.[0] ?? "";
+  const words = FIELD_WORDS[field];
+  return words ? words + error.slice(field.length) : error;
+}
+
 /**
  * What a level still lacks, in words: things the file may hold while it is worked on, and the
  * game would trip over. The editor shows them; none stops an edit.

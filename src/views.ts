@@ -8,7 +8,7 @@ import { MARKER_NAMES, MarkerKind, PartKind, Selection, zipLength } from "./mode
 import { modelFiles, modelsDir } from "./levelFiles";
 import { distanceText } from "./points";
 import type { ViewFilter } from "./viewFilter";
-import { filterPath } from "./filterText";
+import { filterPath, holderRow } from "./filterText";
 
 export type LevelNode =
   | { kind: "part"; part: "level" | "ground" | "boundary" | "sky" | "sun" }
@@ -51,12 +51,17 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   /** A group's row was opened or folded by hand. */
   noteOpen(node: LevelNode, open: boolean): void {
     if (node.kind !== "group") return;
+    if (this.holder(node.group).forMatch) return; // the filter opened it, not the modder
     if (open) this.folded.delete(node.group);
     else this.folded.add(node.group);
   }
 
   refresh(): void {
     this.changed.fire();
+  }
+
+  private holder(group: keyof typeof GROUPS): ReturnType<typeof holderRow> {
+    return holderRow(`group:${group}`, this.filter?.words ?? [], GROUPS[group], this.folded.has(group));
   }
 
   /** The texts a row is filtered by: its name, and what it is made from. */
@@ -146,8 +151,9 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
     }
     if (node.kind === "group") {
       const count = node.group === "objects" ? level.objects.length : node.group === "markers" ? level.markers.length : level.zips.length;
-      const item = new vscode.TreeItem(GROUPS[node.group], count && !this.folded.has(node.group) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
-      item.id = `group:${node.group}`;
+      const row = this.holder(node.group);
+      const item = new vscode.TreeItem(GROUPS[node.group], count && row.open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      item.id = row.id;
       const kept = this.filter?.on ? this.rowsOf(node.group).length : count;
       item.description = !count ? undefined : kept === count ? String(count) : `${kept} of ${count}`;
       item.contextValue = `edgespace.group.${node.group}`;

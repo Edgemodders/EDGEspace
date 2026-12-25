@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
-  LevelFile, Selection, addMarker, addObject, addZip, duplicateItem, findItem, freeName, isLastArrival, itemName, levelProblems, nameFromModel, newId, newLevel,
+  LevelFile, Selection, addMarker, addObject, addZip, duplicateItem, faultInWords, findItem, freeName, isLastArrival, itemName, levelProblems, nameFromModel, newId, newLevel,
   parseLevel, patchItem, removeItem, serialize, slug, withinReach, zipLength,
 } from "../src/model";
 import { seeded } from "../src/points";
@@ -93,6 +93,10 @@ test("a fault names its field", () => {
 test("the ground is from 10 to 16000 m a side, and nothing lies past 8000 m along X or Y", () => {
   assert.match(errorOf((r) => (r.ground.size = [5, 200])), /ground\.size\[0\] must be from 10 to 16000/);
   assert.match(errorOf((r) => (r.ground.size = [200, 16001])), /ground\.size\[1\] must be from 10 to 16000/);
+  // A refused change says it in the form's words; a field without words stays as the file has it.
+  assert.equal(faultInWords(errorOf((r) => (r.ground.size = [5, 200]))), "the ground's X size must be from 10 to 16000");
+  assert.equal(faultInWords(errorOf((r) => (r.sun.elevation = 120))), "the sun's height must be from -90 to 90");
+  assert.equal(faultInWords("objects[0].scale must be above 0"), "objects[0].scale must be above 0");
   assert.equal(parseLevel(JSON.stringify({ format: 1, ground: { size: [16000, 10] } })).error, undefined);
   assert.match(errorOf((r) => (r.markers[0].position = [8001, 0, 0])), /markers\[0\]\.position must lie within 8000 m/);
   assert.match(errorOf((r) => r.objects.push({ id: "a", position: [0, -9000, 0] })), /objects\[0\]\.position must lie within 8000 m/);

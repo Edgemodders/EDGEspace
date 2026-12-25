@@ -359,6 +359,7 @@ export function registerStore(context: vscode.ExtensionContext, hub: Hub, desk: 
 
   register("edgespace.copyPath", (arg?: unknown) => {
     const file = fileOfRow(arg) ?? hub.active?.file;
-    if (file) return vscode.env.clipboard.writeText(file);
+    // The project's folder may come with a small drive letter; Windows shows it large.
+    if (file) return vscode.env.clipboard.writeText(file.replace(/^[a-z](?=:)/, (c) => c.toUpperCase()));
   });
 }

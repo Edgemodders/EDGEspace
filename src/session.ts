@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
-  LevelFile, MarkerKind, Selection, Vec3, addMarker, addObject, addZip, duplicateItem, findItem, levelProblems, newLevel, parseLevel, patchItem, removeItem,
+  LevelFile, MarkerKind, Selection, Vec3, addMarker, addObject, addZip, duplicateItem, faultInWords, findItem, levelProblems, newLevel, parseLevel, patchItem, removeItem,
   serialize, withinReach,
 } from "./model";
 import { forgetView, rememberView, viewOf } from "./viewState";
@@ -95,7 +95,7 @@ export class LevelSession {
     const text = serialize(next);
     const check = parseLevel(text);
     if (check.error) {
-      void vscode.window.showWarningMessage(`EDGEspace did not make that change: ${check.error}.`);
+      void vscode.window.showWarningMessage(`EDGEspace did not make that change: ${faultInWords(check.error)}.`);
       // The page and the form show the level as it still is.
       this.postDoc();
       this.hub.fire();

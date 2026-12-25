@@ -13,7 +13,7 @@ import { LibraryItem, itemOfFile, libraryConfigFile, libraryItems, readLibraryRo
 import { ProjectLevel, findProject, projectLevels, projectName } from "./projectFiles";
 import type { LevelFile } from "./model";
 import type { ViewFilter } from "./viewFilter";
-import { filterPath } from "./filterText";
+import { filterPath, holderRow } from "./filterText";
 
 const OPEN = "edgespace.openLevel";
 
@@ -265,9 +265,14 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   // folded itself and gives it back to a row that returns.
   private readonly folded = new Set<string>();
 
+  private holder(rel: string): ReturnType<typeof holderRow> {
+    return holderRow(`lib-folder:${rel}`, this.filter?.words ?? [], rel, this.folded.has(rel));
+  }
+
   /** A folder's row was opened or folded by hand. */
   noteOpen(node: LibraryNode, open: boolean): void {
     if (node.kind !== "folder") return;
+    if (this.holder(node.rel).forMatch) return; // the filter opened it, not the modder
     if (open) this.folded.delete(node.rel);
     else this.folded.add(node.rel);
   }
@@ -333,8 +338,9 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
 
   getTreeItem(node: LibraryNode): vscode.TreeItem {
     if (node.kind === "folder") {
-      const item = new vscode.TreeItem(node.rel.split("/").pop()!, this.folded.has(node.rel) ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.Expanded);
-      item.id = `lib-folder:${node.rel}`;
+      const row = this.holder(node.rel);
+      const item = new vscode.TreeItem(node.rel.split("/").pop()!, row.open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+      item.id = row.id;
       item.iconPath = vscode.ThemeIcon.Folder;
       item.contextValue = "edgespace.library.folder";
       return item;

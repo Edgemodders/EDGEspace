@@ -2,7 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { filterMessage, filterPath, filterWords, matchesWords } from "../src/filterText";
+import { filterMessage, filterPath, filterWords, holderRow, matchesWords } from "../src/filterText";
 
 const root = path.resolve(__dirname, "..");
 
@@ -40,6 +40,20 @@ test("no words keeps every row, and a missing text is skipped", () => {
   assert.equal(matchesWords([], ["anything"]), true);
   assert.equal(matchesWords(["a"], [undefined, "Arrival"]), true);
   assert.equal(matchesWords(["a"], [undefined]), false);
+});
+
+test("a folded row is open while a filter keeps it for what is in it, and folded again after", () => {
+  assert.deepEqual(holderRow("group:markers", [], "Markers", true), { id: "group:markers", open: false, forMatch: false });
+  // "waypoint" is a row in Markers, not the group's own name: open, under an id of its own.
+  const hit = holderRow("group:markers", filterWords("Waypoint"), "Markers", true);
+  assert.equal(hit.open, true);
+  assert.notEqual(hit.id, "group:markers");
+  assert.notEqual(hit.id, holderRow("group:markers", filterWords("link"), "Markers", true).id);
+  // The row matches by itself: as the modder left it.
+  assert.deepEqual(holderRow("group:markers", filterWords("mark"), "Markers", true), { id: "group:markers", open: false, forMatch: false });
+  // A Library folder is read by its whole place, so a folder inside a matching one stays as it was.
+  assert.equal(holderRow("lib-folder:Levels/Tests", filterWords("levels"), "Levels/Tests", true).open, false);
+  assert.equal(holderRow("lib-folder:Levels", filterWords("tests"), "Levels", true).open, true);
 });
 
 test("the message says how many stayed, or that the filter emptied the list", () => {

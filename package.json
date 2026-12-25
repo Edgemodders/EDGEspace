@@ -389,7 +389,7 @@
         {
           "command": "edgespace.openDocs",
           "when": "view == edgespace.desk",
-          "group": "z_docs@1"
+          "group": "navigation@10"
         },
         {
           "command": "edgespace.project.refresh",

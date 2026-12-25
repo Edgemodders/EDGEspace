@@ -12,8 +12,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 47 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys and says what the page sent for each. Run `npm run build` first |
+| `npm test` | 55 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, and says what the page sent for each (about 35 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 
 ## Hand tests
 
@@ -118,11 +118,11 @@ Found, and what was done:
 | E1 7 | After Frame or F the arrival's label stayed where it was before the jump, about 160 px from its marker, until the view next moved | Fixed on main: labels were placed with the camera's matrices of the frame before (the renderer brings them up to date only when it draws); the page now does it before placing them. Checked again by script the same night on 0a13827: right after Frame all, and after F on the selected arrival, the label sits at its marker, and a picture 1.5 s later is the same |
 | E1 10 | The box's top reads white to pale lilac at 2 m, not magenta; at 40 m the magenta is clear | Open: the height colour of a small object |
 | E1 13 | "Making points..." showed for about 0.2 s at 1,048,576 points, too short to picture | The look's question stands for the owner; the step may need a heavier model |
-| E1 32 | The refusal names the field as `ground.size[0]` | Open: say "the ground's size" |
+| E1 32 | The refusal names the field as `ground.size[0]` | Built on 2026-12-24: a refused change names the field in the form's words ("the ground's X size must be from 10 to 16000"). Unit tested, not seen on screen |
 | E1 34 | The tool went back to Select from Move at a reopen | Open: decide whether the tool is kept |
-| E2 19 | The Project view's path starts with a lowercase drive letter | Open, small |
+| E2 19 | The Project view's path starts with a lowercase drive letter | Built on 2026-12-24: Copy Path writes the drive letter large. Not seen on screen |
 | Tool bar | A button just clicked keeps a focus outline that looks like "on" (Snap to ground, Cyberspace look, Motion, Frame) | Open: the outline should not read as on |
-| Labels | The mouse wheel does nothing while the pointer is over a label | Open |
+| Labels | The mouse wheel does nothing while the pointer is over a label | Fixed on 2026-12-24: the label passes the wheel on to the view. Checked by script in the page (`preview.mjs --check`): the same turn of the wheel did nothing on the old build and zooms on the new one |
 | Points and solid | From straight above, a darker four-sided patch on the box's top | Open, not looked into |
 | New zip line, Link | They land at the middle of the view on the ground, which may be behind an object, so only the label shows | Open |
 | Library | `source/library.json` lists only the level's json under files, not its models | Open: to check against what the Library should hold |
@@ -171,11 +171,22 @@ Open rows after a filter (EDGEfx's finding, passed on by EDGEweb on 2026-12-20):
 
 Smaller, from the first run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
 
+A fourth look by script on 2026-12-24 (EDGEweb's nightly run, commit 9a30765 as a VSIX in the installed EDGEkit, scratch folders, the level Neon Tower), all as expected:
+
+| What | Seen |
+|---|---|
+| One Clear button | In all five views it wears the clear-all icon, sits directly right of the funnel and is gone after its click |
+| Rows opened or folded by hand | A project level left open, a Library folder left folded and a Level group left folded are so again after a filter and Clear (75bbf41, its first time on screen) |
+
+The same look found that a folded group hides its match: Markers folded and the filter "waypoint" said "1 of 12 rows shown" with only "Markers 1 of 3" on screen. Mended the same night, in the Library's folders too: a row the filter keeps only for what is in it is open while the filter is on, and is back as it was left after Clear. Unit tested, not seen on screen. To look at in the next run: fold Markers, filter "waypoint": the waypoint shows; Clear the Filter: Markers is folded again. The same with a folded Library folder and the name of a level in it.
+
 ### The book in the top header (2026-12-22)
 
 Asked by EDGEkit's session at the owner's word, through EDGEweb: a book in the tool's top side bar header (`viewContainer/title`) that opens the tool's front page. A tool with several views has only the "..." menu there in VS Code; EDGEkit (its main at 6b5845e, out with its next release) lets the 15 EDGE extensions add to their own header. Built: the command `edgespace.openWiki` ("Open the EDGEspace Wiki", `$(book)`) opens the docs front page with `vscode.env.openExternal`, since EDGEspace has no wiki section yet (point it at the wiki when one comes); the entry names only `workbench.view.extension.edgespace`. No `enabledApiProposals`, so publishing is unchanged. VS Code does not show that book and calls the entry an error of the extension, so since 2026-12-24 the entry is not in `package.json`: only the copy for EDGEkit has it (`npm run package:edgekit`, and Open VSX at a release). F5 does not show the header's book, in EDGEkit either. Each view's own book stays. Typecheck, build and the 53 tests pass. Not seen on screen: it needs EDGEkit's next release or a build from EDGEkit's session.
 
 The same day, at the owner's word to EDGEkit (passed on by EDGEweb): every book opens its page in a tab of the editor's own browser (`workbench.action.browser.open` with the URL), and in the system browser only where the editor has none. Both books (the header's and the Desk's) go through it, with VS Code's Simple Browser as a middle step (EDGEhack's, from the owner's test of EDGEhack on 2026-12-22, where the integrated browser opened from a tool's books). Not seen on screen in EDGEspace. If a book seems dead, look in the renderer log for "Extension host ... is unresponsive" before counting a failure (the owner's first click on EDGEhack's book only showed "Activating Extension"; a second worked); Developer: Show Running Extensions names the slow extension. A test VSIX shows only after Developer: Reload Window, and in EDGEkit a test VSIX needs a version above the copy built into EDGEkit.
+
+Run by script on 2026-12-24 (EDGEweb's nightly run, 9a30765, the installed EDGEkit): with the copy for EDGEkit the book "Open the EDGEspace Wiki" is in the top header and opens the docs front page in a tab of the editor (steps 1 and 2 as expected). With the plain copy there is no book in the header and no `viewContainer/title` error in any log; that was in EDGEkit, so step 4 in VS Code itself is still open. Step 3 could not be done: the Desk's own book was only words in its "..." menu. Since then it is a book at the end of the Desk's header, as in the other tools.
 
 Before: run `npm run package:edgekit`. In EDGEkit (its next release, or a build of its main from 6b5845e on), run **Extensions: Install from VSIX...**, pick `dist/open-vsx/edgespace-<version>.vsix`, then run **Developer: Reload Window**.
 

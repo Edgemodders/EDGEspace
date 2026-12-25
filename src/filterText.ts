@@ -25,6 +25,16 @@ export function filterPath(file: string, root?: string): string {
   return p.replace(/(\.edgespace\.(json|asset)|\.[a-z0-9]+)$/i, "");
 }
 
+/**
+ * The id and the open state of a row that holds others. A row the filter keeps only for what is in
+ * it is open, so the match shows; it has an id of its own under that filter, since VS Code keeps a
+ * row's open state by its id. Any other row is as the modder left it.
+ */
+export function holderRow(id: string, words: readonly string[], own: string, folded: boolean): { id: string; open: boolean; forMatch: boolean } {
+  const forMatch = words.length > 0 && !matchesWords(words, [own]);
+  return forMatch ? { id: `${id}:for:${words.join(" ")}`, open: true, forMatch } : { id, open: !folded, forMatch };
+}
+
 /** What a view's message says while its filter is on: how many stayed, or that the filter emptied it. */
 export function filterMessage(text: string, shown: number, total: number, what: string): string | undefined {
   if (!total) return undefined;
