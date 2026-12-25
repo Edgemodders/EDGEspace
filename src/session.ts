@@ -95,7 +95,8 @@ export class LevelSession {
     const text = serialize(next);
     const check = parseLevel(text);
     if (check.error) {
-      void vscode.window.showWarningMessage(`EDGEspace did not make that change: ${faultInWords(check.error)}.`);
+      // Short: a notice shows one line, about 65 letters, and the limits are at its end.
+      void vscode.window.showWarningMessage(`Not changed: ${faultInWords(check.error)}.`);
       // The page and the form show the level as it still is.
       this.postDoc();
       this.hub.fire();
