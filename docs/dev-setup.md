@@ -30,8 +30,11 @@ Press **F5** with the repository open in VS Code to run the extension in an Exte
 
 ```powershell
 npm run package     # edgespace-<version>.vsix in the repo root (git-ignored)
+npm run package:edgekit   # dist/open-vsx/edgespace-<version>.vsix: the copy for EDGEkit and Open VSX
 npm run nexus-zip   # dist/EDGEspace-<version>-nexus.zip from that .vsix
 ```
+
+There are two copies. The book in EDGEkit's side bar header needs a menu (`viewContainer/title`) that only EDGEkit offers and VS Code reports as an error, so it is never in `package.json`: `tools/package-edgekit.mjs` puts it in for the packaging and puts the file back. Open VSX, where EDGEkit gets its extensions, takes that copy; the Marketplace, GitHub and Nexus take the plain one. If a run of it is killed, look at `git status`.
 
 Releases are made by the **Release** workflow on GitHub (Actions > Release > Run workflow), never from a terminal, and only after every hand test of the release has passed ([Tests](testing.html)). Before a release run:
 

@@ -370,13 +370,6 @@
       }
     ],
     "menus": {
-      "viewContainer/title": [
-        {
-          "command": "edgespace.openWiki",
-          "when": "viewContainer == workbench.view.extension.edgespace",
-          "group": "navigation"
-        }
-      ],
       "view/title": [
         {
           "command": "edgespace.newLevel",
@@ -771,6 +764,7 @@
     "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "vscode:prepublish": "node esbuild.mjs --production",
     "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
+    "package:edgekit": "node tools/package-edgekit.mjs",
     "nexus-zip": "node tools/nexus-zip.mjs",
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",

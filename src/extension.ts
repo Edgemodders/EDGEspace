@@ -116,7 +116,7 @@ export function activate(context: vscode.ExtensionContext): void {
     await vscode.env.openExternal(vscode.Uri.parse(url));
   };
   register("edgespace.openDocs", () => openPage(DOCS_URL));
-  // The book in the tool's top side bar header (viewContainer/title, shown by EDGEkit only): the
+  // The book in the tool's top side bar header (viewContainer/title, in EDGEkit's copy only: tools/package-edgekit.mjs): the
   // tool's front page. EDGEspace has no wiki section yet, so its docs front page.
   register("edgespace.openWiki", () => openPage(DOCS_URL));
 

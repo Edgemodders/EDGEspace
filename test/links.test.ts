@@ -11,6 +11,17 @@ test("the docs link is the site package.json names", () => {
   assert.equal(DOCS_URL, pkg.homepage);
 });
 
+test("EDGEkit's side bar header: its proposed menu is put in when packaging, never in the source, where VS Code shows an error for it", () => {
+  const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
+  const pkg = JSON.parse(read("package.json"));
+  assert.ok(!("viewContainer/title" in pkg.contributes.menus), "take viewContainer/title out of package.json");
+  assert.ok(!("enabledApiProposals" in pkg), "the Marketplace refuses enabledApiProposals");
+  assert.ok(pkg.contributes.commands.some((c: { command: string }) => c.command === "edgespace.openWiki"));
+  const flow = read(".github/workflows/release.yml");
+  assert.match(flow, /vsce publish --packagePath "\$\{VSIX\}"/, "the Marketplace gets the plain copy");
+  assert.match(flow, /ovsx publish "\$\{OPENVSX:-\$\{VSIX\}\}"/, "Open VSX gets EDGEkit's");
+});
+
 test("every pack has a pack.json that names its own folder", () => {
   const packs = path.join(root, "packs");
   for (const id of fs.readdirSync(packs)) {
