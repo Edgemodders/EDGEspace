@@ -13,7 +13,7 @@
 //   high.png    the whole level from high up
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -23,9 +23,16 @@ const levelFile = path.resolve(process.argv.slice(2).find((a) => !a.startsWith("
 const script = path.join(repo, "dist", "webview", "level.js");
 if (!fs.existsSync(script)) throw new Error("dist/webview/level.js is missing: run npm run build first.");
 
+// Playwright's headless shell when it is on this PC (the newest), since Chrome and Edge can take 20 s to start; else
 // Chrome, else Edge, as tools/brand/render.ps1 finds them.
 const env = process.env;
+const shells = env.LOCALAPPDATA ? path.join(env.LOCALAPPDATA, "ms-playwright") : "";
+const shell = (shells && fs.existsSync(shells) ? fs.readdirSync(shells) : [])
+  .filter((d) => /^chromium_headless_shell-\d+$/.test(d))
+  .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]))
+  .map((d) => path.join(shells, d, "chrome-headless-shell-win64", "chrome-headless-shell.exe"));
 const browser = [
+  ...shell,
   env.ProgramFiles && path.join(env.ProgramFiles, "Google", "Chrome", "Application", "chrome.exe"),
   env["ProgramFiles(x86)"] && path.join(env["ProgramFiles(x86)"], "Google", "Chrome", "Application", "chrome.exe"),
   env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "Google", "Chrome", "Application", "chrome.exe"),
@@ -106,7 +113,15 @@ const html = `<!doctype html>
       ["Add a Marker, then Exit", () => { document.getElementById("addMarker").click(); document.querySelectorAll("#kinds button")[1].click(); }],
     ];
     const results = {};
-    setTimeout(() => {
+    // Starts once every model's points are made and have been still for half a second (12 s at most).
+    let still = 0;
+    let waited = 0;
+    const ready = setInterval(() => {
+      const busy = !window.previewLog.some((m) => m.type === "counts") || document.getElementById("work").innerText.trim() !== "";
+      still = busy ? 0 : still + 100;
+      waited += 100;
+      if (still < 500 && waited < 12000) return;
+      clearInterval(ready);
       // Synthetic pointer events cannot be captured, which the camera controls complain about: not the page's fault.
       window.pageErrors.length = 0;
       for (const [name, run] of steps) {
@@ -114,6 +129,15 @@ const html = `<!doctype html>
         run();
         results[name] = sent(from);
       }
+      // The wheel over a label zooms the view as it does beside one.
+      const scale = document.getElementById("scale");
+      const before = scale.innerText;
+      const label = document.querySelector(".label.arrival");
+      const at = label.getBoundingClientRect();
+      label.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, clientX: at.left + 4, clientY: at.top + 4, bubbles: true, cancelable: true }));
+      setTimeout(() => {
+      results.waited = waited;
+      results.wheel = { before, after: scale.innerText, zoomed: before !== scale.innerText };
       results.size = [innerWidth, innerHeight];
       results.status = document.getElementById("status").innerText.replace(/\\s+/g, " ");
       results.tools = [...document.querySelectorAll("#toolbar button.on")].map((b) => b.textContent);
@@ -122,7 +146,8 @@ const html = `<!doctype html>
       pre.id = "check";
       pre.textContent = JSON.stringify(results);
       document.body.appendChild(pre);
-    }, 12000);
+      }, 300);
+    }, 100);
   }
 </script>
 </body>
@@ -141,9 +166,11 @@ const flags = [
 
 if (process.argv.includes("--check")) {
   // The page after its clicks and keys, as text; the answers are in its <pre id="check">.
-  const dom = execFileSync(browser, [...flags, "--dump-dom", `${pathToFileURL(page).href}?shot=cyber&check`], { encoding: "utf8", timeout: 180000, stdio: ["ignore", "pipe", "ignore"] });
+  // Every simulated second is drawn in software, about 60 frames of it, so the budget is a short one.
+  const quick = flags.map((f) => (f.startsWith("--virtual-time-budget") ? "--virtual-time-budget=4000" : f));
+  const dom = execFileSync(browser, [...quick, "--dump-dom", `${pathToFileURL(page).href}?shot=cyber&check`], { encoding: "utf8", timeout: 180000, stdio: ["ignore", "pipe", "ignore"] });
   const found = /<pre id="check">([\s\S]*?)<\/pre>/.exec(dom);
-  if (!found) throw new Error("The page did not finish its checks.");
+  if (!found) throw new Error("The page did not finish its checks in the time given (--virtual-time-budget).");
   const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   const results = JSON.parse(unescape(found[1]));
   const expected = {
@@ -162,23 +189,28 @@ if (process.argv.includes("--check")) {
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: sent ${JSON.stringify(results[name])}`}`);
   }
+  if (!results.wheel.zoomed) failed++;
+  console.log(`${results.wheel.zoomed ? "ok  " : "FAIL"} the wheel over a label zooms: ${results.wheel.before} to ${results.wheel.after}`);
+  console.log(`points made after: ${results.waited - 500} ms of the page's time`);
   console.log(`page size: ${results.size.join(" x ")}`);
   console.log(`status strip: ${results.status}`);
   console.log(`switched on: ${results.tools.join(", ")}`);
   process.exit(failed ? 1 : 0);
 }
 
-for (const name of Object.keys(shots)) {
+// The pictures are drawn side by side, each browser with a profile of its own.
+await Promise.all(Object.keys(shots).map(async (name) => {
   const target = path.join(out, `${name}.png`);
   fs.rmSync(target, { force: true });
   try {
     // Software WebGL, so it draws the same on any PC; the time budget lets the models load and
     // their points be made before the picture is taken.
-    execFileSync(browser, [...flags, `--screenshot=${target}`, `${pathToFileURL(page).href}?shot=${name}`], { stdio: "ignore", timeout: 180000 });
+    const own = flags.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
+    await new Promise((done, failed) => execFile(browser, [...own, `--screenshot=${target}`, `${pathToFileURL(page).href}?shot=${name}`], { timeout: 180000 }, (e) => (e ? failed(e) : done())));
   } catch (e) {
     // Chrome may answer with an error code and still have written the picture.
     if (!fs.existsSync(target)) throw e;
   }
   if (!fs.existsSync(target)) throw new Error(`No picture was written: ${target}`);
   console.log(`Wrote ${target}`);
-}
+}));

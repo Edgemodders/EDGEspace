@@ -1008,6 +1008,15 @@ function showNotes(): void {
 // ---- pointer and keys
 
 let downAt: { x: number; y: number } | undefined;
+// A label lies over the view and takes the pointer: its wheel goes on to the view, so the zoom works there too.
+overlay.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    canvas.dispatchEvent(new WheelEvent("wheel", e));
+  },
+  { passive: false },
+);
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
   kindsMenu.hidden = true;
