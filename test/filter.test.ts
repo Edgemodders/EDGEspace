@@ -2,7 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { filterMessage, filterPath, filterWords, holderRow, matchesWords } from "../src/filterText";
+import { HeldRows, filterMessage, filterPath, filterWords, matchesWords } from "../src/filterText";
 
 const root = path.resolve(__dirname, "..");
 
@@ -43,17 +43,38 @@ test("no words keeps every row, and a missing text is skipped", () => {
 });
 
 test("a folded row is open while a filter keeps it for what is in it, and folded again after", () => {
-  assert.deepEqual(holderRow("group:markers", [], "Markers", true), { id: "group:markers", open: false, forMatch: false });
+  const rows = new HeldRows(true);
+  const id = "group:markers";
+  assert.deepEqual(rows.row(id, [], true), { id, open: true });
+  rows.note(id, [], true, false);
+  assert.deepEqual(rows.row(id, [], true), { id, open: false });
   // "waypoint" is a row in Markers, not the group's own name: open, under an id of its own.
-  const hit = holderRow("group:markers", filterWords("Waypoint"), "Markers", true);
+  const hit = rows.row(id, ["waypoint"], false);
   assert.equal(hit.open, true);
-  assert.notEqual(hit.id, "group:markers");
-  assert.notEqual(hit.id, holderRow("group:markers", filterWords("link"), "Markers", true).id);
+  assert.notEqual(hit.id, id);
+  assert.notEqual(hit.id, rows.row(id, ["link"], false).id);
+  // Should VS Code report the filter's own opening, it is not the modder's.
+  rows.note(id, ["waypoint"], false, true);
+  assert.equal(rows.row(id, [], true).open, false);
   // The row matches by itself: as the modder left it.
-  assert.deepEqual(holderRow("group:markers", filterWords("mark"), "Markers", true), { id: "group:markers", open: false, forMatch: false });
-  // A Library folder is read by its whole place, so a folder inside a matching one stays as it was.
-  assert.equal(holderRow("lib-folder:Levels/Tests", filterWords("levels"), "Levels/Tests", true).open, false);
-  assert.equal(holderRow("lib-folder:Levels", filterWords("tests"), "Levels", true).open, true);
+  assert.deepEqual(rows.row(id, ["mark"], true), { id, open: false });
+});
+
+test("a row folded by hand while a filter is on stays folded, with the filter on and after Clear", () => {
+  for (const usual of [true, false]) {
+    const rows = new HeldRows(usual);
+    const id = "project:a.edgespace.json";
+    rows.note(id, [], true, true);
+    rows.note(id, ["ring"], false, false);
+    assert.equal(rows.row(id, ["ring"], false).open, false, "a redraw under the filter leaves it folded");
+    assert.equal(rows.row(id, [], true).open, false, "and so does Clear");
+    // Another filter still shows its match.
+    assert.equal(rows.row(id, ["box"], false).open, true);
+    // Opened again by hand: open, there and after Clear.
+    rows.note(id, ["ring"], false, true);
+    assert.equal(rows.row(id, ["ring"], false).open, true);
+    assert.equal(rows.row(id, [], true).open, true);
+  }
 });
 
 test("the message says how many stayed, or that the filter emptied the list", () => {
@@ -66,7 +87,7 @@ test("the message says how many stayed, or that the filter emptied the list", ()
 
 test("every browsing view has Filter... and Clear the Filter in its header, and Properties has none", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-  const title = pkg.contributes.menus["view/title"] as { command: string; when: string }[];
+  const title = pkg.contributes.menus["view/title"] as { command: string; when: string; group?: string }[];
   const commands = pkg.contributes.commands as { command: string; title: string; icon?: string }[];
   for (const v of ["desk", "project", "library", "level", "models"]) {
     const filter = commands.find((c) => c.command === `edgespace.${v}.filter`);
@@ -74,7 +95,15 @@ test("every browsing view has Filter... and Clear the Filter in its header, and 
     assert.equal(filter?.title, "Filter...");
     assert.equal(filter?.icon, "$(filter)");
     assert.equal(clear?.title, "Clear the Filter");
-    assert.ok(title.some((m) => m.command === `edgespace.${v}.filter` && m.when === `view == edgespace.${v}`), `${v}: the funnel is in the header`);
+    // The funnel is filled while the filter is on: one of the two shows, in the same place.
+    const filled = commands.find((c) => c.command === `edgespace.${v}.filterChange`);
+    assert.equal(filled?.title, "Filter...");
+    assert.equal(filled?.icon, "$(filter-filled)");
+    const off = title.find((m) => m.command === `edgespace.${v}.filter`);
+    const on = title.find((m) => m.command === `edgespace.${v}.filterChange`);
+    assert.equal(off?.when, `view == edgespace.${v} && !edgespace.filtered.${v}`);
+    assert.equal(on?.when, `view == edgespace.${v} && edgespace.filtered.${v}`);
+    assert.equal(on?.group, off?.group);
     assert.ok(title.some((m) => m.command === `edgespace.${v}.clearFilter` && m.when.includes(`edgespace.filtered.${v}`)), `${v}: Clear shows only while it is on`);
     // A welcome text would say the view is empty while it is the filter that emptied it.
     for (const w of pkg.contributes.viewsWelcome.filter((x: { view: string }) => x.view === `edgespace.${v}`)) assert.ok(String(w.when).includes(`!edgespace.filterHides.${v}`), `${v}: the welcome text waits`);

@@ -8,7 +8,7 @@ import { MARKER_NAMES, MarkerKind, PartKind, Selection, zipLength } from "./mode
 import { modelFiles, modelsDir } from "./levelFiles";
 import { distanceText } from "./points";
 import type { ViewFilter } from "./viewFilter";
-import { filterPath, holderRow } from "./filterText";
+import { HeldRows, filterPath, matchesWords } from "./filterText";
 
 export type LevelNode =
   | { kind: "part"; part: "level" | "ground" | "boundary" | "sky" | "sun" }
@@ -39,10 +39,7 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   readonly onDidChangeTreeData = this.changed.event;
   /** The view's Filter, set once at activation. */
   filter?: ViewFilter;
-  // VS Code forgets whether a row was open once a filter has hidden it, and draws it again at
-  // its first state (found by EDGEfx, 2026-12-20). So the view keeps what the modder opened or
-  // folded itself and gives it back to a row that returns.
-  private readonly folded = new Set<string>();
+  private readonly rows = new HeldRows(true);
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.changed.fire());
@@ -51,17 +48,16 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   /** A group's row was opened or folded by hand. */
   noteOpen(node: LevelNode, open: boolean): void {
     if (node.kind !== "group") return;
-    if (this.holder(node.group).forMatch) return; // the filter opened it, not the modder
-    if (open) this.folded.delete(node.group);
-    else this.folded.add(node.group);
+    this.rows.note(...this.holder(node.group), open);
   }
 
   refresh(): void {
     this.changed.fire();
   }
 
-  private holder(group: keyof typeof GROUPS): ReturnType<typeof holderRow> {
-    return holderRow(`group:${group}`, this.filter?.words ?? [], GROUPS[group], this.folded.has(group));
+  private holder(group: keyof typeof GROUPS): [id: string, words: string[], itself: boolean] {
+    const words = this.filter?.words ?? [];
+    return [`group:${group}`, words, matchesWords(words, [GROUPS[group]])];
   }
 
   /** The texts a row is filtered by: its name, and what it is made from. */
@@ -151,7 +147,7 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
     }
     if (node.kind === "group") {
       const count = node.group === "objects" ? level.objects.length : node.group === "markers" ? level.markers.length : level.zips.length;
-      const row = this.holder(node.group);
+      const row = this.rows.row(...this.holder(node.group));
       const item = new vscode.TreeItem(GROUPS[node.group], count && row.open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
       item.id = row.id;
       const kept = this.filter?.on ? this.rowsOf(node.group).length : count;

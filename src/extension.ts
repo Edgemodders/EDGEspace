@@ -71,6 +71,8 @@ export function activate(context: vscode.ExtensionContext): void {
     provider.filter = filter;
     context.subscriptions.push(
       vscode.commands.registerCommand(`edgespace.${filter.id}.filter`, () => filter.ask()),
+      // The same, with the funnel filled: in the header while the filter is on.
+      vscode.commands.registerCommand(`edgespace.${filter.id}.filterChange`, () => filter.ask()),
       vscode.commands.registerCommand(`edgespace.${filter.id}.clearFilter`, () => filter.clear()),
     );
   }

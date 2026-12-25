@@ -13,7 +13,7 @@ import { LibraryItem, itemOfFile, libraryConfigFile, libraryItems, readLibraryRo
 import { ProjectLevel, findProject, projectLevels, projectName } from "./projectFiles";
 import type { LevelFile } from "./model";
 import type { ViewFilter } from "./viewFilter";
-import { filterPath, holderRow } from "./filterText";
+import { HeldRows, filterPath, matchesWords } from "./filterText";
 
 const OPEN = "edgespace.openLevel";
 
@@ -117,17 +117,16 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   filter?: ViewFilter;
   /** The levels the filter kept by their own name or path: all their models show. */
   private keptWhole = new Set<string>();
-  // VS Code forgets whether a row was open once a filter has hidden it, and draws it again at
-  // its first state (found by EDGEfx, 2026-12-20). So the view keeps what the modder opened or
-  // folded itself and gives it back to a row that returns.
-  private readonly opened = new Set<string>();
+  private readonly rows = new HeldRows(false);
 
-  /** A level's row was opened or folded by hand. One shown opened for a model under a filter is not counted. */
+  /** A level's row was opened or folded by hand. */
   noteOpen(node: ProjectNode, open: boolean): void {
     if (node.kind !== "projectLevel") return;
-    if (this.filter?.on && !this.keptWhole.has(node.entry.file)) return;
-    if (open) this.opened.add(node.entry.file);
-    else this.opened.delete(node.entry.file);
+    this.rows.note(...this.holder(node.entry.file), open);
+  }
+
+  private holder(file: string): [id: string, words: string[], itself: boolean] {
+    return [`project:${file}`, this.filter?.words ?? [], this.keptWhole.has(file)];
   }
 
   constructor(private readonly hub: Hub) {
@@ -233,9 +232,9 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
       return item;
     }
     const e = node.entry;
-    const forModel = !!this.filter?.on && !this.keptWhole.has(e.file);
-    const row = levelRow(forModel ? `project:${e.file}:for:${this.filter!.key}` : `project:${e.file}`, e.file, e.level, e.error, e.level ? "edgespace.project.level" : "edgespace.project.broken");
-    if (e.models.length) row.collapsibleState = forModel || this.opened.has(e.file) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+    const held = this.rows.row(...this.holder(e.file));
+    const row = levelRow(held.id, e.file, e.level, e.error, e.level ? "edgespace.project.level" : "edgespace.project.broken");
+    if (e.models.length) row.collapsibleState = held.open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     row.tooltip = `${row.tooltip ?? ""}\nIn the project: ${e.rel}`;
     return row;
   }
@@ -260,21 +259,17 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   private watchedRoot: string | undefined;
   /** The view's Filter, set once at activation. */
   filter?: ViewFilter;
-  // VS Code forgets whether a row was open once a filter has hidden it, and draws it again at
-  // its first state (found by EDGEfx, 2026-12-20). So the view keeps what the modder opened or
-  // folded itself and gives it back to a row that returns.
-  private readonly folded = new Set<string>();
+  private readonly rows = new HeldRows(true);
 
-  private holder(rel: string): ReturnType<typeof holderRow> {
-    return holderRow(`lib-folder:${rel}`, this.filter?.words ?? [], rel, this.folded.has(rel));
+  private holder(rel: string): [id: string, words: string[], itself: boolean] {
+    const words = this.filter?.words ?? [];
+    return [`lib-folder:${rel}`, words, matchesWords(words, [rel])];
   }
 
   /** A folder's row was opened or folded by hand. */
   noteOpen(node: LibraryNode, open: boolean): void {
     if (node.kind !== "folder") return;
-    if (this.holder(node.rel).forMatch) return; // the filter opened it, not the modder
-    if (open) this.folded.delete(node.rel);
-    else this.folded.add(node.rel);
+    this.rows.note(...this.holder(node.rel), open);
   }
 
   refresh(): void {
@@ -338,7 +333,7 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
 
   getTreeItem(node: LibraryNode): vscode.TreeItem {
     if (node.kind === "folder") {
-      const row = this.holder(node.rel);
+      const row = this.rows.row(...this.holder(node.rel));
       const item = new vscode.TreeItem(node.rel.split("/").pop()!, row.open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
       item.id = row.id;
       item.iconPath = vscode.ThemeIcon.Folder;

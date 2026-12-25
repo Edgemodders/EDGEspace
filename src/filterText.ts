@@ -26,13 +26,38 @@ export function filterPath(file: string, root?: string): string {
 }
 
 /**
- * The id and the open state of a row that holds others. A row the filter keeps only for what is in
- * it is open, so the match shows; it has an id of its own under that filter, since VS Code keeps a
- * row's open state by its id. Any other row is as the modder left it.
+ * Which of a view's rows that hold others are open. VS Code forgets whether a row was open once a
+ * filter has hidden it, and draws it again at its first state (found by EDGEfx, 2026-12-20), so the
+ * view keeps what the modder opened or folded and gives it back to a row that returns.
+ *
+ * A row the filter keeps only for what is in it is opened, so the match shows, under an id of its
+ * own for that filter (VS Code keeps a row's open state by its id). Folded by hand there, it stays
+ * folded, with the filter on and after Clear (the owner's rule for every tool, 2026-12-25).
  */
-export function holderRow(id: string, words: readonly string[], own: string, folded: boolean): { id: string; open: boolean; forMatch: boolean } {
-  const forMatch = words.length > 0 && !matchesWords(words, [own]);
-  return forMatch ? { id: `${id}:for:${words.join(" ")}`, open: true, forMatch } : { id, open: !folded, forMatch };
+export class HeldRows {
+  private readonly left = new Map<string, boolean>();
+  private readonly foldedHits = new Set<string>();
+
+  /** @param usual whether a row nobody has touched is open */
+  constructor(private readonly usual: boolean) {}
+
+  /** @param itself true when the row matches the words by itself, not only for what is in it */
+  row(id: string, words: readonly string[], itself: boolean): { id: string; open: boolean } {
+    if (!words.length || itself) return { id, open: this.left.get(id) ?? this.usual };
+    const hit = `${id}:for:${words.join(" ")}`;
+    return { id: hit, open: !this.foldedHits.has(hit) };
+  }
+
+  /** The row was opened or folded in the view. */
+  note(id: string, words: readonly string[], itself: boolean, open: boolean): void {
+    const shown = this.row(id, words, itself).id;
+    if (shown !== id) {
+      // The filter opened this row itself: only a fold, or opening it again after one, is the modder's.
+      if (open && !this.foldedHits.delete(shown)) return;
+      if (!open) this.foldedHits.add(shown);
+    }
+    this.left.set(id, open);
+  }
 }
 
 /** What a view's message says while its filter is on: how many stayed, or that the filter emptied it. */

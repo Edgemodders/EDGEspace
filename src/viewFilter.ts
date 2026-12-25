@@ -31,11 +31,6 @@ export class ViewFilter {
     return filterWords(this.text);
   }
 
-  /** The words as typed, for a row's id: a row gets a new one under each filter. */
-  get key(): string {
-    return this.words.join(" ");
-  }
-
   /** True when a row with these texts (its name, its path) stays. */
   keeps(...texts: (string | undefined)[]): boolean {
     return matchesWords(this.words, texts);

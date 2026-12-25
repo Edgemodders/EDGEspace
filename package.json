@@ -315,6 +315,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgespace.desk.filterChange",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgespace.desk.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEspace",
@@ -325,6 +331,12 @@
         "title": "Filter...",
         "category": "EDGEspace",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.project.filterChange",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgespace.project.clearFilter",
@@ -339,6 +351,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgespace.library.filterChange",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgespace.library.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEspace",
@@ -351,6 +369,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgespace.level.filterChange",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgespace.level.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEspace",
@@ -361,6 +385,12 @@
         "title": "Filter...",
         "category": "EDGEspace",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgespace.models.filterChange",
+        "title": "Filter...",
+        "category": "EDGEspace",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgespace.models.clearFilter",
@@ -433,7 +463,12 @@
         },
         {
           "command": "edgespace.desk.filter",
-          "when": "view == edgespace.desk",
+          "when": "view == edgespace.desk && !edgespace.filtered.desk",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.desk.filterChange",
+          "when": "view == edgespace.desk && edgespace.filtered.desk",
           "group": "navigation@8"
         },
         {
@@ -443,7 +478,12 @@
         },
         {
           "command": "edgespace.project.filter",
-          "when": "view == edgespace.project",
+          "when": "view == edgespace.project && !edgespace.filtered.project",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.project.filterChange",
+          "when": "view == edgespace.project && edgespace.filtered.project",
           "group": "navigation@8"
         },
         {
@@ -453,7 +493,12 @@
         },
         {
           "command": "edgespace.library.filter",
-          "when": "view == edgespace.library",
+          "when": "view == edgespace.library && !edgespace.filtered.library",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.library.filterChange",
+          "when": "view == edgespace.library && edgespace.filtered.library",
           "group": "navigation@8"
         },
         {
@@ -463,7 +508,12 @@
         },
         {
           "command": "edgespace.level.filter",
-          "when": "view == edgespace.level",
+          "when": "view == edgespace.level && !edgespace.filtered.level",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.level.filterChange",
+          "when": "view == edgespace.level && edgespace.filtered.level",
           "group": "navigation@8"
         },
         {
@@ -473,7 +523,12 @@
         },
         {
           "command": "edgespace.models.filter",
-          "when": "view == edgespace.models",
+          "when": "view == edgespace.models && !edgespace.filtered.models",
+          "group": "navigation@8"
+        },
+        {
+          "command": "edgespace.models.filterChange",
+          "when": "view == edgespace.models && edgespace.filtered.models",
           "group": "navigation@8"
         },
         {
@@ -719,11 +774,19 @@
           "when": "false"
         },
         {
+          "command": "edgespace.desk.filterChange",
+          "when": "false"
+        },
+        {
           "command": "edgespace.desk.clearFilter",
           "when": "false"
         },
         {
           "command": "edgespace.project.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.project.filterChange",
           "when": "false"
         },
         {
@@ -735,6 +798,10 @@
           "when": "false"
         },
         {
+          "command": "edgespace.library.filterChange",
+          "when": "false"
+        },
+        {
           "command": "edgespace.library.clearFilter",
           "when": "false"
         },
@@ -743,11 +810,19 @@
           "when": "false"
         },
         {
+          "command": "edgespace.level.filterChange",
+          "when": "false"
+        },
+        {
           "command": "edgespace.level.clearFilter",
           "when": "false"
         },
         {
           "command": "edgespace.models.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.models.filterChange",
           "when": "false"
         },
         {
