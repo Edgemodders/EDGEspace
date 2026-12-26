@@ -107,7 +107,8 @@ The owner's answers to the looks, from EDGEweb's results page (2026-12-16):
 |---|---|---|
 | E1 3 | Does the ground read as a sparse grid of thin glowing lines, not as a field of dots? | Yes |
 | E1 6 | While you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off? (stills at 3.51 km, 19.7 km and 60 km) | Yes |
-| E1 13, 22, 30 | | No answer yet |
+| E1 13 | Does the editor stay usable while the points are made? | Taken off that page on 2026-12-26: the points are made in about 0.2 s, too short for a picture. Judged live in the hand test |
+| E1 22, 30 | | No answer yet. No build since has changed the points, the look or the Blackwall, so the pictures still hold |
 | The sun below the horizon (2026-12-18's check) | Does a sun set to the horizon show as half a disc resting on the horizon line? | Yes (2026-12-20) |
 | The buttons' shared states (2026-12-19's check) | Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on? | Yes (2026-12-20) |
 
@@ -169,7 +170,7 @@ A second look by script on 68dd3de the same night: the four mends hold on screen
 
 Open rows after a filter (EDGEfx's finding, passed on by EDGEweb on 2026-12-20): VS Code forgets whether a row was open once a filter has hidden it, and draws it again at its first state. Read in EDGEspace's code, not seen on screen: the same would happen here to a project level opened by hand (it would come back closed), a Library folder folded by hand (back open) and a folded group in the Level view (back open). Mended the same night without a look: the Project, Library and Level views keep what was opened or folded by hand themselves, from the tree's own expand and collapse events, and give it to a row that returns. To look at in the next run: open a project level by hand, filter it away, Clear the Filter: it is open again; fold a Library folder and a Level group, filter them away and back: still folded.
 
-Smaller, from the first run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. Open looks for the owner: whether that line is a clear enough mark, whether a folded view should show a filter, and whether the Level view (and Models) should have the funnel at all.
+Smaller, from the first run: a group under a filter showed its full number (now "1 of 3"); a level with no models and a filter on lost its welcome text and its Add a Model File... button (now the welcome text waits only when the filter is what emptied the view); the filter belongs to the view and stays on when another level comes to the front; at rest the only mark is the line under the title. The owner's answers on EDGEweb's results page (2026-12-26, passed on by EDGEweb): that line is a clear enough mark; a folded view need not show a filter; and whether the short Level and Models lists keep the funnel is left to EDGEspace, with a note of any view that goes without. Both have it today.
 
 A fourth look by script on 2026-12-24 (EDGEweb's nightly run, commit 9a30765 as a VSIX in the installed EDGEkit, scratch folders, the level Neon Tower), all as expected:
 
