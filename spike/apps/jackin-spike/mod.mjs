@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { api, audio, game, ink, pkg, quests, ui, world } from 'rednode';
 
-const VERSION = '0.10.15';
+const VERSION = '0.10.16';
 // [kind, path, label]: a template is spawned as an entity, a mesh as a bare mesh with no collision.
 const SEATS = [
   ['mesh', 'base\\environment\\decoration\\electronics\\appliances\\poor_refrigerator\\poor_refrigerator_c.mesh', "The Voodoo Boys' tub: a chest freezer (a mesh only)"],
@@ -508,6 +508,20 @@ const SITES = {
   // 0.8.3: no environment of ours, 8 km from the dark site, for the game's own sun and sky (the owner:
   // a toggle for the game's sun, with the time of day set to get the game's sky right).
   open: { at: { x: -7000, y: 9000, z: 3000 }, what: "no environment of ours: the game's own sun and sky" },
+  // 0.10.16: our darkness with the game's own directional light left on, orange, its brightness chosen
+  // by the clock (tools/make_env.py --sun); the second with the sun's turn set to 90.
+  sunlit: { at: { x: -7000, y: 5000, z: 3000 }, what: "our darkness with the game's sunlight on, in orange" },
+  sunturned: { at: { x: -7000, y: -2000, z: 3000 }, what: "our darkness with the game's sunlight on, in orange, the sun turned 90 degrees" },
+};
+const isSunSite = () => site === 'sunlit' || site === 'sunturned';
+// The sunlight's brightness steps, each 4 times the last: 1 is 10:00, 2 is 10:30, 9 is 14:00.
+const SUN_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+let sunStep = 4;
+const chooseSunStep = (n) => {
+  sunStep = n;
+  if (!isSunSite()) return say('Sunlight brightness: set; it works at the two sunlight sites only');
+  timeHold = true;
+  return chooseTime(10 + Math.floor((n - 1) / 2), ((n - 1) % 2) * 30);
 };
 // ---- The time of day (0.8.3) -----------------------------------------------------------------------
 // The game's clock, set by the level and given back when V leaves (the owner, 2026-12-21: a level that
@@ -645,6 +659,12 @@ async function toLandNow(fromGiven) {
     say(`  ${sunNote}`);
     say(`  ${starNote}`);
     say(`  ${bandNote}`);
+    if (isSunSite()) {
+      timeWanted = { h: 10 + Math.floor((sunStep - 1) / 2), m: ((sunStep - 1) % 2) * 30 };
+      timeHold = true;
+      holdTime();
+      say(`  the game's sunlight at step ${sunStep} of 9`);
+    }
     if (timeWanted) say(`  ${await setTime(timeWanted.h, timeWanted.m).then(() => `the clock at ${pad(timeWanted.h)}:${pad(timeWanted.m)}`).catch((err) => `the clock failed: ${err.message}`)}`);
     return `the ground, ${withRoom ? 'the cloud ' : ''}and the floor (${floorName()}, ${floorAcross ? `stretched to ${floorAcross} m across` : 'as it is'}) are ${site ? `at the site with ${SITES[site].what}` : `${lift} m above where V stood`}; V is at height ${now.Z.toFixed(1)} (the ground's top is ${at.z.toFixed(1)}): ${Math.abs(now.Z - at.z) < 3 ? 'V stands on it' : 'V is not on it, perhaps falling'}`;
   }
@@ -1062,6 +1082,7 @@ async function placeAmbient() {
   clearInterval(ambientTimer);
   ambientTimer = null;
   if (!look.ambient) return 'no light of our own';
+  if (isSunSite()) return "no soft light of our own here, so that only the game's sunlight is seen";
   const p = await (await player()).GetWorldPosition();
   const props = { type: 'LT_Point', color: ambientColour(), ...lightUnits(look.ambientStrength), radius: look.ambientHeight * 3, enableLocalShadows: false };
   const made = await makeLight('cyber_ambient', props, { x: p.X, y: p.Y, z: p.Z + look.ambientHeight });
@@ -1110,6 +1131,7 @@ async function placeSunLight() {
   sunLightId = null;
   sunLightComp = null;
   if (!look.sunLight) return "no light from our sun";
+  if (isSunSite()) return "no spot light of our own here, so that only the game's sunlight is seen";
   const v = await (await player()).GetWorldPosition();
   const { at, orientation } = sunLightPlace(v);
   const props = { type: 'LT_Spot', color: ambientColour(), ...lightUnits(look.sunLightStrength), radius: Math.max(12, sunLightDistance() * 2), innerAngle: 40, outerAngle: 60, enableLocalShadows: true };
@@ -1222,7 +1244,7 @@ async function placeSky() {
   skyId = null;
   await dropPiece(domeId);
   domeId = null;
-  if (!look.sky) return site === 'dark' ? "no sky dome: at the dark site the game's sun and sky are off, so the sky is black; switch on The game's own sun and sky to see the game's sky" : 'no sky dome: the game\'s own sky';
+  if (!look.sky) return site === 'dark' || isSunSite() ? "no sky dome: at the dark site the game's sun and sky are off, so the sky is black; switch on The game's own sun and sky to see the game's sky" : 'no sky dome: the game\'s own sky';
   const s = domeRadius / 263.4;
   const c = land.centre;
   const yaw = look.sunDirection + look.skyTurn;
@@ -1620,7 +1642,7 @@ function snapshot() {
     wantIce, iceTurn, iceRuns, goesOn, lieMs, fades, holdMs, cover, coverMs, iceSound, reveals,
     site, gameSun, lift, withRoom, floorMesh, floorAcross, floorFlip, domeRadius, skyDim,
     gridSpacing, gridColour, gridGlow, gridReach, gridWider, gridCoarser,
-    look, timeWanted, timeHold,
+    look, timeWanted, timeHold, sunStep,
     carLook, carWireColour, carWireGlow, carModel, carLift2: carLift, carThick,
   };
 }
@@ -1650,6 +1672,7 @@ function restore(s) {
   if ((v = pick('reveals', bool)) !== undefined) reveals = v;
   if ((v = pick('site', (x) => x === '' || x in SITES)) !== undefined) site = v;
   if ((v = pick('gameSun', bool)) !== undefined) gameSun = v;
+  if ((v = pick('sunStep', (x) => SUN_STEPS.includes(x))) !== undefined) sunStep = v;
   if ((v = pick('lift', num)) !== undefined) lift = v;
   if ((v = pick('withRoom', bool)) !== undefined) withRoom = v;
   if ((v = pick('floorMesh', str)) !== undefined) floorMesh = v;
@@ -1760,7 +1783,7 @@ ui.window({
       ui.button('Remove the car', removeCar, ghost),
     ),
     ui.heading('The landscape: a solid ground far above the city'),
-    ui.row(ui.select('Where', [{ value: 'dark', label: 'site: our darkness (no sun, moon or sky of the game)' }, { value: 'game', label: "site: the game's own cyberspace environment" }, { value: 'open', label: "site: the game's own sun and sky (no environment of ours)" }, { value: '', label: 'above where V stands (the choice beside)' }], { value: site, onChange: (v) => (site = v) })),
+    ui.row(ui.select('Where', [{ value: 'dark', label: 'site: our darkness (no sun, moon or sky of the game)' }, { value: 'sunlit', label: "site: our darkness with the game's sunlight, orange" }, { value: 'sunturned', label: "site: the same, the sun turned 90\u00b0" }, { value: 'game', label: "site: the game's own cyberspace environment" }, { value: 'open', label: "site: the game's own sun and sky (no environment of ours)" }, { value: '', label: 'above where V stands (the choice beside)' }], { value: site, onChange: (v) => (site = v) })),
     ui.row(ui.select('Above where V stands', [{ value: '0', label: 'here, on the real ground' }, { value: '500', label: '500 m up' }, { value: '1500', label: '1.5 km up' }, { value: '3000', label: '3 km up' }, { value: '6000', label: '6 km up' }], { value: String(lift), onChange: (v) => (lift = Number(v)) }), ui.button('To the landscape', toLand), ui.button('Back', fromLand, ghost)),
     ui.toggle('Bring the point cloud room onto the landscape', (on) => (withRoom = on), { checked: withRoom }),
     ui.heading('The look: grid, sky and sun (each applies at once on the landscape)'),
@@ -1777,6 +1800,10 @@ ui.window({
       ui.select('Sunlight strength', AMBIENT_STRENGTHS.map((s) => ({ value: String(s), label: `sunlight EV ${s}` })), { value: String(look.sunLightStrength), onChange: (v) => ((look.sunLightStrength = Number(v)), applyLook('Sunlight strength')) }),
       ui.select('Sunlight distance', SUNLIGHT_DISTANCES.map((d) => ({ value: String(d), label: `${d} m from V, reaching ${Math.max(12, d * 2)} m` })), { value: String(look.sunLightDistance), onChange: (v) => ((look.sunLightDistance = Number(v)), applyLook('Sunlight')) }),
       ui.select('Sunlight aim', [{ value: 'forward', label: 'aim along forward (+Y)' }, { value: 'down', label: 'aim along down (-Z)' }], { value: look.sunLightAxis, onChange: (v) => ((look.sunLightAxis = v), applyLook('Sunlight')) }),
+    ),
+    ui.row(
+      ui.select("Game sunlight brightness", SUN_STEPS.map((n) => ({ value: String(n), label: `sunlight ${n} of 9` })), { value: String(sunStep), onChange: (v) => chooseSunStep(Number(v)) }),
+      ui.text('At the two sunlight sites only. Each step is 4 times the last. It sets the clock (1 is 10:00, 9 is 14:00) and holds it.', { tone: 'dim' }),
     ),
     ui.row(
       ui.button('Test props', () => step('Test props', placeTestProps), { tip: 'A chest freezer and a bathtub, ordinary game props, 4 m in front of V: something for the lights to fall on' }),
@@ -1907,9 +1934,9 @@ ui.window({
 const CMD = 'jackin_spike_cmd';
 const CMD_FLOORS = ['grid_lines', 'plane_tile1200', 'plane_tile240', 'plane_tile120', 'plane_tile1200dim', 'plane_black_grid', 'plane_black', 'plane_grid', 'plane_mirror', 'plane_glow'];
 async function command(n) {
-  if (n === 101 || n === 102 || n === 104) {
+  if (n === 101 || n === 102 || (n >= 104 && n <= 106)) {
     if (land) await fromLand();
-    site = n === 101 ? 'dark' : n === 102 ? 'game' : '';
+    site = n === 101 ? 'dark' : n === 102 ? 'game' : n === 105 ? 'sunlit' : n === 106 ? 'sunturned' : '';
     return toLand();
   }
   if (n === 103) return fromLand();
@@ -1960,6 +1987,7 @@ async function command(n) {
   if (n === 982 || n === 983) return (gridCoarser = n === 983), applyLook('Grid spacing with distance');
   if (n === 990 || n === 991) return switchGameSun(n === 991);
   if (n >= 1000 && n < 1048) return chooseTime(Math.floor((n - 1000) / 2), ((n - 1000) % 2) * 30);
+  if (n >= 1061 && n <= 1069) return chooseSunStep(n - 1060); // 0.10.16: the sunlight's brightness
   if (n === 1050) return step('Give the time back', giveTimeBack);
   if (n === 1051 || n === 1052) return void ((timeHold = n === 1052), holdTime());
   say(`command ${n}: not one this app knows`);

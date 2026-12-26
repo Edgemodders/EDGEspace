@@ -1,7 +1,7 @@
 {
   "id": "jackin-spike",
   "name": "Jack-in spike",
-  "version": "0.10.15",
+  "version": "0.10.16",
   "author": "Edgemodders",
   "description": "A spike for EDGEspace's door into a cyberspace level: spawns a netrunner chair or a bathtub where V stands, seats V with the game's own player poses, moves the seat in small steps until it fits, and shows it from outside.",
   "main": "mod.mjs",

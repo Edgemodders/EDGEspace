@@ -17,6 +17,10 @@ export const NAME = 'cyberspike_dark';
 export const SITES = [
   { id: 'game', at: [-7000, -5000, 3000], env: 'base\\weather\\24h_basic\\24h_cyberspace_v002.envparam' },
   { id: 'dark', at: [-7000, 1000, 3000], env: 'mod\\cyberspike\\dark.envparam' },
+  // 2026-12-25: our darkness with the game's directional light on, in an orange of our own; the
+  // second with the sun's turn set to 90 (make_env.py --sun, --turn).
+  { id: 'sunlit', at: [-7000, 5000, 3000], env: 'mod\\cyberspike\\sunlit.envparam' },
+  { id: 'sunturned', at: [-7000, -2000, 3000], env: 'mod\\cyberspike\\sunturned.envparam' },
 ];
 export const HALF = 2200; // each site's area, half its side, metres
 export const TALL = 1500; // and half its height

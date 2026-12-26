@@ -23,6 +23,8 @@ import { SITES } from './bake_dark.mjs';
 const INLINE = {
   game: 'out/raw/24h_cyberspace_v002.envparam.json',
   dark: 'out/json/dark.envparam.json',
+  sunlit: 'out/json/sunlit.envparam.json',
+  sunturned: 'out/json/sunturned.envparam.json',
 };
 const HALF = 300;
 const LOW = -50;

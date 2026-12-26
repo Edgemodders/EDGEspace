@@ -276,6 +276,32 @@ On 0.10.3 (seen with `game_image`): the wireframe at a lift of 0.3 sits where th
 
 **0.10.13's light test, the owner's run (2026-12-23): it lit, in Night City and at our darkness.** The log shows those runs were 0.10.13's, so a **`gameLightComponent`** (EV 14, 2 m from V, reaching 12 m, channels 2047). So neither the class nor our environment stops a light: the soft light (20 m up, reaching 150 m) and our sun's light (80 m off, reaching 250 m) differ only in distance and reach. Likely (unverified) the game drops or caps a local light with a large reach. **0.10.15 (app only, in the game live):** **Kind of light** starts at the device light (game), the one that lit; **Light height** (3, 5, 10 or 20 m over V, reaching three times that; 5 to start), **Sunlight distance** (5 to 80 m toward the sun, reaching twice that; 10 to start), and **Test distance** (2 to 40 m) with **Test reach** (12 to 250 m) to find the limit.
 
+### The game's sunlight in our darkness (0.10.16 and the archive, 140 files; built 2026-12-25, copied into the closed game, not run)
+
+The owner said yes to trying the game's own directional light, in our sun's colour, on V and props. Read from the game's 199 environment files first:
+
+| Read | What it says |
+|---|---|
+| The fourth value (Alpha) of `LightAreaSettings.sunColor` | Most likely the sun's strength: in the cloudy weather it is 0 at night and 0.0115 at noon, in heavy clouds 0.004, in rain and fog 0 |
+| `24h_cyberspace_v002.envparam` | Its sun is white with strength 0, so it gave no light even before we made it black |
+| The cameras | The cloudy weather's is ISO 35, f/3, 1/300; ours is ISO 6400, f/2, 1/15, about 13 stops more sensitive. A cloudy noon would be about 0.0000014 under ours |
+| `sunSize` 0 with a lit sun | The game does it itself (`3dmap.envparam`), so a sun with no disc should still light |
+| `sunRotationOffset` | Set in none of the game's files: what it does is for the test |
+| `latitude`, `season` | 34 to 54 and summer nearly everywhere |
+
+Built: `sunlit.envparam` (our darkness, the sun orange at 1, 0.3, 0.03) and `sunturned.envparam` (the same with `sunRotationOffset` 90), at two new sites, (-7000, 5000, 3000) and (-7000, -2000, 3000). Since the right strength is not known, the file holds nine, each 4 times the last, one each half hour from 10:00 (0.00000025) to 14:00 (0.0164), and the app's **Game sunlight brightness** sets the clock to one and holds it. Our own two lights stay off at these sites. `tools/build_env.mjs` packs it all and reads it back: both files and both areas carry the settings.
+
+Unverified: everything in the game. Known risks: the sun's height at a clock time is the game's, not our sun's; our sky dome may shade V; the dark areas' global illumination scales light by 0.04.
+
+1. Start the game and load a save. F10, switch on **Jack-in spike**. Its title bar says 0.10.16.
+2. Set **Where** to **site: our darkness with the game's sunlight, orange** and **Sky** to none. Press **To the landscape**. Look: is the sky black, with no sun but our own?
+3. Press **Test props**. A chest freezer and a bathtub stand in front of V.
+4. Set **Game sunlight brightness** to 1, then go up one step at a time to 9, a few seconds each. Look: does orange light fall on the props or V's gun, and from which step?
+5. At the step that looks best, face our own sun. Look: does the light come from in front, from behind, from the left or from the right?
+6. Set **Sky** to sunset. Look: is the light still there with the dome round V?
+7. Press **Back**. Set **Where** to **site: the same, the sun turned 90°** and **Sky** to none, press **To the landscape**, then **Test props**. Keep the same brightness step and face our own sun. Look: does the light now come from another side than in step 5?
+8. Press **Back**. V is where the trip began, and the clock is what it was.
+
 **EDGEmat, asked (2026-12-21):** the owner asked whether the materials go through EDGEmat; they did not (hand-written values). EDGEmat's material search shows the game's glows are `metal_base` with a white Emissive texture and the colour in EmissiveColor (three read); none with a coloured Emissive texture was found, so whether `metal_base` takes colour from its Emissive texture is still open. Level materials go through EDGEmat from here.
 
 Not known until it runs: the skies' brightness at each EV under the game's camera; whether a sun 1.5 km away draws (a mesh far from V has failed to draw before); what the additive shells look like.
