@@ -16,7 +16,9 @@ import { LevelFile, LevelObject, MARKER_KINDS, MARKER_NAMES, Marker, MarkerKind,
 import { WARN_CHUNKS, chunkCount, countText, distanceText, drawnPoints, hashText, pointCount, rgb, sunDiameter, sunDirection } from "../points";
 import { FARTHEST, NEAREST } from "../viewState";
 import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial, wallMaterial } from "./shaders";
-import { ModelPart, SampleJob, meshArea, samplePoints } from "./sampling";
+import { readGlb } from "../glb";
+import { PointMaker, SurfacePart, loadPictures } from "../surface";
+import { SampleJob, decodePicture, makePoints } from "./sampling";
 import { LEVEL_CSS } from "./style";
 import { BUTTONS_CSS, wireButtons } from "./buttons";
 
@@ -316,7 +318,7 @@ interface Model {
   stamp: string;
   /** The file's content, turned to stand Z up. */
   scene: THREE.Group;
-  parts: ModelPart[];
+  parts: SurfacePart[];
   /** Its whole surface in its own space, square metres. */
   area: number;
   box: THREE.Box3;
@@ -325,38 +327,35 @@ const models = new Map<string, Model>();
 const modelErrors = new Map<string, string>();
 const gltf = new GLTFLoader();
 
-function onModel(key: string, stamp: string, name: string, data: Uint8Array): void {
+/** The newest version of each model asked for: an older one that is still being read is dropped. */
+const modelStamps = new Map<string, string>();
+
+async function onModel(key: string, stamp: string, name: string, data: Uint8Array): Promise<void> {
+  modelStamps.set(key, stamp);
   const buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-  gltf.parse(
-    buffer,
-    "",
-    (result) => {
-      const root = new THREE.Group();
-      // glTF stands Y up; the game, and this scene, Z up.
-      result.scene.rotation.x = Math.PI / 2;
-      root.add(result.scene);
-      root.updateMatrixWorld(true);
-      const parts: ModelPart[] = [];
-      root.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (!mesh.isMesh || !mesh.geometry.getAttribute("position")) return;
-        const matrix = mesh.matrixWorld.clone();
-        const area = meshArea(mesh, matrix);
-        if (area > 0) parts.push({ mesh, matrix, area });
-      });
-      const box = new THREE.Box3().setFromObject(root);
-      if (box.isEmpty()) box.set(new THREE.Vector3(-1, -1, 0), new THREE.Vector3(1, 1, 2));
-      models.set(key, { stamp, scene: root, parts, area: parts.reduce((s, p) => s + p.area, 0), box });
-      modelErrors.delete(key);
-      syncObjects();
-      if (wantFrame) frameAll();
-    },
-    (err) => {
-      models.delete(key);
-      modelErrors.set(key, `${name} could not be read as a GLB (${(err as { message?: string })?.message ?? err})`);
-      syncObjects();
-    },
-  );
+  try {
+    // three draws the solid look; the points' surface is read apart, as the bake reads it.
+    const result = await gltf.parseAsync(buffer, "");
+    const parts = readGlb(new Uint8Array(buffer));
+    for (const problem of await loadPictures(parts, decodePicture)) console.warn(`${name}: ${problem}`);
+    if (modelStamps.get(key) !== stamp) return;
+    const root = new THREE.Group();
+    // glTF stands Y up; the game, and this scene, Z up.
+    result.scene.rotation.x = Math.PI / 2;
+    root.add(result.scene);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    if (box.isEmpty()) box.set(new THREE.Vector3(-1, -1, 0), new THREE.Vector3(1, 1, 2));
+    models.set(key, { stamp, scene: root, parts, area: parts.reduce((s, p) => s + p.area, 0), box });
+    modelErrors.delete(key);
+    syncObjects();
+    if (wantFrame) frameAll();
+  } catch (err) {
+    if (modelStamps.get(key) !== stamp) return;
+    models.delete(key);
+    modelErrors.set(key, `${name} could not be read as a GLB (${(err as { message?: string })?.message ?? err})`);
+    syncObjects();
+  }
 }
 
 // ---- objects
@@ -517,7 +516,7 @@ function buildObj(o: Obj, data: LevelObject): void {
   const job: SampleJob = { cancelled: false };
   o.job = job;
   working++;
-  void samplePoints(model.parts, count, hashText(o.id), rgb(own), positions, colors, job, (done) => {
+  void makePoints(new PointMaker(model.parts, count, hashText(o.id), rgb(own), positions, colors), job, (done) => {
     if (job.cancelled) return;
     o.sampled = done;
     posAttr.needsUpdate = true;
@@ -1128,9 +1127,10 @@ window.addEventListener("message", (e) => {
       syncSelection();
       break;
     case "model":
-      onModel(msg.key, msg.stamp, msg.name, msg.data as Uint8Array);
+      void onModel(msg.key, msg.stamp, msg.name, msg.data as Uint8Array);
       break;
     case "modelError":
+      modelStamps.delete(msg.key);
       models.delete(msg.key);
       modelErrors.set(msg.key, msg.message);
       syncObjects();
