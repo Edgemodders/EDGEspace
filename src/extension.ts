@@ -51,12 +51,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const modelsTree = vscode.window.createTreeView("edgespace.models", { treeDataProvider: models });
 
   // Each browsing view's Filter: the funnel in its header, and Clear the Filter while it is on.
+  // Models has none: it lists a few files, where a funnel is clutter (CLAUDE.md, the views' filters).
   const filters: [ViewFilter, { filter?: ViewFilter; rows?: HeldRows }, { message?: string }][] = [
     [new ViewFilter("desk", "levels", () => desk.refresh(), context.workspaceState), desk, deskTree],
     [new ViewFilter("project", "levels", () => project.refresh(), context.workspaceState), project, projectTree],
     [new ViewFilter("library", "levels", () => library.refresh(), context.workspaceState), library, libraryTree],
     [new ViewFilter("level", "rows", () => level.refresh(), context.workspaceState), level, levelTree],
-    [new ViewFilter("models", "models", () => models.refresh(), context.workspaceState), models, modelsTree],
   ];
   // What the modder opened or folded, kept by the views themselves (see their notes).
   context.subscriptions.push(

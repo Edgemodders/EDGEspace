@@ -19,7 +19,7 @@ How to keep it (the Edgemodders convention):
 - A Cyberspace look switch (dark, glowing points) and a Motion switch for the objects' spin, bob and pulse.
 - The side bar's Level view (the level's parts), Models view (the GLB files beside the level, to place) and Properties view (the selected part's values).
 - The Desk, for levels worked on outside a project: New Level, Open, Duplicate, Remove.
-- A Filter in the Desk, Project, Library, Level and Models views: the funnel in a view's header narrows what it shows to the rows whose name or path has every word typed, until Clear the Filter. The funnel is filled while a filter is on, and a row folded by hand stays folded.
+- A Filter in the Desk, Project, Library and Level views: the funnel in a view's header narrows what it shows to the rows whose name or path has every word typed, until Clear the Filter. The funnel is filled while a filter is on, and a row folded by hand stays folded.
 - The buttons answer as in every EDGE tool: yellow when pointed at, a brief flash on each click, yellow while switched on.
 - The sun can be set below the horizon, and the part of it under the horizon is hidden.
 - A book in EDGEspace's top side bar header opens its front page (the docs, until it has a wiki section). It shows in EDGEkit only, from EDGEkit's next release.

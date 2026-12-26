@@ -197,8 +197,6 @@ export class ModelsView implements vscode.TreeDataProvider<ModelNode> {
   readonly onDidChangeTreeData = this.changed.event;
   private watcher: vscode.FileSystemWatcher | undefined;
   private watched = "";
-  /** The view's Filter, set once at activation. */
-  filter?: ViewFilter;
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.refresh());
@@ -227,10 +225,7 @@ export class ModelsView implements vscode.TreeDataProvider<ModelNode> {
   getChildren(node?: ModelNode): ModelNode[] {
     const file = this.hub.active?.file;
     if (node || !file) return [];
-    const all = modelFiles(file);
-    const kept = all.filter((model) => !this.filter || this.filter.keeps(filterPath(path.basename(model))));
-    this.filter?.count(kept.length, all.length);
-    return kept.map((model) => ({ kind: "modelFile", model }));
+    return modelFiles(file).map((model) => ({ kind: "modelFile", model }));
   }
 
   getTreeItem(node: ModelNode): vscode.TreeItem {

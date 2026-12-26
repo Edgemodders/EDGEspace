@@ -107,11 +107,11 @@ test("the message says how many stayed, or that the filter emptied the list", ()
   assert.equal(filterMessage("zzz", 0, 0, "levels"), undefined);
 });
 
-test("every browsing view has Filter... and Clear the Filter in its header, and Properties has none", () => {
+test("every browsing view has Filter... and Clear the Filter in its header; Models, a short list, and Properties have none", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const title = pkg.contributes.menus["view/title"] as { command: string; when: string; group?: string }[];
   const commands = pkg.contributes.commands as { command: string; title: string; icon?: string }[];
-  for (const v of ["desk", "project", "library", "level", "models"]) {
+  for (const v of ["desk", "project", "library", "level"]) {
     const filter = commands.find((c) => c.command === `edgespace.${v}.filter`);
     const clear = commands.find((c) => c.command === `edgespace.${v}.clearFilter`);
     assert.equal(filter?.title, "Filter...");
@@ -130,6 +130,9 @@ test("every browsing view has Filter... and Clear the Filter in its header, and 
     // A welcome text would say the view is empty while it is the filter that emptied it.
     for (const w of pkg.contributes.viewsWelcome.filter((x: { view: string }) => x.view === `edgespace.${v}`)) assert.ok(String(w.when).includes(`!edgespace.filterHides.${v}`), `${v}: the welcome text waits`);
   }
-  assert.equal(commands.some((c) => c.command.startsWith("edgespace.properties.") && /filter/i.test(c.command)), false);
+  for (const v of ["models", "properties"]) {
+    assert.equal(commands.some((c) => c.command.startsWith(`edgespace.${v}.`) && /filter/i.test(c.command)), false, `${v} has no Filter`);
+    assert.equal(JSON.stringify(pkg.contributes).includes(`edgespace.filterHides.${v}`), false, `${v}: no welcome text waits for one`);
+  }
   assert.equal(commands.some((c) => /search|find/i.test(c.title)), false, "no Search and no Find: there is nothing beyond names to search");
 });

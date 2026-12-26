@@ -117,12 +117,12 @@
       },
       {
         "view": "edgespace.models",
-        "when": "!edgespace.hasLevel && !edgespace.filterHides.models",
+        "when": "!edgespace.hasLevel",
         "contents": "Open a level to see the models beside it here."
       },
       {
         "view": "edgespace.models",
-        "when": "edgespace.hasLevel && !edgespace.filterHides.models",
+        "when": "edgespace.hasLevel",
         "contents": "This level has no models yet. They are GLB files, kept in the models folder beside the level's file.\n[Add a Model File...](command:edgespace.models.addFile)"
       }
     ],
@@ -379,24 +379,6 @@
         "title": "Clear the Filter",
         "category": "EDGEspace",
         "icon": "$(clear-all)"
-      },
-      {
-        "command": "edgespace.models.filter",
-        "title": "Filter...",
-        "category": "EDGEspace",
-        "icon": "$(filter)"
-      },
-      {
-        "command": "edgespace.models.filterChange",
-        "title": "Filter...",
-        "category": "EDGEspace",
-        "icon": "$(filter-filled)"
-      },
-      {
-        "command": "edgespace.models.clearFilter",
-        "title": "Clear the Filter",
-        "category": "EDGEspace",
-        "icon": "$(clear-all)"
       }
     ],
     "menus": {
@@ -519,21 +501,6 @@
         {
           "command": "edgespace.level.clearFilter",
           "when": "view == edgespace.level && edgespace.filtered.level",
-          "group": "navigation@9"
-        },
-        {
-          "command": "edgespace.models.filter",
-          "when": "view == edgespace.models && !edgespace.filtered.models",
-          "group": "navigation@8"
-        },
-        {
-          "command": "edgespace.models.filterChange",
-          "when": "view == edgespace.models && edgespace.filtered.models",
-          "group": "navigation@8"
-        },
-        {
-          "command": "edgespace.models.clearFilter",
-          "when": "view == edgespace.models && edgespace.filtered.models",
           "group": "navigation@9"
         }
       ],
@@ -815,18 +782,6 @@
         },
         {
           "command": "edgespace.level.clearFilter",
-          "when": "false"
-        },
-        {
-          "command": "edgespace.models.filter",
-          "when": "false"
-        },
-        {
-          "command": "edgespace.models.filterChange",
-          "when": "false"
-        },
-        {
-          "command": "edgespace.models.clearFilter",
           "when": "false"
         }
       ]
