@@ -12,10 +12,12 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 58 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `npm test` | 93 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
 | `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, and says what the page sent for each (about 35 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
+| `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-26: 18 files, none missing |
+| `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-26 |
 
 ## Hand tests
 
@@ -23,8 +25,9 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|---|
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15, nothing failed outright; its five looks wait for the owner |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15; steps 15, 17 and 22 stopped at their question |
+| E3 | Bake Level (EDGEspace 0.1.0) | Ready: run by script on 2026-12-26, not yet by hand |
 
-Run both in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
+Run them in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
 ### E1: the level editor
 
@@ -78,7 +81,7 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 5. Choose **Reveal in File Explorer** on the copy. Explorer shows `test_one_copy.edgespace.json`, with a `models` folder beside it holding the three GLB files.
 6. Choose **Add to Project** on `Test One`. A message says to open a WolvenKit project first.
 7. Open the scratch project's folder (File > Open Folder), and click the EDGEspace icon again. The Project view's title shows the project's name, and its text says the project has no levels yet.
-8. In the Desk view, choose **Add to Project** on `Test One`. A message says it is in the project, with its path under `source/raw/edgespace/test_one/`, and that it is not in the game yet. The Project view lists `Test One`; opening its row out shows its three model files.
+8. In the Desk view, choose **Add to Project** on `Test One`. A message says it is in the project, with its path under `source/raw/edgespace/test_one/`, and that Bake Level on its row there makes its game files. The Project view lists `Test One`; opening its row out shows its three model files.
 9. In Explorer, look in the project's `source/raw/edgespace/test_one`. It holds `test_one.edgespace.json` and a `models` folder with the three files. Nothing was written under `source/archive`.
 10. Choose **Add to Project** on `Test One` again. A question asks whether to replace the project's copy. Answer **Replace**.
 11. Click `Test One` in the Project view. The project's copy opens in the level editor; its tab's path is the project's.
@@ -93,6 +96,21 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 20. Click **Refresh** in the title of each of the three views: the lists stay the same.
 21. Open the Command Palette and type `EDGEspace`. It lists New Level..., Open a Level..., Add a Model..., Add a Marker..., Add a Zip Line, Frame All, Add a Model File... and Open the Docs.
 22. In the Library view, choose **Remove from Library** on `Test One` and confirm. It leaves the Library. The Desk's and the project's copies stay.
+
+### E3: Bake Level
+
+Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its game folder set. The scratch project of E2. The game need not run, and nothing is put in it. Run by script on 2026-12-26 (below), not yet by hand.
+
+1. In the F5 window, with no folder open, click **New Level** in the Desk view. Type `Bake One` and press Enter.
+2. In the Models view, click **Add a Model File...** and pick `box.glb` from this repo's `test/fixtures/models`. Click `box.glb` in the list, and set **Scale** to `10` in Properties. Press Ctrl+S.
+3. Open the scratch project's folder (File > Open Folder). In the Desk view, choose **Add to Project** on `Bake One`. A message says it is in the project, and that Bake Level on its row makes its game files.
+4. In the Project view, point at `Bake One`. Its row has a button with a box on it, **Bake Level**. Click it. A notification says `Baking Bake One` and what it is doing. Within a minute a message says `Bake One is baked into` the project.
+5. Click **Show What to Know** on that message. The Output panel lists the files' count, the level's place in the game's world, and that the Blackwall at the edges is not in the game yet.
+6. In Explorer, look in the project's `source/archive/mod/edgespace/bake_one`: it holds the level's files, with `level.streamingsector` among them. `source/resources/archive/pc/mod` holds `edgespace_bake_one.archive.xl`.
+7. Click **Bake Level** again. A question asks whether to bake it again. Cancel: nothing changes. Click it once more and answer **Bake**: the message comes again.
+8. In the Project view, choose **Remove from Project...** on `Bake One`. The question says that the game files of its bake are deleted. Confirm: the row goes, and so do the folder and the file of step 6.
+
+Run by script on 2026-12-26 in a scratch VS Code 1.151.1 (`tools/bake/check-command.mjs`, with the real game's files and a stand-in for REDcode): a level baked, baked again with its editor open and a change not saved, a second level with the same id refused, and the level taken out of the project with its baked files. All passed. The questions and messages themselves were not looked at: the script answers them.
 
 ### E1 and E2: first run, by script (2026-12-15)
 

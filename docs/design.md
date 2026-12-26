@@ -116,7 +116,7 @@ One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `
 
 | Part | Fields |
 |---|---|
-| The level | `format`, `id` (stable, used by doors, links and quests), `name`, `notes` |
+| The level | `format`, `id` (stable, used by doors, links and quests), `name`, `notes`, and `spot` (where its middle stands in the game's world, metres: the bake sets it, none before the first bake) |
 | `ground` | `size` [x, y] in metres, `show` (`points`, `none`), `spacing` of its grid lines, `color`. Always walkable. Minimal by intent: a grid of sparse lines (the owner, 2026-12-13) |
 | `boundary` | `kind` (`blackwall`, `none`): what stands at the ground's four edges |
 | `look` | `tint`, `pointSize`, `density` (points per square metre, the level's default) |
@@ -305,13 +305,18 @@ Pure modules have no `vscode` import and are unit tested.
 | `src/surface.ts` | Pure. That surface turned into coloured points. The editor and the bake share it |
 | `src/webview/sampling.ts` | The page's side of it: pictures decoded by the browser, points made a round at a time |
 | `src/sky.ts` | Pure. The sky's colour by height, the same sum as the editor's shader |
-| `src/bake/cloud.ts`, `src/bake/pictures.ts` | An object's points as the game's textures, meshes and entity; PNG and JPEG without a browser. Nothing in the extension calls the bake yet |
+| `src/bake/cloud.ts`, `src/bake/pictures.ts` | An object's points as the game's textures, meshes and entity; PNG and JPEG without a browser |
 | `src/bake/look.ts` | A level's surroundings from its own values: the files, and where each piece stands. It uses `floor.ts` (the lines), `dome.ts` (the sky and the sun's ball), `environment.ts` (the darkness), `materials.ts` and `shape.ts` (a shape of ours as a GLB) |
+| `src/bake/ground.ts`, `src/bake/spot.ts`, `src/bake/sector.ts` | The ground V stands on; the level's spot in the world; the sector, its block, the darkness's area and ArchiveXL's file |
+| `src/bake/bake.ts` | The whole bake, into a folder of its own, and what it leaves out |
+| `src/bake/install.ts` | Those files into the project and out again, by the record beside the level |
 | `src/bake/write.ts`, `src/bake/files.ts` | Writing the files through REDbridge; what a file and a piece are |
+| `src/bakeCommand.ts` | Bake Level: its questions, REDcode's REDbridge, and what it says |
 | `src/webview/props.ts` | The Properties form |
 | `src/webview/style.ts` | Both pages' styles |
 | `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |
 | `tools/bake/check-cloud.mjs`, `tools/bake/check-look.mjs` | Bake two objects, and a level's surroundings, with the real game's files through REDbridge, and read them back |
+| `tools/bake/check-level.mjs`, `tools/bake/check-command.mjs` | Bake a whole level, pack it and follow every file it names; and the command inside a real VS Code |
 | `tools/preview/make-models.mjs` | Makes the three GLB models in `test/fixtures/models/` |
 | `test/fixtures/sample.edgespace.json` | The sample level: 3 km across, five structures, two zip lines |
 
@@ -319,7 +324,7 @@ Pure modules have no `vscode` import and are unit tested.
 
 | What | State |
 |---|---|
-| The rest of the bake, Play, Game Assets, an MCP server | Later phases; no button stands in for them |
+| The rest of a level in the bake, the app pack, Play, Game Assets, an MCP server | Later phases; no button stands in for them |
 | Refresh from Library | EDGEhack has it for a project's quickhacks; left out here. The came-from note is written, so it can be added |
 | A far look for a structure | The editor draws fewer points from afar; the game's far look is not designed |
 | A marker's radius, quest facts, the level's map | In the design above; not in format 1 |
@@ -450,7 +455,7 @@ The spike app keeps its settings in its own file today; the move to the level fi
 4. Does a level say whether it needs an ice bath or accepts a chair?
 5. VR in a level (the owner's direction, 2026-12-23; research only, nothing designed or built): a headset with head tracking, a true 3D floating HUD touched with a wireframe hand, and controllers. REDnode's research is its [docs/vr.md](https://edgemodders.github.io/REDnode/vr.html) (spikes VR0 to VR5). The split, the owner's word on 2026-12-24: REDnode's session builds the runtime in native code (OpenXR in the plugin, head tracking, the stereo view, the HUD layer, hands and controllers) and writes that design, saying what it needs from a level; EDGEspace does the tooling (the editor, and what a level holds for VR: whether it is a VR level, its movement and comfort settings, its HUD's content). Anything EDGEspace needs from the runtime goes to REDnode as a `request` issue. EDGEspace's side waits for REDnode's design.
 
-## The bake: the first piece (agreed with the owner, 2026-12-26; B1.1 and B1.2 built)
+## The bake: the first piece (agreed with the owner, 2026-12-26; B1.1 to B1.3 built)
 
 The aim: one level made in the editor, turned into a mod by a button, and visited in the game. The smallest level that proves the whole way: its floor, its sky, its sun and one object shown as points.
 
@@ -481,8 +486,8 @@ Left out of the first piece, and named in a message when a level has them: more 
 |---|---|---|---|
 | B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
 | B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | **Done 2026-12-26** |
-| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | Next |
-| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | |
+| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | **Done 2026-12-26** |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | Next |
 
 Not known until B1.4: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
 
@@ -500,7 +505,7 @@ Not known until B1.4: whether a cloud, the sun and the band draw when the world 
 
 Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, about 16 s): one object of 17,493 points and one of 1,048,576 in 4 chunks, every point back bit for bit. The entity is the same as the spike's, which drew in the game, but for its file names. An entity with more than one chunk has not been in the game.
 
-For B1.3, when the extension first carries this code: the notices of pngjs (MIT) and jpeg-js (BSD) go in the package.
+The licences of three.js, pngjs and jpeg-js go in the package, as `dist/third-party-licenses.txt` (the build writes it).
 
 ### B1.2, the floor, the sky and the sun: built
 
@@ -510,8 +515,8 @@ For B1.3, when the extension first carries this code: the notices of pngjs (MIT)
 | Black floor | The game's 1 m plane in black, stretched to run out past the sky's foot | Seen, 12 km across |
 | Sky | A dome of 48 strips, each one colour, from 1 degree under the horizon to overhead, by the same sum as the editor's sky. The strips are closest where the colour changes fastest | The same kind of strips on an upright ring were seen ("looks great"); a whole dome of them was not |
 | Sun | A ball of our own in the sun's colour, as many degrees across as the level says, inside the dome. The spike's was a file of Phantom Liberty's; this one needs only the base game | The spike's ball was seen; ours was not |
-| Darkness | The game's cyberspace environment with its sun, moon, sky and stars black | Seen. Its settings must also be written into the area that applies it (B1.3) |
-| The ground V stands on | A plain collision box, at least 4 km a side: REDbridge's `sector.build` makes it, so it has no file | A mesh with such a box held V; this kind of node was not tried |
+| Darkness | The game's cyberspace environment with its sun, moon, sky and stars black | Seen. Its settings must also be written into the area that applies it (B1.3 does) |
+| The ground V stands on | A solid of its own, made in B1.3 (below). The plan here was the game's plain collision node; it was dropped, since one did nothing in EDGEbuilder's test in the game | |
 | No ground (`show` is none) | No floor and no lines; the dome closes underneath; the unseen ground stays | Not tried |
 
 - **Brightness:** the lines and the sky glow at EV 3 and a sun of strength 1 at EV 8, the spike's start values; twice the strength is one step more. Format 1 has no control for the lines and the sky. The owner's own settings in the spike app were brighter lines (EV 5) and a dimmer band (EV 1), so these numbers are for the owner's eye in B1.4.
@@ -520,6 +525,32 @@ For B1.3, when the extension first carries this code: the notices of pngjs (MIT)
 - **Not baked, and said so:** the sky's picture.
 
 Checked on 2026-12-26 with the real game files (`tools/bake/check-look.mjs`, 5 to 25 s): a level of 2.6 by 1.7 km, 10 files and 11 pieces; every corner within 0.1 mm of where it was made, each strip in its own colour, the environment dark.
+
+### B1.3, the piece of world and Bake Level: built
+
+**Bake Level** is on a level's row in the Project view (a button and a menu entry). It needs REDcode, whose REDbridge reads and writes the game's files.
+
+| Part | How it is | In the game so far |
+|---|---|---|
+| What it writes | The level's files in the project's `source/archive/mod/edgespace/<level id>/`, with one sector and its block, and `edgespace_<level id>.archive.xl` in `source/resources/archive/pc/mod`, which names the block for ArchiveXL | The spike's sector and block were loaded this way |
+| Safe to repeat | Everything is made in a folder of its own first, so a bake that fails changes nothing in the project. A record beside the level, `<name>.bake.json`, lists the files it wrote. The next bake replaces only those, after a question, and a file it did not write stops it. **Remove from Project** takes the baked files along | |
+| The level's spot | Chosen at the first bake and kept in the level's file as `spot`: over the sea west of the city, 3,000 m up or higher. No two levels of a project are in reach of each other, and none is in reach of V in the city. A level keeps its spot while it still fits | V has stood at 3,000 m, not higher |
+| Loading | Every piece loads and unloads together, by V's distance to the spot: anywhere on the level's ground, and 150 m more | Seen with the spike's ground |
+| The ground V stands on | An unseen mesh with a solid box in it, 100 m past the ground on each side, in several boxes when it is over 4 km. Written as the spike's ground was. Past its edge V falls | The spike's held V, one box of 4 km |
+| The floor, the sky, the sun | Placed by the world, and drawn from anywhere on the ground | **Not tried:** the spike's were placed by the app |
+| The points | The first object shown as points, placed by the world | **Not tried** that way |
+| The darkness | A copy of one of the game's own weather areas (base game, read from the author's own game), over the ground, from 100 m under it to 3 km above. The darkness is named as a file and written into the area too | Seen with the spike's area. Its size and shape are new |
+| What is left out | Named after each bake, under **Show What to Know** | |
+
+Two things stop a bake: a level with no arrival, and an arrival off the ground or under it. Two levels with the same id in one project are refused too.
+
+Known limits:
+
+- Two authors' levels may have the same id, since ids come from names, and then one mod's files hide the other's. They may also have the same spot, and would load together. A bake sees only its own project.
+- Two of the largest levels (16 km) do not both find a spot in one project.
+- The Cyberspace spike's own landscapes are in the same part of the sky. For B1.4's test its archive has to be out of the game, or the test level well away from it.
+
+Checked on 2026-12-26 with the real game files. `tools/bake/check-level.mjs` bakes a level into a scratch project, packs it, and follows it as the game would, from ArchiveXL's file down to the textures: 18 files, every one of ours in the packed archive and every one of the game's in the game. `tools/bake/check-command.mjs` presses the command inside a real VS Code: 17 files in 9.7 s the first time, and 16 in 2.4 s the second. **Nothing of a bake has been in the game yet.**
 
 ### Decided with the owner, 2026-12-26
 
@@ -533,6 +564,6 @@ The owner agreed to all three as recommended.
 
 ## Next
 
-1. The bake's next step, B1.3: the piece of world that places everything, the area that brings the darkness, and **Bake Level**.
-2. The owner's hand tests: E1 and E2 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
+1. The bake's last step, B1.4: the app pack that lists the levels and takes V in and out, and with it the first baked level in the game.
+2. The owner's hand tests: E1, E2 and E3 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
 3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
