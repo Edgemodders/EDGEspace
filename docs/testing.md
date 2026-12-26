@@ -14,6 +14,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
 | `npm test` | 58 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
 | `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, and says what the page sent for each (about 35 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
 
 ## Hand tests
 

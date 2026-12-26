@@ -4,7 +4,7 @@ title: Design
 
 # Design
 
-**Draft, started 2026-12-13, brought up to date 2026-12-25.** The editor (E1 and E2) is built; the bake and the in-game half are not. It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it.
+**Draft, started 2026-12-13, brought up to date 2026-12-26.** The editor (E1 and E2) is built; the bake is started (its first step, the points); the in-game half is not. It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it.
 
 ## What EDGEspace is for
 
@@ -160,7 +160,7 @@ The owner's wish (2026-12-13): a map while inside a level, looking as the game's
 | A second map screen works | Proven by the Hong Kong map: its own model on the game's map screen, pins, V's marker, and the right map opening by where V stands |
 | The map's model | Can be made by the bake from the level itself: its structures as simple meshes in the game's map materials, the ground's outline, the Blackwall as its edge, zip lines as thin strips. EDGEmap's bake already turns models into map meshes |
 | Markers | Arrivals, exits, links and waypoints become map pins |
-| Lining up | A map and its place must share coordinates for V's marker and the pins to sit right. So every level uses one fixed spot in the world, chosen once |
+| Lining up | A map and its place must share coordinates for V's marker and the pins to sit right. On 2026-12-13 that meant one fixed spot in the world for every level; since 2026-12-26 each level has a spot of its own and a map lines up by the level's own middle ("The bake" below) |
 | Several maps installed | Each map mod replaces the game's menu list today (EDGEmap's open item). Levels' maps should go through EDGEmap's framework, not a second scheme |
 | Travel on the map | A click on an arrival's pin could take V there, as Hong Kong's does. Optional |
 | The map is an EDGEmap map | The owner's idea (2026-12-13): a level names an EDGEmap map as its map, and that map opens from the hub while V is inside the level. So the map is made and edited in EDGEmap, with its markers, districts and look, and EDGEspace only points at it. EDGEspace can write a first map from the level (its structures, edge and markers) for the author to refine. The level file gets a `map` field for the map's id; not in format 1 yet |
@@ -301,10 +301,14 @@ Pure modules have no `vscode` import and are unit tested.
 | `src/extension.ts` | Registers the views, the editor and the level's commands (Add a Model, Add a Marker, Add a Zip Line, Rename, Duplicate, Remove, Frame All) |
 | `src/webview/level.ts` | The editor's page (three.js): the scene, the camera, picking, the handles, the tool bar, the status strip, the messages |
 | `src/webview/shaders.ts` | Its materials: the ground's grid, the Blackwall, the sky, the sun, the points |
-| `src/webview/sampling.ts` | A model's surface turned into coloured points, a slice at a time |
+| `src/glb.ts` | Pure. A GLB's surface: triangles, vertex colours, base colours and pictures, Z up |
+| `src/surface.ts` | Pure. That surface turned into coloured points. The editor and the bake share it |
+| `src/webview/sampling.ts` | The page's side of it: pictures decoded by the browser, points made a round at a time |
+| `src/bake/cloud.ts`, `src/bake/pictures.ts` | An object's points as the game's textures, meshes and entity; PNG and JPEG without a browser. Nothing in the extension calls them yet |
 | `src/webview/props.ts` | The Properties form |
 | `src/webview/style.ts` | Both pages' styles |
 | `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |
+| `tools/bake/check-cloud.mjs` | Bakes two objects with the real game's files through REDbridge and reads them back |
 | `tools/preview/make-models.mjs` | Makes the three GLB models in `test/fixtures/models/` |
 | `test/fixtures/sample.edgespace.json` | The sample level: 3 km across, five structures, two zip lines |
 
@@ -312,7 +316,7 @@ Pure modules have no `vscode` import and are unit tested.
 
 | What | State |
 |---|---|
-| The bake, Play, Game Assets, an MCP server | Later phases; no button stands in for them |
+| The rest of the bake, Play, Game Assets, an MCP server | Later phases; no button stands in for them |
 | Refresh from Library | EDGEhack has it for a project's quickhacks; left out here. The came-from note is written, so it can be added |
 | A far look for a structure | The editor draws fewer points from afar; the game's far look is not designed |
 | A marker's radius, quest facts, the level's map | In the design above; not in format 1 |
@@ -443,7 +447,7 @@ The spike app keeps its settings in its own file today; the move to the level fi
 4. Does a level say whether it needs an ice bath or accepts a chair?
 5. VR in a level (the owner's direction, 2026-12-23; research only, nothing designed or built): a headset with head tracking, a true 3D floating HUD touched with a wireframe hand, and controllers. REDnode's research is its [docs/vr.md](https://edgemodders.github.io/REDnode/vr.html) (spikes VR0 to VR5). The split, the owner's word on 2026-12-24: REDnode's session builds the runtime in native code (OpenXR in the plugin, head tracking, the stereo view, the HUD layer, hands and controllers) and writes that design, saying what it needs from a level; EDGEspace does the tooling (the editor, and what a level holds for VR: whether it is a VR level, its movement and comfort settings, its HUD's content). Anything EDGEspace needs from the runtime goes to REDnode as a `request` issue. EDGEspace's side waits for REDnode's design.
 
-## The bake: the first piece (draft for the owner, 2026-12-25; not agreed, nothing built)
+## The bake: the first piece (agreed with the owner, 2026-12-26; B1.1 built)
 
 The aim: one level made in the editor, turned into a mod by a button, and visited in the game. The smallest level that proves the whole way: its floor, its sky, its sun and one object shown as points.
 
@@ -470,18 +474,36 @@ Left out of the first piece, and named in a message when a level has them: more 
 
 ### The steps, each checked before the next
 
-| Step | What | Done when |
-|---|---|---|
-| B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point |
-| B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back |
-| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive |
-| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test |
+| Step | What | Done when | State |
+|---|---|---|---|
+| B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
+| B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | Next |
+| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | |
 
 Not known until B1.4: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
 
-### For the owner to decide
+### B1.1, the points: built
 
-| # | Question | Recommended |
+| Part | How it is |
+|---|---|
+| One source | The page and the bake read a model with the same reader (`src/glb.ts`) and make its points with the same code (`src/surface.ts`). three.js still draws the solid look. The reader is tested against three's own loader |
+| Not the same to the last bit | A picture's colours: the browser and the bake decode a JPEG each with their own code, so a colour may differ by a step or two. The places are the same |
+| Pictures | PNG and JPEG. Another kind (WebP) bakes in the material's base colour, and the bake says so |
+| Files | A chunk is two textures and a mesh; an object is those and one entity with a cloud part for each chunk, at most 4. The object's size is in the points; its place and turn are left to the sector |
+| A chunk that is not full | Repeats its own points until the texture is full: the game draws all 262,144, and its own clouds repeat points too. **Not seen in the game:** how a small object looks, whose points then lie on each other many times. If it glows too much, the entity may be able to draw fewer (not tried) |
+| A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**: which of the material's numbers it answers to is for a test in the game |
+| Another game version | The game's files are checked for what the bake relies on, and it stops with a message when they are not as expected |
+
+Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, about 16 s): one object of 17,493 points and one of 1,048,576 in 4 chunks, every point back bit for bit. The entity is the same as the spike's, which drew in the game, but for its file names. An entity with more than one chunk has not been in the game.
+
+For B1.3, when the extension first carries this code: the notices of pngjs (MIT) and jpeg-js (BSD) go in the package.
+
+### Decided with the owner, 2026-12-26
+
+The owner agreed to all three as recommended.
+
+| # | Question | Decided |
 |---|---|---|
 | 1 | **Where a level sits.** On 2026-12-13: every level uses one fixed spot. But the darkness works only as part of the world, and the world loads by place: two levels on one spot would both load, one inside the other | Each level gets a spot of its own, chosen at the bake and kept in the level's file. A map then lines up by the level's own middle |
 | 2 | **Placed by the world, or by the app?** The app could spawn everything but the darkness | By the world: a level then needs only ArchiveXL to exist, loads by itself, and EDGEbuilder's scenes can stand in it. If something does not draw that way, the app spawns that piece |
@@ -489,6 +511,6 @@ Not known until B1.4: whether a cloud, the sun and the band draw when the world 
 
 ## Next
 
-1. The owner's word on the bake plan above.
+1. The bake's next step, B1.2: the floor, the sky and the sun.
 2. The owner's hand tests: E1 and E2 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
 3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.

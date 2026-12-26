@@ -24,7 +24,7 @@ A cyberspace world building tool for Cyberpunk 2077: levels in the look of the g
 
 | Folder | What |
 |---|---|
-| `src/` | The VS Code extension (`edgemodders.edgespace`): the level file, the level editor and the side bar's views (Desk, Project, Library, Level, Models, Properties). `src/webview/` is the editor's page, drawn with three.js. Built, hand tests not run; nothing is baked into the game yet |
+| `src/` | The VS Code extension (`edgemodders.edgespace`): the level file, the level editor and the side bar's views (Desk, Project, Library, Level, Models, Properties). `src/webview/` is the editor's page, drawn with three.js. Built, hand tests not run; the bake into the game is started (`src/bake/`), with no button yet |
 | `spike/` | The Cyberspace spike: the tries in the game that the design rests on, our own files only |
 | `packs/` | App packs for REDnode, each with its own version, changelog and Nexus page. `edgespace` is planned |
 | `test/` | Unit tests, `npm test`. `test/fixtures/` holds a sample level and three small models of our own |
