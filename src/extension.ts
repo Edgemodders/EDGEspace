@@ -1,6 +1,7 @@
 // EDGEspace's extension: the level editor (a custom editor over `*.edgespace.json`), the side
 // bar's views (Desk, Project, Library, Level, Models, Properties) and the commands that change the
 // level in front. Design and phases: docs/design.md.
+import { HeldRows } from "./filterText";
 import { ViewFilter } from "./viewFilter";
 import * as vscode from "vscode";
 import * as path from "node:path";
@@ -50,7 +51,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const modelsTree = vscode.window.createTreeView("edgespace.models", { treeDataProvider: models });
 
   // Each browsing view's Filter: the funnel in its header, and Clear the Filter while it is on.
-  const filters: [ViewFilter, { filter?: ViewFilter }, { message?: string }][] = [
+  const filters: [ViewFilter, { filter?: ViewFilter; rows?: HeldRows }, { message?: string }][] = [
     [new ViewFilter("desk", "levels", () => desk.refresh(), context.workspaceState), desk, deskTree],
     [new ViewFilter("project", "levels", () => project.refresh(), context.workspaceState), project, projectTree],
     [new ViewFilter("library", "levels", () => library.refresh(), context.workspaceState), library, libraryTree],
@@ -69,6 +70,7 @@ export function activate(context: vscode.ExtensionContext): void {
   for (const [filter, provider, tree] of filters) {
     filter.view = tree;
     provider.filter = filter;
+    filter.onClear = () => provider.rows?.cleared();
     context.subscriptions.push(
       vscode.commands.registerCommand(`edgespace.${filter.id}.filter`, () => filter.ask()),
       // The same, with the funnel filled: in the header while the filter is on.

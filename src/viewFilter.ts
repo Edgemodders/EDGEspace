@@ -11,6 +11,8 @@ export class ViewFilter {
   private hides = false;
   /** The view it marks, set once the tree view is made. */
   view?: { message?: string };
+  /** Told when the filter is cleared, before the view is drawn again. */
+  onClear?: () => void;
 
   /**
    * @param id the view's short name, as in its commands and its context key (`edgespace.filtered.<id>`)
@@ -66,7 +68,10 @@ export class ViewFilter {
     this.text = text.trim();
     void this.kept?.update(`edgespace.filter.${this.id}`, this.text || undefined);
     void vscode.commands.executeCommand("setContext", `edgespace.filtered.${this.id}`, this.on);
-    if (!this.on) this.count(0, 0);
+    if (!this.on) {
+      this.count(0, 0);
+      this.onClear?.();
+    }
     this.refresh();
   }
 }

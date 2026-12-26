@@ -60,21 +60,43 @@ test("a folded row is open while a filter keeps it for what is in it, and folded
   assert.deepEqual(rows.row(id, ["mark"], true), { id, open: false });
 });
 
-test("a row folded by hand while a filter is on stays folded, with the filter on and after Clear", () => {
-  for (const usual of [true, false]) {
-    const rows = new HeldRows(usual);
-    const id = "project:a.edgespace.json";
-    rows.note(id, [], true, true);
+test("a row folded by hand while a filter is on stays folded until a new filter finds something in it", () => {
+  const id = "project:a.edgespace.json";
+  // Whether the row was open or folded before the filter came on.
+  for (const before of [true, false]) {
+    const rows = new HeldRows(before);
+    rows.note(id, [], true, before);
+    assert.equal(rows.row(id, ["ring"], false).open, true, "the filter opens it for its match");
     rows.note(id, ["ring"], false, false);
-    assert.equal(rows.row(id, ["ring"], false).open, false, "a redraw under the filter leaves it folded");
+    assert.equal(rows.row(id, ["ring"], false).open, false, "a redraw leaves it folded");
+    assert.equal(rows.row(id, ["ring", "b"], false).open, false, "and so do other words with no Clear");
+    assert.equal(rows.row(id, ["box"], false).open, false);
+    rows.cleared();
     assert.equal(rows.row(id, [], true).open, false, "and so does Clear");
-    // Another filter still shows its match.
-    assert.equal(rows.row(id, ["box"], false).open, true);
-    // Opened again by hand: open, there and after Clear.
-    rows.note(id, ["ring"], false, true);
-    assert.equal(rows.row(id, ["ring"], false).open, true);
-    assert.equal(rows.row(id, [], true).open, true);
+    assert.equal(rows.row(id, ["box"], false).open, true, "a new filter opens it for its match");
+    rows.cleared();
+    assert.equal(rows.row(id, [], true).open, false, "and it is folded again after");
   }
+});
+
+test("a row nobody folded under the filter opens when only the new words match in it", () => {
+  const rows = new HeldRows(true);
+  rows.note("a", [], true, false);
+  rows.note("b", ["ring"], false, false);
+  assert.equal(rows.row("a", ["box"], false).open, true);
+  assert.equal(rows.row("b", ["box"], false).open, false);
+});
+
+test("a fold counts for a row that matched by itself too, and opening it again by hand undoes it", () => {
+  const rows = new HeldRows(true);
+  rows.note("a", ["mark"], true, false);
+  assert.equal(rows.row("a", ["mark"], true).open, false);
+  assert.equal(rows.row("a", ["way"], false).open, false);
+  rows.note("a", ["way"], false, true);
+  assert.equal(rows.row("a", ["way"], false).open, true);
+  assert.equal(rows.row("a", ["link"], false).open, true);
+  rows.cleared();
+  assert.equal(rows.row("a", [], true).open, true);
 });
 
 test("the message says how many stayed, or that the filter emptied the list", () => {

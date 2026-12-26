@@ -117,7 +117,7 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   filter?: ViewFilter;
   /** The levels the filter kept by their own name or path: all their models show. */
   private keptWhole = new Set<string>();
-  private readonly rows = new HeldRows(false);
+  readonly rows = new HeldRows(false);
 
   /** A level's row was opened or folded by hand. */
   noteOpen(node: ProjectNode, open: boolean): void {
@@ -259,7 +259,7 @@ export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   private watchedRoot: string | undefined;
   /** The view's Filter, set once at activation. */
   filter?: ViewFilter;
-  private readonly rows = new HeldRows(true);
+  readonly rows = new HeldRows(true);
 
   private holder(rel: string): [id: string, words: string[], itself: boolean] {
     const words = this.filter?.words ?? [];

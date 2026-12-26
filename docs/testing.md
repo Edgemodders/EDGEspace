@@ -12,7 +12,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 56 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `npm test` | 58 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
 | `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, and says what the page sent for each (about 35 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 
 ## Hand tests
@@ -180,12 +180,14 @@ A fourth look by script on 2026-12-24 (EDGEweb's nightly run, commit 9a30765 as 
 
 The same look found that a folded group hides its match: Markers folded and the filter "waypoint" said "1 of 12 rows shown" with only "Markers 1 of 3" on screen. Mended the same night, in the Library's folders too: a row the filter keeps only for what is in it is open while the filter is on, and is back as it was left after Clear. Unit tested, and as expected by script the same night on 512c0d5: Markers and the Library's Towers open for a filter and fold again after Clear, and the filter "markers", the group's own name, leaves Markers folded. Open, small: with that last filter the line says "3 of 12 rows shown" while only the folded group is on screen.
 
-Two rules for every tool's views, the owner's answers on EDGEweb's results page (2026-12-25, passed on by EDGEweb), built the same day and unit tested, not seen on screen:
+Two rules for every tool's views, the owner's answers on EDGEweb's results page (2026-12-25, passed on by EDGEweb), built the same day and unit tested, not seen on screen. The second rule in full, as the owner settled it that day: a row folded while filtering stays folded, even if the filter's words change or it is cleared, until a new filter finds something inside it.
 
 1. In each of the five views, press the funnel and type a word. Look: is the funnel filled while the filter is on, in the same place, and an outline again after Clear the Filter?
 2. Level view: filter "waypoint" (a word that is in Markers' rows, not in its name). Markers is open. Fold it by hand, then click **Sun** and change its height: Markers stays folded. Clear the Filter: it is still folded.
 3. The same in the Library (a folder, filtered by the name of a level in it) and in the Project view (a level, filtered by the name of one of its models).
-4. With a row folded by hand, set another filter that matches something in it: the row is open, so the match shows. Clear the Filter: it is folded again.
+4. Changed words, no Clear: filter "waypoint", fold Markers by hand, then press the funnel and change the word to one that is in another of Markers' rows. Markers is still folded. The same with Markers folded before the first filter came on: the filter opens it, fold it, change the word: still folded.
+5. Clear the Filter, then filter by the same word again: Markers is open, so the match shows. Clear the Filter: it is folded again.
+6. Fold Objects, with no filter on. Filter by a word that is only in Markers' rows, then change it to one that is only in an object's name: Objects is open.
 
 ### The book in the top header (2026-12-22)
 

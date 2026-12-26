@@ -39,7 +39,7 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
   readonly onDidChangeTreeData = this.changed.event;
   /** The view's Filter, set once at activation. */
   filter?: ViewFilter;
-  private readonly rows = new HeldRows(true);
+  readonly rows = new HeldRows(true);
 
   constructor(private readonly hub: Hub) {
     hub.onChange(() => this.changed.fire());
