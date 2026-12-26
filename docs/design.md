@@ -4,7 +4,7 @@ title: Design
 
 # Design
 
-**Draft, started 2026-12-13, brought up to date 2026-12-26.** The editor (E1 and E2) is built; the bake is started (its first step, the points); the in-game half is not. It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it.
+**Draft, started 2026-12-13, brought up to date 2026-12-26.** The editor (E1 and E2) is built; the bake is started (its first two steps: the points, and the floor, sky and sun); the in-game half is not. It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it.
 
 ## What EDGEspace is for
 
@@ -304,11 +304,14 @@ Pure modules have no `vscode` import and are unit tested.
 | `src/glb.ts` | Pure. A GLB's surface: triangles, vertex colours, base colours and pictures, Z up |
 | `src/surface.ts` | Pure. That surface turned into coloured points. The editor and the bake share it |
 | `src/webview/sampling.ts` | The page's side of it: pictures decoded by the browser, points made a round at a time |
-| `src/bake/cloud.ts`, `src/bake/pictures.ts` | An object's points as the game's textures, meshes and entity; PNG and JPEG without a browser. Nothing in the extension calls them yet |
+| `src/sky.ts` | Pure. The sky's colour by height, the same sum as the editor's shader |
+| `src/bake/cloud.ts`, `src/bake/pictures.ts` | An object's points as the game's textures, meshes and entity; PNG and JPEG without a browser. Nothing in the extension calls the bake yet |
+| `src/bake/look.ts` | A level's surroundings from its own values: the files, and where each piece stands. It uses `floor.ts` (the lines), `dome.ts` (the sky and the sun's ball), `environment.ts` (the darkness), `materials.ts` and `shape.ts` (a shape of ours as a GLB) |
+| `src/bake/write.ts`, `src/bake/files.ts` | Writing the files through REDbridge; what a file and a piece are |
 | `src/webview/props.ts` | The Properties form |
 | `src/webview/style.ts` | Both pages' styles |
 | `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |
-| `tools/bake/check-cloud.mjs` | Bakes two objects with the real game's files through REDbridge and reads them back |
+| `tools/bake/check-cloud.mjs`, `tools/bake/check-look.mjs` | Bake two objects, and a level's surroundings, with the real game's files through REDbridge, and read them back |
 | `tools/preview/make-models.mjs` | Makes the three GLB models in `test/fixtures/models/` |
 | `test/fixtures/sample.edgespace.json` | The sample level: 3 km across, five structures, two zip lines |
 
@@ -447,7 +450,7 @@ The spike app keeps its settings in its own file today; the move to the level fi
 4. Does a level say whether it needs an ice bath or accepts a chair?
 5. VR in a level (the owner's direction, 2026-12-23; research only, nothing designed or built): a headset with head tracking, a true 3D floating HUD touched with a wireframe hand, and controllers. REDnode's research is its [docs/vr.md](https://edgemodders.github.io/REDnode/vr.html) (spikes VR0 to VR5). The split, the owner's word on 2026-12-24: REDnode's session builds the runtime in native code (OpenXR in the plugin, head tracking, the stereo view, the HUD layer, hands and controllers) and writes that design, saying what it needs from a level; EDGEspace does the tooling (the editor, and what a level holds for VR: whether it is a VR level, its movement and comfort settings, its HUD's content). Anything EDGEspace needs from the runtime goes to REDnode as a `request` issue. EDGEspace's side waits for REDnode's design.
 
-## The bake: the first piece (agreed with the owner, 2026-12-26; B1.1 built)
+## The bake: the first piece (agreed with the owner, 2026-12-26; B1.1 and B1.2 built)
 
 The aim: one level made in the editor, turned into a mod by a button, and visited in the game. The smallest level that proves the whole way: its floor, its sky, its sun and one object shown as points.
 
@@ -477,8 +480,8 @@ Left out of the first piece, and named in a message when a level has them: more 
 | Step | What | Done when | State |
 |---|---|---|---|
 | B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
-| B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | Next |
-| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | |
+| B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | **Done 2026-12-26** |
+| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | Next |
 | B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | |
 
 Not known until B1.4: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
@@ -499,6 +502,25 @@ Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, ab
 
 For B1.3, when the extension first carries this code: the notices of pngjs (MIT) and jpeg-js (BSD) go in the package.
 
+### B1.2, the floor, the sky and the sun: built
+
+| Part | How it is | In the game so far |
+|---|---|---|
+| Lines | The ground's own spacing, colour and size, at the places the editor draws them, as thin glowing strips in tiles about 1 km across. Tiles that look the same share a mesh. Past 1, 2 and 4 km from the first arrival the lines are 2, 4 and 8 times as wide, and of close lines only every fifth is kept | The spike's tiles were seen; these are cut to the ground's edges, which is new |
+| Black floor | The game's 1 m plane in black, stretched to run out past the sky's foot | Seen, 12 km across |
+| Sky | A dome of 48 strips, each one colour, from 1 degree under the horizon to overhead, by the same sum as the editor's sky. The strips are closest where the colour changes fastest | The same kind of strips on an upright ring were seen ("looks great"); a whole dome of them was not |
+| Sun | A ball of our own in the sun's colour, as many degrees across as the level says, inside the dome. The spike's was a file of Phantom Liberty's; this one needs only the base game | The spike's ball was seen; ours was not |
+| Darkness | The game's cyberspace environment with its sun, moon, sky and stars black | Seen. Its settings must also be written into the area that applies it (B1.3) |
+| The ground V stands on | A plain collision box, at least 4 km a side: REDbridge's `sector.build` makes it, so it has no file | A mesh with such a box held V; this kind of node was not tried |
+| No ground (`show` is none) | No floor and no lines; the dome closes underneath; the unseen ground stays | Not tried |
+
+- **Brightness:** the lines and the sky glow at EV 3 and a sun of strength 1 at EV 8, the spike's start values; twice the strength is one step more. Format 1 has no control for the lines and the sky. The owner's own settings in the spike app were brighter lines (EV 5) and a dimmer band (EV 1), so these numbers are for the owner's eye in B1.4.
+- **The dome's size** is the level's `sky.radius`, made larger when the ground would not fit in it, and 18 km at the most. The bake says when it changes it.
+- **The game's sunlight on V** can be written (a colour and a strength), and the bake does not ask for it until ES9-SUN has run.
+- **Not baked, and said so:** the sky's picture.
+
+Checked on 2026-12-26 with the real game files (`tools/bake/check-look.mjs`, 5 to 25 s): a level of 2.6 by 1.7 km, 10 files and 11 pieces; every corner within 0.1 mm of where it was made, each strip in its own colour, the environment dark.
+
 ### Decided with the owner, 2026-12-26
 
 The owner agreed to all three as recommended.
@@ -511,6 +533,6 @@ The owner agreed to all three as recommended.
 
 ## Next
 
-1. The bake's next step, B1.2: the floor, the sky and the sun.
+1. The bake's next step, B1.3: the piece of world that places everything, the area that brings the darkness, and **Bake Level**.
 2. The owner's hand tests: E1 and E2 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
 3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.

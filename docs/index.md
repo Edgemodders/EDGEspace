@@ -21,6 +21,6 @@ As of 2026-12-25. Each phase ends with a hand test by the owner.
 | E1 The level editor | Built 2026-12-13 (EDGEspace 0.1.0), run by script inside VS Code since 2026-12-15, not yet by hand: the level file, the editor with one tab per level, and the Level, Models and Properties views |
 | E2 Desk, Project, Library | Built 2026-12-13, run by script since 2026-12-15, not yet by hand |
 | The spike | Run in the game on 2026-12-13: a point cloud of our own shows, beside polished metal and a glowing sun; the game's Blackwall does not; V sits with the game's poses. Since then: a way in through a tub and back out, a landscape with a floor, sky, sun, stars and horizon band of our own over total darkness. Its files and notes are in [the repo](https://github.com/Edgemodders/EDGEspace/tree/main/spike) |
-| The bake and the in-game half | Started: the plan for the first piece is [agreed](design.html), and its first step, an object's points as the game's files, is built. In all: Add to Project making game files, entering and leaving a level, markers setting quest facts, the map |
+| The bake and the in-game half | Started: the plan for the first piece is [agreed](design.html), and its first two steps are built: an object's points, and the floor, sky and sun, as the game's files. In all: Add to Project making game files, entering and leaving a level, markers setting quest facts, the map |
 
 EDGEspace is not affiliated with CD Projekt RED. Source code and issues: [github.com/Edgemodders/EDGEspace](https://github.com/Edgemodders/EDGEspace)
