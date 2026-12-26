@@ -9,6 +9,7 @@ nexus/**
 src/**
 test/**
 framework/**
+spike/**
 packs/**
 tools/**
 dist-test/**

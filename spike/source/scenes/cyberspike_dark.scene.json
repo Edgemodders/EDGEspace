@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "name": "cyberspike_dark",
+  "game": "2.5",
+  "groups": [],
+  "objects": [
+    {
+      "id": "ground_game",
+      "kind": "entity",
+      "resource": "mod\\cyberspike\\ground.ent",
+      "appearance": "default",
+      "bounds": {
+        "min": [
+          -2000,
+          -2000,
+          -4
+        ],
+        "max": [
+          2000,
+          2000,
+          0
+        ]
+      },
+      "transform": {
+        "position": [
+          -7000,
+          -5000,
+          3000
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "streaming": {
+        "primary": 6000,
+        "secondary": 5900
+      }
+    },
+    {
+      "id": "ground_dark",
+      "kind": "entity",
+      "resource": "mod\\cyberspike\\ground.ent",
+      "appearance": "default",
+      "bounds": {
+        "min": [
+          -2000,
+          -2000,
+          -4
+        ],
+        "max": [
+          2000,
+          2000,
+          0
+        ]
+      },
+      "transform": {
+        "position": [
+          -7000,
+          1000,
+          3000
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "streaming": {
+        "primary": 6000,
+        "secondary": 5900
+      }
+    }
+  ]
+}
