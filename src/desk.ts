@@ -135,7 +135,7 @@ export function copyName(root: string, name: string): string {
   }
 }
 
-/** A copy of a Desk level under another name, so another id, with its models. */
+/** A copy of a Desk level under another name, so another id, with its models. Its spot in the game's world stays the first one's. */
 export function duplicateDeskLevel(root: string, item: DeskItem, name: string): DeskItem {
   if (!item.level) throw new Error(item.error ?? "This level cannot be read.");
   const problem = deskNameProblem(root, name);
@@ -144,7 +144,7 @@ export function duplicateDeskLevel(root: string, item: DeskItem, name: string): 
   const folder = folderOf(root, id);
   const asset: ItemAsset = { format: 1, id: newAssetId(), name: name.trim(), kind: ITEM_KIND, main: mainOf(id), version: 1 };
   const file = path.join(folder, ...asset.main.split("/"));
-  copyLevel(item.file, file, (level) => ({ ...level, id, name: name.trim() }));
+  copyLevel(item.file, file, ({ spot: _spot, ...level }) => ({ ...level, id, name: name.trim() }));
   writeAsset(folder, asset);
   return readItemFolder(folder)!;
 }

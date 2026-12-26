@@ -26,17 +26,12 @@ export const GLOW_EV = { lines: 3, sky: 3, sun: 8 };
 const EYE = 1.6;
 /** The farthest a dome may be, metres. */
 const FARTHEST_DOME = 18000;
-/** An unseen ground this large has held V in the game (the spike). */
-const SOLID = 4000;
-const SOLID_THICK = 4;
 
 export interface LevelLook {
   files: MadeFrom[];
   pieces: Piece[];
   /** The environment file's path: the level's trigger area names it. */
   environment: string;
-  /** The unseen ground V stands on: a box with its top at the level's 0. */
-  solid: { center: Vec3; size: Vec3 };
   /** The dome's radius, metres. */
   radius: number;
   /** What the author should know, a line each. */
@@ -92,6 +87,5 @@ export function levelLook(level: LevelFile): LevelLook {
   const environment = `${folder}\\darkness.envparam`;
   // From one side of the dome to the other, for V at the ground's edge.
   files.push({ path: environment, from: LOOK_SOURCES.environment, finish: (json) => environmentJson(json, { reach: 2.1 * radius }) });
-  const solid = ground.size.map((s) => Math.max(s, SOLID));
-  return { files, pieces, environment, solid: { center: [0, 0, -SOLID_THICK / 2], size: [solid[0], solid[1], SOLID_THICK] }, radius, problems };
+  return { files, pieces, environment, radius, problems };
 }

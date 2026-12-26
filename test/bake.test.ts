@@ -1,0 +1,296 @@
+import { test } from "node:test";
+import * as assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { bakeLevel, bakeStop, leftOut } from "../src/bake/bake";
+import { CLOUD_SOURCES } from "../src/bake/cloud";
+import type { GameJson } from "../src/bake/files";
+import { levelGround, solidEntity, solidMesh, solidSize } from "../src/bake/ground";
+import { installBake, readRecord, recordFile, removeBake } from "../src/bake/install";
+import { LOOK_SOURCES } from "../src/bake/look";
+import { AREA_SOURCE, levelBlock, levelScene, levelSector, outlineBox } from "../src/bake/sector";
+import { chooseSpot, loadRange } from "../src/bake/spot";
+import { readGlb } from "../src/glb";
+import { duplicateDeskLevel, newDeskLevel } from "../src/desk";
+import { newLevel, parseLevel, serialize, type LevelFile, type Vec3 } from "../src/model";
+import { addToProject, projectLevels } from "../src/projectFiles";
+
+// Stand-ins for the game's files, written by hand with only what the bake looks at. tools/bake/
+// check-level.mjs runs the same code on the real ones.
+const name = (v: string) => ({ $type: "CName", $storage: "string", $value: v });
+const ref = (v: string) => ({ DepotPath: { $type: "ResourcePath", $storage: "string", $value: v }, Flags: "Default" });
+const file = (root: GameJson): GameJson => ({ Header: {}, Data: { RootChunk: root } });
+const meshOf = (pieces: number): GameJson =>
+  file({
+    $type: "CMesh", appearances: [], materialEntries: [], parameters: [{ HandleId: "3" }], localMaterialBuffer: { materials: [] },
+    renderResourceBlob: { HandleId: "0", Data: { header: { renderChunkInfos: Array.from({ length: pieces }, () => ({})) } } },
+  });
+const entity = (): GameJson =>
+  file({ $type: "entEntityTemplate", components: [{ $type: "theirs" }], compiledData: { Type: "their package", Data: { Version: 4, Sections: 7, CruidDict: { "0": "9" }, Chunks: [{ $type: "theirs" }] } } });
+const environment = (): GameJson => {
+  const areas: GameJson[] = [
+    { $type: "AtmosphereAreaSettings", sunColor: 1, moonColor: 1, skydomeColor: 1, skylightColor: 1, moonGlowIntensity: 1, starMapIntensity: 1, galaxyIntensity: 1 },
+    { $type: "CameraAreaSettings", automated: 0, cameraFarPlane: 600 },
+    { $type: "LightAreaSettings", sunColor: 1, moonColor: 1, sunSize: 1, moonSize: 1 },
+    { $type: "CloudAreaSettings", cloudCirrusOpacity: 1 },
+  ];
+  return file({ $type: "worldEnvironmentAreaParameters", renderAreaSettings: { areaParameters: areas.map((Data, i) => ({ HandleId: String(i), Data })) } });
+};
+function outline(corners: number[][], height: number): string {
+  const b = Buffer.alloc(8 + corners.length * 16);
+  b.writeUInt32LE(corners.length, 0);
+  corners.forEach((c, i) => [...c, 1].forEach((v, a) => b.writeFloatLE(v, 4 + i * 16 + a * 4)));
+  b.writeFloatLE(height, 4 + corners.length * 16);
+  return b.toString("base64");
+}
+/** A game sector whose second node is an environment area: 4 by 2 m with its middle off its origin, 2 m tall from 1. */
+const areaSector = (): GameJson =>
+  file({
+    $type: "worldStreamingSector",
+    nodes: [
+      { HandleId: "0", Data: { $type: "worldMeshNode" } },
+      { HandleId: "5", Data: {
+        $type: "worldTriggerAreaNode", debugName: name("theirs"), sourcePrefabHash: "77",
+        notifiers: [{ HandleId: "6", Data: { $type: "worldEnvAreaNotifier", priority: 6, env: ref("their.envparam"), params: { areaParameters: [{ HandleId: "7", Data: {} }] }, blendTimeIn: 10, again: { HandleRefId: "7" } } }],
+        outline: { HandleId: "8", Data: { buffer: outline([[-3, -1, 1], [1, -1, 1], [1, 1, 1], [-3, 1, 1]], 2) } },
+      } },
+    ],
+    nodeData: { Data: [{ nodeIdx: "0" }, { nodeIdx: "1", nodeFlags: "FLAG_AllowForceStreamIn, FLAG_IsInterior", dataGroup: "EP1", streamingPriority: "255" }] },
+  });
+/** What REDbridge's sector.build gives for a scene, as far as the bake looks at it. */
+const builtSector = (scene: GameJson): GameJson =>
+  file({
+    $type: "worldStreamingSector",
+    nodes: scene.objects.map((o: GameJson, i: number) => ({ HandleId: String(i), Data: { $type: o.kind, resource: ref(o.resource) } })),
+    nodeData: { Data: scene.objects.map((o: GameJson, i: number) => ({ nodeIdx: String(i), streamingDistance: o.streaming.primary, transform: o.transform })) },
+    persistentNodes: [{}],
+  });
+const builtBlock = (): GameJson => file({ $type: "worldStreamingBlock", descriptors: [{ data: ref("their.streamingsector"), streamingBox: { $type: "Box" } }] });
+
+const level = (change: (l: LevelFile) => void = () => undefined): LevelFile => {
+  const l = newLevel("Test level");
+  change(l);
+  return l;
+};
+const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "edgespace-test-"));
+const apart = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+test("a level's spot: the same each time, out of the city's reach, kept while it holds, never near another", () => {
+  const a = chooseSpot(level(), []);
+  assert.deepEqual(chooseSpot(level(), []), a);
+  assert.equal(a.spot[2], 3000);
+  assert.ok(a.range >= Math.hypot(1000, 1000));
+  // V at the city's near edge.
+  assert.ok(apart(a.spot, [-5500, a.spot[1], 100]) > a.range);
+
+  // Its own spot stays, though it is no slot of ours; near another level it moves, and says why.
+  const own = level((l) => (l.spot = [-8000, 1234, 4000]));
+  assert.deepEqual(chooseSpot(own, []), { spot: [-8000, 1234, 4000], range: a.range });
+  const moved = chooseSpot(own, [{ name: "Vault", at: [-8000, 3000, 4000], range: 1700 }]);
+  assert.notDeepEqual(moved.spot, own.spot);
+  assert.match(moved.moved!, /Vault is too near/);
+  assert.match(chooseSpot(level((l) => ((l.ground.size = [9000, 9000]), (l.spot = [-7000, 0, 3000]))), []).moved!, /no longer fits/);
+
+  // Many levels in one project: no two load together.
+  const taken: { name: string; at: Vec3; range: number }[] = [];
+  for (let i = 0; i < 60; i++) {
+    const { spot, range } = chooseSpot(newLevel(`Level ${i}`), taken);
+    for (const t of taken) assert.ok(apart(spot, t.at) >= range + t.range);
+    taken.push({ name: `Level ${i}`, at: spot, range });
+  }
+  // The largest ground has a place too, all of it inside the world; a second one has none.
+  const huge = level((l) => (l.ground.size = [16000, 16000])), big = chooseSpot(huge, []);
+  assert.ok(Math.abs(big.spot[0]) <= 8000 && Math.abs(big.spot[1]) <= 8000);
+  assert.throws(() => chooseSpot(huge, [{ name: "a", at: big.spot, range: loadRange(huge) }]), /no free spot/);
+});
+
+test("the spot is in the level's file, and a copy under another name starts without it", () => {
+  const with_ = level((l) => (l.spot = [-7000, 0, 3000]));
+  assert.deepEqual(parseLevel(serialize(with_)).level, with_);
+  assert.equal("spot" in parseLevel(serialize(level())).level!, false);
+  assert.match(parseLevel(serialize({ ...with_, spot: [0, 0, 20000] })).error!, /spot must lie within/);
+  assert.match(parseLevel(JSON.stringify({ format: 1, spot: [1, 2] })).error!, /spot must be 3 numbers/);
+
+  const root = temp();
+  try {
+    const desk = path.join(root, "desk"), project = path.join(root, "project");
+    const item = newDeskLevel(desk, "One");
+    // Into a project, given a spot there, and added again from the Desk: the project's spot stays.
+    const { file: inProject } = addToProject(project, item.file);
+    fs.writeFileSync(inProject, serialize({ ...projectLevels(project)[0].level!, spot: [-7000, 0, 3000] }));
+    addToProject(project, item.file, { replace: true });
+    assert.deepEqual(projectLevels(project)[0].level!.spot, [-7000, 0, 3000]);
+    fs.writeFileSync(item.file, serialize({ ...item.level!, spot: [-7000, 3500, 3000] }));
+    addToProject(project, item.file, { replace: true });
+    assert.deepEqual(projectLevels(project)[0].level!.spot, [-7000, 3500, 3000]);
+    const copy = duplicateDeskLevel(desk, { ...item, level: { ...item.level!, spot: [-7000, 3500, 3000] } }, "Two");
+    assert.equal(copy.level!.spot, undefined);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the ground V stands on: solid past the lines, with its top at 0, in boxes no larger than one that held V", () => {
+  const l = level((x) => (x.ground.size = [2600, 9000]));
+  const g = levelGround(l), size = solidSize(l);
+  assert.deepEqual(size, [2800, 9200]);
+  assert.equal(g.places.length, 3);
+  assert.ok(g.box[0] <= 4000 && g.box[1] <= 4000);
+  assert.ok(Math.abs(Math.min(...g.places.map((p) => p[1])) - g.box[1] / 2 + size[1] / 2) < 1e-6);
+  assert.ok(g.places.every((p) => p[0] === 0 && p[2] === 0));
+
+  const mesh = solidMesh(meshOf(1), [2800, 3000, 4]).Data.RootChunk;
+  const shape = mesh.parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data;
+  assert.deepEqual(shape.halfExtents, { $type: "Vector3", X: 1400, Y: 1500, Z: 2 });
+  assert.equal(shape.localToBody.position.Z, -2);
+  const ids: string[] = [];
+  JSON.stringify(mesh, (k, v) => (k === "HandleId" && ids.push(v), v));
+  assert.equal(new Set(ids).size, ids.length);
+
+  const e = solidEntity(entity(), "mod\\a\\ground.mesh").Data.RootChunk;
+  assert.equal(e.compiledData.Type, "their package");
+  assert.equal(e.compiledData.Data.Sections, 7);
+  assert.equal(JSON.stringify(e).includes("theirs"), false);
+  for (const part of [e.components[0], e.compiledData.Data.Chunks[1]]) assert.deepEqual([part.mesh.DepotPath.$value, part.chunkMask], ["mod\\a\\ground.mesh", "0"]);
+  assert.throws(() => solidEntity(file({ $type: "CMesh" }), "x"), /not as this version of EDGEspace knows it/);
+});
+
+test("the sector: every part loads by the level's middle, and the darkness fills its box", () => {
+  const spot: Vec3 = [-7000, 100, 3000];
+  const scene = levelScene("edgespace_x", spot, [{ id: "a", kind: "mesh", resource: "mod\\a.mesh", position: [10, 20, 30], yaw: 90, scale: [1, 2, 3] }], 9000) as GameJson;
+  assert.deepEqual(scene.objects[0].transform.position, [-6990, 120, 3030]);
+  // A quarter turn, counter-clockwise from above.
+  assert.ok(Math.abs(scene.objects[0].transform.rotation[2] - Math.SQRT1_2) < 1e-9 && Math.abs(scene.objects[0].transform.rotation[3] - Math.SQRT1_2) < 1e-9);
+  assert.deepEqual(scene.objects[0].streaming, { primary: 9000, secondary: 9000 });
+
+  const box = { min: [-500, -300, -100] as Vec3, max: [500, 300, 900] as Vec3 };
+  const built = builtSector(scene), darkness = { template: areaSector(), environment: "mod\\dark.envparam", settings: environment(), box };
+  const root = levelSector(built, spot, 1200, darkness).Data.RootChunk;
+  assert.equal(built.Data.RootChunk.nodes.length, 1);
+  assert.equal(root.nodes.length, 2);
+  for (const e of root.nodeData.Data) {
+    for (const p of ["streamingRefPoint", "secondaryRefPointPosition", "preboostStreamingRefPoint"]) assert.deepEqual(e[p], { $type: "Vector3", X: -7000, Y: 100, Z: 3000 });
+    assert.deepEqual([e.streamingDistance, e.secondaryRefPointDistance], [1200, 1200]);
+  }
+  const area = root.nodes[1].Data, entry = root.nodeData.Data[1], n = area.notifiers[0].Data;
+  assert.equal(entry.nodeIdx, "1");
+  assert.deepEqual([entry.dataGroup, entry.streamingPriority, entry.nodeFlags.includes("Interior")], ["Base", "255", false]);
+  // The outline runs from -3 to 1, from -1 to 1, and from 1 to 3: put where its scale and place set it, it is the box.
+  const shape = outlineBox(area.outline.Data.buffer);
+  assert.deepEqual([shape.min, shape.max], [[-3, -1, 1], [1, 1, 3]]);
+  const p = entry.transform.position, s = entry.scale;
+  assert.deepEqual([p.X - 3 * s.X, p.X + s.X, p.Y - s.Y, p.Y + s.Y, p.Z + s.Z, p.Z + 3 * s.Z], [-7500, -6500, -200, 400, 2900, 3900]);
+  assert.deepEqual([n.priority, n.env.DepotPath.$value, n.params.areaParameters.length, n.blendTimeIn], [7, "mod\\dark.envparam", 4, 1]);
+  const ids: string[] = [];
+  JSON.stringify(root, (k, v) => (k === "HandleId" && ids.push(v), v));
+  assert.equal(new Set(ids).size, ids.length);
+
+  assert.throws(() => levelSector(built, spot, 1200, { ...darkness, template: file({ nodes: [], nodeData: { Data: [] } }) }), /no such area/);
+  assert.throws(() => outlineBox("AAAA"), /another outline/);
+  const block = levelBlock(builtBlock(), "mod\\level.streamingsector", spot, 1200).Data.RootChunk.descriptors[0];
+  assert.equal(block.data.DepotPath.$value, "mod\\level.streamingsector");
+  assert.deepEqual([block.streamingBox.$type, block.streamingBox.Min.X, block.streamingBox.Max.Z], ["Box", -8300, 4300]);
+});
+
+test("what stops a bake, and what it leaves out, in words", () => {
+  assert.equal(bakeStop(level()), undefined);
+  assert.match(bakeStop(level((l) => (l.markers = [])))!, /no arrival/);
+  assert.match(bakeStop(level((l) => (l.markers[0].position = [1200, 0, 0])))!, /not on the level's ground/);
+  assert.match(bakeStop(level((l) => (l.markers[0].position = [0, 0, -3])))!, /under the level's ground/);
+  assert.deepEqual(leftOut(level((l) => (l.boundary.kind = "none"))), []);
+  const o = { id: "o1", name: "Ring", model: "models/ring.glb", position: [0, 0, 0] as Vec3, yaw: 0, scale: 1, show: "points" as const, walkable: true, motion: { kind: "spin" as const, speed: 1, amount: 0 } };
+  const told = leftOut(level((l) => {
+    l.objects = [{ ...o, id: "o0", name: "Wall", show: "solid" }, o, { ...o, id: "o2" }];
+    l.markers.push({ id: "m2", kind: "exit", name: "Out", position: [0, 0, 0], yaw: 0 });
+    l.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }];
+  })).join("\n");
+  for (const words of [/2 objects are not/, /Ring stands still/, /passes through it/, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
+});
+
+/** A REDbridge of the test's own: game files are the stand-ins, and a file on disk is its JSON. */
+function bridge(calls: string[] = [], fail?: string) {
+  const game: Record<string, () => GameJson> = { [LOOK_SOURCES.plane]: () => meshOf(1), [LOOK_SOURCES.environment]: environment, [CLOUD_SOURCES.entity]: entity, [AREA_SOURCE]: areaSector };
+  const put = (f: string, text: string): void => {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, text);
+  };
+  return async (method: string, p: GameJson): Promise<unknown> => {
+    calls.push(method);
+    if (method === fail) throw new Error("REDbridge says no");
+    if (method === "cr2w.toJson") put(p.outFile, JSON.stringify(game[p.path]()));
+    else if (method === "cr2w.fileToJson") put(p.outFile, fs.readFileSync(p.file, "utf8"));
+    else if (method === "cr2w.fromJson") put(p.outFile, fs.readFileSync(p.jsonFile, "utf8"));
+    else if (method === "project.import") put(path.join(p.archiveDir, `${path.basename(p.file, ".glb")}.mesh`), JSON.stringify(meshOf(readGlb(new Uint8Array(fs.readFileSync(p.file))).length)));
+    else if (method === "sector.build") {
+      const sector = path.join(p.project, "a.streamingsector"), block = path.join(p.project, "a.streamingblock");
+      put(sector, JSON.stringify(builtSector(p.scene)));
+      put(block, JSON.stringify(builtBlock()));
+      return { sector, block, warnings: [] };
+    } else throw new Error(`no ${method}`);
+    return {};
+  };
+}
+async function baked(l: LevelFile, root: string, n: number, fail?: string) {
+  const work = path.join(root, `work${n}`);
+  fs.mkdirSync(work);
+  return bakeLevel({ level: l, taken: [], call: bridge([], fail), work, readModel: () => undefined });
+}
+
+test("a bake goes into the project whole, and only its own files are ever replaced or removed", async () => {
+  const root = temp();
+  try {
+    const project = path.join(root, "project"), l = level();
+    const levelFile = path.join(project, "source", "raw", "edgespace", "test_level", "test_level.edgespace.json");
+    fs.mkdirSync(path.dirname(levelFile), { recursive: true });
+    fs.writeFileSync(levelFile, serialize(l));
+    const at = (rel: string) => path.join(project, ...rel.split("/"));
+    const first = await baked(l, root, 1);
+    const record = installBake(project, levelFile, l, first);
+    assert.ok(record.files.every((f) => fs.existsSync(at(f))));
+    assert.ok(record.files.includes("source/archive/mod/edgespace/test_level/level.streamingblock"));
+    assert.match(fs.readFileSync(at("source/resources/archive/pc/mod/edgespace_test_level.archive.xl"), "utf8"), /blocks:\n {4}- mod\\edgespace\\test_level\\level\.streamingblock\n/);
+    assert.deepEqual(readRecord(levelFile), record);
+    // The record is no level, so the Project view does not list it.
+    assert.equal(projectLevels(project).length, 1);
+
+    // A file of the author's in the same folder stays through a bake without a sun and through the removal.
+    const theirs = at("source/archive/mod/edgespace/test_level/mine.mesh"), sun = at("source/archive/mod/edgespace/test_level/sun.mesh");
+    fs.writeFileSync(theirs, "mine");
+    const dark = level((x) => (x.sun.shown = false));
+    assert.ok(fs.existsSync(sun));
+    installBake(project, levelFile, dark, await baked(dark, root, 2));
+    assert.ok(!fs.existsSync(sun) && fs.existsSync(theirs));
+    assert.ok(removeBake(project, levelFile) > 5);
+    assert.deepEqual(fs.readdirSync(path.dirname(theirs)), ["mine.mesh"]);
+    assert.equal(removeBake(project, levelFile), 0);
+
+    // A file in the way that no bake of this level wrote: nothing is changed.
+    fs.writeFileSync(sun, "theirs");
+    assert.throws(() => installBake(project, levelFile, l, first), /did not write/);
+    assert.deepEqual(fs.readdirSync(path.dirname(theirs)).sort(), ["mine.mesh", "sun.mesh"]);
+    assert.ok(!fs.existsSync(recordFile(levelFile)));
+
+    // A record that names other files is not believed.
+    const outside = path.join(root, "keep.txt");
+    fs.writeFileSync(outside, "keep");
+    fs.writeFileSync(recordFile(levelFile), JSON.stringify({ ...record, files: ["../keep.txt", "source/raw/edgespace/test_level/test_level.edgespace.json", "source/archive/mod/edgespace/../../../../../keep.txt"] }));
+    assert.deepEqual(readRecord(levelFile)!.files, []);
+    removeBake(project, levelFile);
+    assert.ok(fs.existsSync(outside) && fs.existsSync(levelFile));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a bake that cannot be made says so: no model, a REDbridge that fails", async () => {
+  const root = temp();
+  try {
+    const ring = level((l) => l.objects.push({ id: "obj_r", name: "Ring", model: "models/ring.glb", position: [0, 0, 0], yaw: 0, scale: 1, show: "points", walkable: false }));
+    await assert.rejects(baked(ring, root, 1), /Ring's model, models\/ring\.glb, is not there/);
+    await assert.rejects(baked(level(), root, 2, "sector.build"), /REDbridge says no/);
+    await assert.rejects(baked(level((l) => (l.markers = [])), root, 3), /no arrival/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -3,8 +3,8 @@
 // tools keep their documents in a project (EDGEhack's are in source/raw/edgehack). Pure: no VS
 // Code imports, so the tests read it from a scratch folder. The Project view draws it.
 //
-// Add to Project here is a copy of the level and its models, and no more: the bake into game files
-// is a later phase (docs/design.md).
+// Add to Project here is a copy of the level and its models, and no more: Bake Level
+// (bakeCommand.ts) makes the game files.
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { LEVEL_ENDING, LevelFile } from "./model";
@@ -109,7 +109,10 @@ export function addToProject(projectDir: string, levelFile: string, opts: { repl
   const place = projectPlace(projectDir, levelFile);
   if (path.resolve(place.file).toLowerCase() === path.resolve(levelFile).toLowerCase()) return { file: place.file, added: false, replaces: true };
   if (place.replaces && !opts.replace) return { file: place.file, added: false, replaces: true };
-  copyLevel(levelFile, place.file);
+  // The spot of an earlier bake stays with the project's level, when the copy comes without one.
+  const was = place.replaces ? readLevelFile(place.file).level : undefined, now = readLevelFile(levelFile).level;
+  const spot = was?.spot && now && !now.spot && now.id === was.id ? was.spot : undefined;
+  copyLevel(levelFile, place.file, spot ? (level) => ({ ...level, spot }) : undefined);
   return { file: place.file, added: true, replaces: place.replaces };
 }
 

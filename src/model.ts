@@ -113,6 +113,8 @@ export interface LevelFile {
   objects: LevelObject[];
   markers: Marker[];
   zips: Zip[];
+  /** Where the level's middle stands in the game's world, metres. The bake chooses it; none before the first bake. */
+  spot?: Vec3;
 }
 
 /** A zip line: a line from one point to another that carries V fast. */
@@ -152,6 +154,9 @@ export const GROUND_MAX = 16000;
 /** How far from the origin, along X or along Y, anything in a level may lie, metres. */
 export const REACH = 8000;
 export const ZIP_SPEED = 60;
+
+/** How far from the world's middle, along each axis, a thing can be placed in the game, metres. */
+export const SPOT_REACH = 16000;
 
 /** The file ending of a level. */
 export const LEVEL_ENDING = ".edgespace.json";
@@ -398,8 +403,13 @@ export function parseLevel(text: string): { level?: LevelFile; error?: string } 
     const zips = list(r.zips, "zips").map((v, i) => readZip(v, `zips[${i}]`));
     unique(markers.map((m) => m.id), "markers");
     unique(zips.map((z) => z.id), "zips");
+    let spot: Vec3 | undefined;
+    if (r.spot !== undefined && r.spot !== null) {
+      spot = vec(r.spot, 3, "spot") as Vec3;
+      if (spot.some((v) => Math.abs(v) > SPOT_REACH)) throw new Bad(`spot must lie within ${SPOT_REACH} m of the world's middle`);
+    }
     return {
-      level: { format: 1, id: slug(str(r.id, "id", slug(name))), name, notes: str(r.notes, "notes", ""), ground, boundary, look, sky, sun, objects, markers, zips },
+      level: { format: 1, id: slug(str(r.id, "id", slug(name))), name, notes: str(r.notes, "notes", ""), ground, boundary, look, sky, sun, objects, markers, zips, ...(spot ? { spot } : {}) },
     };
   } catch (e) {
     if (e instanceof Bad) return { error: e.message };

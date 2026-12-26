@@ -1,0 +1,11 @@
+{
+  "name": "redcode-cyberpunk",
+  "displayName": "REDcode (stand-in for EDGEspace's check of Bake Level)",
+  "version": "99.0.0",
+  "publisher": "edgemodders",
+  "private": true,
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.cjs",
+  "activationEvents": []
+}

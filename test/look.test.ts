@@ -217,9 +217,8 @@ test("a level's surroundings take its own values", () => {
   close((Math.atan2(z, x) * 180) / Math.PI, 30, 1e-6);
   close((2 * Math.asin(sun.scale[0] / 2 / away) * 180) / Math.PI, 10, 1e-6);
   assert.ok(away + sun.scale[0] / 2 < look.radius * 0.98);
-  // The black sheet reaches past the dome; the unseen ground is under V's feet.
+  // The black sheet reaches past the dome.
   assert.ok(look.pieces.find((p) => p.mesh.endsWith("floor.mesh"))!.scale[0] / 2 > look.radius);
-  assert.deepEqual([look.solid.center[2] + look.solid.size[2] / 2, look.solid.size[0]], [0, 4000]);
 });
 
 test("what a level leaves out is left out, and what the bake changes is told", () => {

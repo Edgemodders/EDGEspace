@@ -24,5 +24,6 @@ How to keep it (the Edgemodders convention):
 - The sun can be set below the horizon, and the part of it under the horizon is hidden.
 - A book in EDGEspace's top side bar header opens its front page (the docs, until it has a wiki section). It shows in EDGEkit only, from EDGEkit's next release.
 - The books open their page in a tab of the editor's own browser, or in the system browser where the editor has none.
-- The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`. It does not make game files yet.
+- The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`.
+- Bake Level, on a level in the Project view: makes the level's game files in the project, with the ground, the floor's lines, the sky, the sun, the darkness and the first object shown as points. It says what it leaves out. It needs REDcode, and the mod needs ArchiveXL. There is no way into a level in the game yet.
 - The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.

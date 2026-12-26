@@ -24,7 +24,7 @@ export interface MadeFrom {
   finish: (json: GameJson) => GameJson;
 }
 
-/** A mesh standing in the level: metres from the level's origin, degrees clockwise from north. */
+/** A mesh standing in the level: metres from the level's origin, degrees about Z as the level's (counter-clockwise from above). */
 export interface Piece {
   mesh: string;
   position: Vec3;

@@ -12,6 +12,7 @@ import { copyName, deskCopy, deskNameProblem, deskRoot, duplicateDeskLevel, newD
 import { AddSource, addToLibrary, itemById, libraryFolders, noteLevel, noteOfLevel, readLibraryRoot, safeFolder, suggestedLibraryRoot, writeLibraryRoot } from "./library";
 import { addToProject, projectLevelFolder, projectName, projectPlace } from "./projectFiles";
 import { fileIdOf, isInside, readLevelFile } from "./levelFiles";
+import { readRecord, removeBake } from "./bake/install";
 
 const LastFolder = "edgespace.library.lastFolder";
 
@@ -99,7 +100,7 @@ function pickFolder(context: vscode.ExtensionContext, root: string, name: string
 }
 
 /** Saves the level's document when it is open with changes, so the copy is the level as the modder sees it. */
-async function saveIfOpen(file: string): Promise<void> {
+export async function saveIfOpen(file: string): Promise<void> {
   const open = vscode.workspace.textDocuments.find((d) => d.uri.scheme === "file" && path.resolve(d.uri.fsPath).toLowerCase() === path.resolve(file).toLowerCase());
   if (open?.isDirty) await open.save();
 }
@@ -164,7 +165,7 @@ export function registerStore(context: vscode.ExtensionContext, hub: Hub, desk: 
       void vscode.window.showInformationMessage(`EDGEspace: ${name} is already in ${projectName(dir)}.`);
       return r.file;
     }
-    void vscode.window.showInformationMessage(`${name} is in ${projectName(dir)}, with its models: ${path.relative(dir, r.file).split(path.sep).join("/")}. It is a copy of the level's file; it is not in the game yet.`, "Open").then((c) => {
+    void vscode.window.showInformationMessage(`${name} is in ${projectName(dir)}, with its models: ${path.relative(dir, r.file).split(path.sep).join("/")}. It is a copy of the level's file. Bake Level on its row there makes its game files.`, "Open").then((c) => {
       if (c === "Open") void openWith(r.file);
     });
     return r.file;
@@ -336,15 +337,17 @@ export function registerStore(context: vscode.ExtensionContext, hub: Hub, desk: 
     if (!entry || !dir || !isInside(entry.file, dir)) return false;
     const { target, folder } = projectLevelFolder(dir, entry.file);
     const name = readLevelFile(entry.file).level?.name ?? path.basename(entry.file);
+    const baked = readRecord(entry.file) ? " The game files of its bake are deleted: they can be baked again." : "";
     if (confirmed !== true) {
       const choice = await vscode.window.showWarningMessage(
         `Move ${name} out of ${projectName(dir)}, to the Recycle Bin?`,
-        { modal: true, detail: folder ? "The level's folder goes, with its models. Copies on the Desk or in the Library stay." : "The level's file goes. The models folder beside it stays: other levels there may use it." },
+        { modal: true, detail: (folder ? "The level's folder goes, with its models. Copies on the Desk or in the Library stay." : "The level's file goes. The models folder beside it stays: other levels there may use it.") + baked },
         "Move to Recycle Bin",
       );
       if (choice !== "Move to Recycle Bin") return false;
     }
     await closeTabsIn(target);
+    removeBake(dir, entry.file);
     await vscode.workspace.fs.delete(vscode.Uri.file(target), { recursive: folder, useTrash: true });
     changed();
     return true;

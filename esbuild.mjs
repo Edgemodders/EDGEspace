@@ -43,6 +43,17 @@ const pages = {
   outdir: "dist/webview",
 };
 
+// The licences of the libraries bundled above, which ask to go along with them.
+function notices() {
+  const text = ["three", "pngjs", "jpeg-js"].map((name) => {
+    const dir = `node_modules/${name}`, { version } = JSON.parse(fs.readFileSync(`${dir}/package.json`, "utf8"));
+    return `${name} ${version}\n\n${fs.readFileSync(`${dir}/LICENSE`, "utf8").replace(/\r\n/g, "\n").trim()}\n`;
+  });
+  fs.mkdirSync("dist", { recursive: true });
+  fs.writeFileSync("dist/third-party-licenses.txt", `EDGEspace carries these libraries. Their licences:\n\n${text.join("\n---\n\n")}`);
+}
+
+if (!tests) notices();
 if (tests) await esbuild.build(testBuild);
 else if (watch) await Promise.all([extension, pages].map(async (b) => (await esbuild.context(b)).watch()));
 else await Promise.all([esbuild.build(extension), esbuild.build(pages)]);

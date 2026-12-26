@@ -41,7 +41,15 @@ export class BakeWriter {
     return json;
   }
 
-  async write(file: GameFile | MadeFrom): Promise<void> {
+  /** A game file on disk as JSON. */
+  async readFile(file: string): Promise<GameJson> {
+    const outFile = this.temp("json");
+    await this.call("cr2w.fileToJson", { file, outFile });
+    return take(outFile);
+  }
+
+  /** Writes a file, and answers its JSON as it was written. */
+  async write(file: GameFile | MadeFrom): Promise<GameJson> {
     let json: GameJson;
     if ("json" in file) json = file.json();
     else if (file.glb) json = file.finish(await this.imported(file.from, file.glb()));
@@ -50,17 +58,17 @@ export class BakeWriter {
     fs.writeFileSync(jsonFile, JSON.stringify(json));
     await this.call("cr2w.fromJson", { outFile, jsonFile });
     fs.rmSync(jsonFile);
+    return json;
   }
 
   /** A model imported over a copy of one of the game's meshes, in the work folder: never over a mesh that is there from before. */
   private async imported(from: string, glb: Uint8Array): Promise<GameJson> {
     const name = `shape_${this.n++}`, rawDir = path.join(this.work, "raw"), archiveDir = path.join(this.work, "archive");
     fs.mkdirSync(rawDir, { recursive: true });
-    const file = path.join(rawDir, `${name}.glb`), outFile = this.temp("json");
+    const file = path.join(rawDir, `${name}.glb`);
     fs.writeFileSync(file, glb);
     await this.call("project.import", { file, rawDir, archiveDir, keep: true, template: from });
-    await this.call("cr2w.fileToJson", { file: path.join(archiveDir, `${name}.mesh`), outFile });
-    return take(outFile);
+    return this.readFile(path.join(archiveDir, `${name}.mesh`));
   }
 
   private temp(ending: string): string {

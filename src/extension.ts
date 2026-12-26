@@ -12,6 +12,7 @@ import { LevelNode, LevelView, ModelNode, ModelsView } from "./views";
 import { PropertiesView } from "./properties";
 import { DeskView, LibraryView, ProjectView } from "./storeViews";
 import { registerStore } from "./storeCommands";
+import { registerBake } from "./bakeCommand";
 import { MARKER_KINDS, MARKER_NAMES, MarkerKind, Selection, itemName, patchItem } from "./model";
 import { isLevelFile } from "./levelFiles";
 import { savedInItem } from "./desk";
@@ -125,6 +126,7 @@ export function activate(context: vscode.ExtensionContext): void {
   register("edgespace.openWiki", () => openPage(DOCS_URL));
 
   registerStore(context, hub, desk, project, library);
+  registerBake(context, project);
 
   register("edgespace.select", (selection: Selection) => hub.active?.select(selection, { focus: true }));
 

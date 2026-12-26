@@ -255,6 +255,12 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "edgespace.project.bake",
+        "title": "Bake Level",
+        "category": "EDGEspace",
+        "icon": "$(package)"
+      },
+      {
         "command": "edgespace.project.remove",
         "title": "Remove from Project...",
         "category": "EDGEspace",
@@ -596,6 +602,16 @@
           "group": "z@9"
         },
         {
+          "command": "edgespace.project.bake",
+          "when": "view == edgespace.project && viewItem == edgespace.project.level",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgespace.project.bake",
+          "when": "view == edgespace.project && viewItem == edgespace.project.level",
+          "group": "navigation@1"
+        },
+        {
           "command": "edgespace.library.add",
           "when": "view == edgespace.project && viewItem == edgespace.project.level",
           "group": "navigation@2"
@@ -698,6 +714,10 @@
         },
         {
           "command": "edgespace.desk.refresh",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.project.bake",
           "when": "false"
         },
         {
