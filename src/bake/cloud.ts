@@ -7,6 +7,7 @@
 // passed in here as templates. None of them is kept in this repo. No VS Code and no files here.
 import { CHUNK_POINTS, MOST_OBJECT_POINTS, chunkCount, hashText, pointCount, rgb } from "../points";
 import { slug, type LevelObject, type Look } from "../model";
+import { copy, levelFolder, resourcePath, unlike, type GameFile, type GameJson } from "./files";
 import { readGlb } from "../glb";
 import { PointMaker, loadPictures, type PictureFile, type Pixels } from "../surface";
 
@@ -28,10 +29,6 @@ const SIDE = 512;
 const POINT_BYTES = 16;
 /** The cloud mesh is 64 quads, and the entity draws it this many times: 262,144 points. */
 const INSTANCES = CHUNK_POINTS / 64;
-
-/** WolvenKit's JSON of a game file. Its shape is the game's, checked where it is used. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type GameJson = any;
 
 /** An object's points in its own space, metres, Z up, at its size in the level; its place and turn are left to what places it. */
 export interface Points {
@@ -70,11 +67,6 @@ export interface CloudPaths {
   chunks: { mesh: string; position: string; color: string }[];
 }
 
-/** The folder of a level's files in the mod. */
-export function levelFolder(levelId: string): string {
-  return `mod\\edgespace\\${slug(levelId)}`;
-}
-
 export function cloudPaths(levelId: string, objectId: string, points: number): CloudPaths {
   const base = `${levelFolder(levelId)}\\${slug(objectId)}`;
   return {
@@ -101,9 +93,6 @@ export function chunkBytes(values: Float32Array, chunk: number): Uint8Array {
   }
   return out;
 }
-
-const unlike = (what: string, why: string): Error => new Error(`The game's ${what} is not as this version of EDGEspace knows it (${why}), so nothing was baked from it.`);
-const copy = (json: GameJson): GameJson => structuredClone(json);
 
 function textureBlob(json: GameJson): GameJson {
   return json?.Data?.RootChunk?.renderTextureResource?.renderResourceBlobPC?.Data;
@@ -157,8 +146,6 @@ export function meshJson(template: GameJson, position: string, color: string): G
   return out;
 }
 
-const resourcePath = (path: string): GameJson => ({ $type: "ResourcePath", $storage: "string", $value: path });
-
 /**
  * The entity that draws an object's chunks: the game's own, with only its effect spawner and one
  * cloud part a chunk left in it, each at the entity's own place and at size 1.
@@ -192,12 +179,6 @@ export interface CloudTemplates {
   texture: GameJson;
   mesh: GameJson;
   entity: GameJson;
-}
-
-/** A game file to write: its path in the mod, and its JSON, made when asked for (a texture's is 5.6 MB). */
-export interface GameFile {
-  path: string;
-  json: () => GameJson;
 }
 
 /** All the files of an object's cloud; none for an object without points. */

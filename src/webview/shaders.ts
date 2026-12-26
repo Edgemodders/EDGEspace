@@ -102,7 +102,10 @@ export function wallMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** The sky: a dome round the camera, from `horizon` up to `top`, or a picture that wraps it. */
+/**
+ * The sky: a dome round the camera, from `horizon` up to `top`, or a picture that wraps it. The bake
+ * makes the game's sky from the same sum in ../sky.ts: change both together.
+ */
 export function skyMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
