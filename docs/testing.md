@@ -26,7 +26,7 @@ Run both in the Extension Development Host: open this repo in VS Code, run `npm 
 
 ### E1: the level editor
 
-Needs: the sample level's folder, `test/fixtures/` in this repo, for its three models. Not run.
+Needs: the sample level's folder, `test/fixtures/` in this repo, for its three models. Not yet run by hand.
 
 1. Click the EDGEspace icon in the activity bar. The side bar shows six views in this order: Desk, Project, Library, Level, Models, Properties.
 2. In the Desk view, click **New Level**. Type `Test One` and press Enter. A tab named `test_one.edgespace.json` opens with a 3D view: a dark sky, a sun low over the horizon, a grid on the ground, a red wall round the ground's edge, and one yellow marker named Arrival at the middle.
@@ -206,4 +206,13 @@ Before: run `npm run package:edgekit`. In EDGEkit (its next release, or a build 
 
 ## The spike
 
-The spike's in-game steps (a point cloud of our own, a metal piece and a stand-in sun beside it, and the jack-in chair) are in the README of its project on the dev PC, `E:\Modding\Cyberpunk 2077\Projects\CyberspaceSpike`, outside this repo; not run. Their results go into the [design](design.html).
+The spike's steps and every run's result are in its notes, [spike/NOTES.md](https://github.com/Edgemodders/EDGEspace/blob/main/spike/NOTES.md). They run in the game on the dev PC. What they showed is in the [design](design.html).
+
+| Test | For | State |
+|---|---|---|
+| ES3 | A point cloud of our own, a metal piece and a stand-in sun, the first poses | Passed 2026-12-13 |
+| ES5 | The second jack-in spike: the tub's fit, chairs, the solid tub | Partly run 2026-12-14: the tub fits. Left: the chairs and the solid tub |
+| ES6 | The door: a "Jack in" choice near the tub | Passed 2026-12-14 |
+| ES7 | The trip: the tub, the cover, the room, and back | Partly run 2026-12-14: the whole trip ran in and out. Left: the game's own transition and the ice sound in the trip |
+| ES8 | The landscape: a ground V stands on, a sun and a dome | Passed 2026-12-14 |
+| ES9 | The look: floor, sky, sun, stars, band, and light on V | Partly run, last on 2026-12-23. Left: the limits of our own lights (7 steps), and the game's sunlight (8 steps, built 2026-12-25, **not run**) |

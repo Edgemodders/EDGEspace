@@ -4,7 +4,7 @@ title: Design
 
 # Design
 
-**Draft 0, 2026-12-13: the research and the direction, not yet a design.** It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it. Nothing here is built in this repo.
+**Draft, started 2026-12-13, brought up to date 2026-12-25.** The editor (E1 and E2) is built; the bake and the in-game half are not. It records how the game makes its cyberspace, what a mod can reuse, and what the owner has decided, so the design proper can start from it.
 
 ## What EDGEspace is for
 
@@ -252,7 +252,7 @@ The level editor draws the ground, each object as points, as a solid, or both (t
 
 ## E1 and E2: built
 
-Built on 2026-12-13 in EDGEspace 0.1.0. The hand tests are in [Tests](testing.html), **not run**. Checked outside VS Code only: the unit tests, and the editor's page drawn in headless Chrome by `tools/preview` (three pictures, and a few clicks and keys).
+Built on 2026-12-13 in EDGEspace 0.1.0. The hand tests are in [Tests](testing.html): run by script inside VS Code since 2026-12-15, **not yet by hand**. Also checked by the unit tests and by `tools/preview` (the editor's page in a headless browser).
 
 Nothing here writes game files or calls REDbridge or REDnode. Add to Project is a copy of the level's file and its models folder.
 
@@ -384,7 +384,7 @@ The sky: the game's sky hemisphere carries `base\materials\skybox.mt`, whose tex
 
 ## The in-game app (draft 0, 2026-12-23)
 
-The owner, 2026-12-23: what is known to work in the spike app belongs in the final EDGEspace app, until everything is there; still experimenting, not urgent. The app is a REDnode app, the Jack-in spike (`Projects\CyberspaceSpike\apps\jackin-spike`, 0.10.5) grown up: where a level's look is set live in the game (the owner's companion app of 2026-12-14), where the author stands inside the level while building with EDGEbuilder, and, with the extension, where a level is baked and packed (the owner's answer 3 above). Its files: the spike's `tools/` (the grid tiles, the strip band, the stars, the sun, the skies), moved into EDGEspace once agreed.
+The owner, 2026-12-23: what is known to work in the spike app belongs in the final EDGEspace app, until everything is there; still experimenting, not urgent. The app is a REDnode app, the Jack-in spike (`spike/apps/jackin-spike`) grown up: where a level's look is set live in the game (the owner's companion app of 2026-12-14), where the author stands inside the level while building with EDGEbuilder, and, with the extension, where a level is baked and packed (the owner's answer 3 above). Its files: the spike's `tools/` (the grid tiles, the strip band, the stars, the sun, the skies), moved into EDGEspace once agreed.
 
 ### What goes in: proven in the game
 
@@ -415,6 +415,7 @@ Each row worked in the game on game 2.51 (the spike's README has every run). The
 ### Open (experimenting)
 
 - The band's colours of the author's own: the strips are made ahead; a gradient of one's own means making them again (a bake, or the app asking REDbridge and swapping the archive in, seconds a change).
+- Light on V and props in our darkness. A lamp of our own lights at 2 m with a 12 m reach, and nothing at 20 to 80 m with a long reach; the limit is being looked for. The game's own directional light, in our sun's colour with no disc, is built and **not run** (2026-12-25).
 - The sky as the author's picture (a PNG); the game's own star map and galaxy (`base\textures\stars\`); stars as shimmering cyberspace points.
 - The point cloud room and props in the cyberspace look (points, glowing lines), and light vehicles (their own surfaces not yet switched off; they sink into our floor).
 - The modes of travel (answer 5): V's body, a detached camera, an object avatar.
@@ -442,8 +443,52 @@ The spike app keeps its settings in its own file today; the move to the level fi
 4. Does a level say whether it needs an ice bath or accepts a chair?
 5. VR in a level (the owner's direction, 2026-12-23; research only, nothing designed or built): a headset with head tracking, a true 3D floating HUD touched with a wireframe hand, and controllers. REDnode's research is its [docs/vr.md](https://edgemodders.github.io/REDnode/vr.html) (spikes VR0 to VR5). The split, the owner's word on 2026-12-24: REDnode's session builds the runtime in native code (OpenXR in the plugin, head tracking, the stereo view, the HUD layer, hands and controllers) and writes that design, saying what it needs from a level; EDGEspace does the tooling (the editor, and what a level holds for VR: whether it is a VR level, its movement and comfort settings, its HUD's content). Anything EDGEspace needs from the runtime goes to REDnode as a `request` issue. EDGEspace's side waits for REDnode's design.
 
+## The bake: the first piece (draft for the owner, 2026-12-25; not agreed, nothing built)
+
+The aim: one level made in the editor, turned into a mod by a button, and visited in the game. The smallest level that proves the whole way: its floor, its sky, its sun and one object shown as points.
+
+### What V finds in the game
+
+| In the level file | In the game | Known from |
+|---|---|---|
+| `ground` | A black floor and lines in the level's spacing and colour, on a solid V stands on | The spike: seen |
+| `sky` | Total darkness, and a band from the `horizon` colour to the `top` colour | The spike: seen with fixed presets. Two colours of the author's own: the same strips, not tried |
+| `sun` | The glowing sphere at its bearing, height, size and colour | The spike: seen |
+| The sun's light on V | The game's sunlight in the sun's colour | Built in the spike, **not run**. Left out if it fails |
+| One object, `show` `points` | Its points, the same ones the editor draws, up to 4 chunks | The spike: one cloud of 1 chunk seen |
+| The first `arrival` | Where V stands, and faces | The spike: seen |
+
+Left out of the first piece, and named in a message when a level has them: more objects, `solid` and `both`, `walkable`, motion, the boundary, zip lines, links, exits, waypoints, the dome's picture. Also later: the tub and the way in, quest facts, the map.
+
+### How it works
+
+1. **Bake Level** on a level in the Project view. It needs REDbridge, and asks before it replaces an earlier bake.
+2. The extension reads the few game files it starts from (the cloud mesh, a texture, the sphere, the cyberspace environment, an area) from the author's own game. None is kept in this repo.
+3. It writes the level's files into the project's `source/archive`, under `mod\edgespace\<level id>\`, and one piece of world (a sector) that places them all.
+4. The project is packed and installed as any WolvenKit project is. The mod needs ArchiveXL.
+5. **EDGEspace for REDnode**, a first small app pack: a list of the levels installed, **Enter** and **Leave**. Enter takes V to the arrival; Leave puts V back.
+
+### The steps, each checked before the next
+
+| Step | What | Done when |
+|---|---|---|
+| B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point |
+| B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back |
+| B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test |
+
+Not known until B1.4: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
+
+### For the owner to decide
+
+| # | Question | Recommended |
+|---|---|---|
+| 1 | **Where a level sits.** On 2026-12-13: every level uses one fixed spot. But the darkness works only as part of the world, and the world loads by place: two levels on one spot would both load, one inside the other | Each level gets a spot of its own, chosen at the bake and kept in the level's file. A map then lines up by the level's own middle |
+| 2 | **Placed by the world, or by the app?** The app could spawn everything but the darkness | By the world: a level then needs only ArchiveXL to exist, loads by itself, and EDGEbuilder's scenes can stand in it. If something does not draw that way, the app spawns that piece |
+| 3 | **The level file.** The in-game controls (grid glow, stars, band height) are not in format 1 | Keep format 1 for the first piece. Format 2 comes next, once the way through works |
+
 ## Next
 
-1. The way in, a second spike: **built on 2026-12-14, not run** (Jack-in spike 0.2.0 in the spike project: a bathtub or a chair moved under the seated V in small steps with the values shown, more tub poses, and a view from outside). Its steps are in the spike's README.
-2. The owner's hand tests of E1 and E2.
-3. The bake, agreed with the owner first: a level's objects as position and colour textures, a copy of the cloud mesh and an entity file per chunk with its instance count; colliders for walkable objects; the boundary as a cloud of our own.
+1. The owner's word on the bake plan above.
+2. The owner's hand tests: E1 and E2 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
+3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
