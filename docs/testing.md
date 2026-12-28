@@ -13,7 +13,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
 | `npm test` | 93 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png` and `high.png` in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, and says what the page sent for each (about 35 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles, and says what the page sent for each (about 17 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-26: 18 files, none missing |
@@ -23,9 +23,9 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Test | For | State |
 |---|---|---|
-| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15, nothing failed outright; its five looks wait for the owner |
-| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Partly run: by script on 2026-12-15; steps 15, 17 and 22 stopped at their question |
-| E3 | Bake Level (EDGEspace 0.1.0) | Ready: run by script on 2026-12-26, not yet by hand |
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28, not yet by hand; three of its five looks wait for the owner (13, 22, 30) |
+| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28 (all steps), not yet by hand |
+| E3 | Bake Level (EDGEspace 0.1.0) | Run by script on 2026-12-26 and, with the real REDcode, on 2026-12-28; not yet by hand |
 
 Run them in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
@@ -50,7 +50,7 @@ Needs: the sample level's folder, `test/fixtures/` in this repo, for its three m
 15. In Properties, set **Shown as** to `Solid`: the box is a lit solid and its points are gone. Set it to `Points and solid`: both show.
 16. Press W. A move handle shows on the box, with no up arrow (Snap to ground is on). Drag the box along the ground and let go. Properties shows the new position, with Z still 0.
 17. Press Ctrl+Z. The box goes back. Press Ctrl+Y: it moves again. The tab shows the unsaved dot.
-18. Press E and drag the ring: the box turns about the up axis, and **Turned, degrees** changes. Press R and drag a handle: the box changes size evenly, and **Scale** changes.
+18. Press E and drag the ring: the box turns about the up axis, as far as you pull, and **Turned, degrees** changes. Press R and drag a handle: the box changes size evenly, and **Scale** changes.
 19. Click **Snap to ground** to turn it off. Press W: the handle now has an up arrow. Lift the box. Turn the snap on again, move the box a little: it rests on the ground again.
 20. In Properties, set **Motion** to `Spin`. The box turns by itself. Click **Motion** in the tool bar: it stops. Click it again: it turns.
 21. Click **Cyberspace look** to turn it off. The points become flat dots in their own colours, the sky dims, and the ground is grey. Turn it on again.
@@ -94,7 +94,7 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 18. In the Library view, choose **Add to Project** on `Test One`. The Project view lists it again. The project's `source/library.json` has an entry with `"by": "edgespace"` and `"kind": "edgespace"`.
 19. Choose **Copy Path** on a row in each of the three views and paste into a text file: each is the full path of that level's `.edgespace.json`.
 20. Click **Refresh** in the title of each of the three views: the lists stay the same.
-21. Open the Command Palette and type `EDGEspace`. It lists New Level..., Open a Level..., Add a Model..., Add a Marker..., Add a Zip Line, Frame All, Add a Model File... and Open the Docs.
+21. Open the Command Palette and type `EDGEspace`. It lists New Level..., Open a Level..., Add a Model..., Add a Marker..., Add a Zip Line, Frame All, Add a Model File..., Open the Docs and Open the EDGEspace Wiki.
 22. In the Library view, choose **Remove from Library** on `Test One` and confirm. It leaves the Library. The Desk's and the project's copies stay.
 
 ### E3: Bake Level
@@ -150,6 +150,31 @@ Found, and what was done:
 | Cyberspace look | Once read off when on was expected; not repeatable, possibly the script | Not followed |
 | The sun below the horizon (a check by script on 2026-12-17, at 0a13827) | The sun's height takes 0, -2 and -10 and refuses -91 with a message, and undo steps back. But the disc is never cut by the ground: it stays a whole circle and only moves down, at -10 a whole disc below the horizon. The Level view's row says "-10° up"; the field is "Height, degrees" while the message says `sun.elevation`; the toast cuts the message short | Open: the owner wants a sun that can sit half under the horizon, so the part below must be hidden (nothing solid is drawn there: the ground is a sparse grid). Built on 2026-12-18 at the owner's word, ahead of the polish: the sun's card is cut at the eye's own level, where the sky's horizon is (its shader drops what lies below), and the row reads "10° below the horizon". Typecheck, build and the 47 automated tests pass. Checked by script on 2026-12-18 on that build: at 0 the upper half of the disc rests on the horizon line with the halo cut on the same line, at -2 a small cap with a faint glow, at -10 nothing; the rows read "0° up", "2° below the horizon", "10° below the horizon"; from 11.7 km out and tilting down the half disc stays on the sky's horizon band and the cut never crosses the ground. The owner's look at the pictures is open. The message's field name and the cut toast stay with the polish |
 
+### E1, E2 and E3: the second run, by script (2026-12-28)
+
+Run by EDGEweb's session on 1fe8942 (EDGEkit's copy of the package) in the installed EDGEkit 1.143.4, on scratch folders. E3 ran beside the real REDcode (9616ed3) and REDbridge 0.25.0, with the game's files only read. Nothing was packed or installed. A run by script is not the owner's hand test.
+
+| | Result |
+|---|---|
+| E1, 36 steps | As expected but for step 2, where the sun was not in the opening view. The five looks (3, 6, 13, 22, 30) were not judged. The label after Frame all (7) and the refusal's words (32) are right now |
+| E2, 22 steps | As expected (step 5's Reveal read in the menu, not pressed). Steps 15, 17 and 22 went to the Recycle Bin for the first time. From a `subst` drive they failed with a message and lost nothing; by the folder's real path they worked |
+| E3, 8 steps | As expected, the first time with the real REDcode and with its words read: the first bake took 3.2 s (17 files), the second 1.9 s |
+| The filter's two rules, 6 steps, and the refusal notice | As expected. The notice fits on its line. Step 2 could not be done as it was written, since the filter hides the Sun row: rewritten |
+| The book in the top header, steps 1 to 3 | As expected |
+
+Found, and what was done the same day (checked by script in the page or by a unit test where the table says so, not yet seen in an editor):
+
+| Seen | Done |
+|---|---|
+| E1 2: a new level opened with its back to the sun, looking down | It opens towards the sun, low enough to have the horizon in view. Frame all may go as low too. Seen in the picture `first.png` of `preview.mjs` |
+| The Rotate ring turned about twice as far as the pull (45 degrees gave 103 and 94) | The turn follows the pointer round the ring. Four pulls in `preview.mjs --check` turn by exactly the angle pulled; the page before turned 95 for 45 |
+| A refused change to an object named the file's field (`objects[0].scale`) | "the object's scale must be above 0", and the same for markers and zip lines. Unit tested |
+| The Level view said "None" for no boundary, the form "Nothing" | Both say Nothing |
+| Every Desk row's hover said "in no project yet", also when a project had it | "On the Desk, outside any project: a project has a copy of its own." |
+| The empty Project view's text was cut at a long path | It names only `source/raw/edgespace` |
+| Two warnings were cut on their one line (E1 25, E2 6) | Shorter |
+| Bake Level said that the level stays as it is, though the first bake writes its spot into the level's file | The question says that what you made stays as it is, and the page behind Show What to Know says that the spot is kept in the level's file |
+
 ### The buttons' shared states: checked by script (2026-12-19)
 
 EDGEfx's button states were taken as they are on 2026-12-19 (58ab327; `src/webview/buttons.ts`, `tools/take-buttons.mjs`), at the owner's word for every EDGE tool. EDGEweb's session checked them by script that night on that build, in the REDnode HUD theme:
@@ -201,10 +226,10 @@ A fourth look by script on 2026-12-24 (EDGEweb's nightly run, commit 9a30765 as 
 
 The same look found that a folded group hides its match: Markers folded and the filter "waypoint" said "1 of 12 rows shown" with only "Markers 1 of 3" on screen. Mended the same night, in the Library's folders too: a row the filter keeps only for what is in it is open while the filter is on, and is back as it was left after Clear. Unit tested, and as expected by script the same night on 512c0d5: Markers and the Library's Towers open for a filter and fold again after Clear, and the filter "markers", the group's own name, leaves Markers folded. Open, small: with that last filter the line says "3 of 12 rows shown" while only the folded group is on screen.
 
-Two rules for every tool's views, the owner's answers on EDGEweb's results page (2026-12-25, passed on by EDGEweb), built the same day and unit tested, not seen on screen. The second rule in full, as the owner settled it that day: a row folded while filtering stays folded, even if the filter's words change or it is cleared, until a new filter finds something inside it.
+Two rules for every tool's views, the owner's answers on EDGEweb's results page (2026-12-25, passed on by EDGEweb), built the same day and unit tested, and as expected on screen by script on 2026-12-28. The second rule in full, as the owner settled it that day: a row folded while filtering stays folded, even if the filter's words change or it is cleared, until a new filter finds something inside it.
 
 1. In each of the four views with a Filter (Desk, Project, Library, Level), press the funnel and type a word. Look: is the funnel filled while the filter is on, in the same place, and an outline again after Clear the Filter?
-2. Level view: filter "waypoint" (a word that is in Markers' rows, not in its name). Markers is open. Fold it by hand, then click **Sun** and change its height: Markers stays folded. Clear the Filter: it is still folded.
+2. Level view: filter "waypoint" (a word that is in Markers' rows, not in its name). Markers is open. Fold it by hand, then change something in the level: Markers stays folded. (The filter hides the Sun row: click **Sun** before you filter, and change its height in Properties.) Clear the Filter: it is still folded.
 3. The same in the Library (a folder, filtered by the name of a level in it) and in the Project view (a level, filtered by the name of one of its models).
 4. Changed words, no Clear: filter "waypoint", fold Markers by hand, then press the funnel and change the word to one that is in another of Markers' rows. Markers is still folded. The same with Markers folded before the first filter came on: the filter opens it, fold it, change the word: still folded.
 5. Clear the Filter, then filter by the same word again: Markers is open, so the match shows. Clear the Filter: it is folded again.

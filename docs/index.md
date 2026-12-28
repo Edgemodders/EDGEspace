@@ -13,7 +13,7 @@ It has two parts: a **VS Code extension** for building a level and baking it int
 
 ## Roadmap status
 
-As of 2026-12-26. Each phase ends with a hand test by the owner.
+As of 2026-12-28. Each phase ends with a hand test by the owner.
 
 | Phase | Status |
 |---|---|
