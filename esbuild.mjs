@@ -29,6 +29,8 @@ const testBuild = {
   entryPoints: fs.readdirSync("test").filter((f) => f.endsWith(".test.ts")).map((f) => `test/${f}`),
   outdir: "dist-test",
   outExtension: { ".js": ".cjs" },
+  // The app pack's code, run against a made-up game (test/app.test.ts).
+  alias: { rednode: "./test/fixtures/rednode.ts" },
   logLevel: "warning",
 };
 

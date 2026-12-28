@@ -166,5 +166,27 @@ export function levelBlock(built: GameJson, sector: string, spot: Vec3, range: n
   return out;
 }
 
-/** ArchiveXL's file that adds the block to the world. */
-export const levelXl = (name: string, block: string): string => `# Written by EDGEspace: adds the level "${name}" to the world.\nstreaming:\n  blocks:\n    - ${block}\n`;
+/** What the app in the game needs to know of a baked level (packs/edgespace/apps/edgespace/levels.mjs reads it). */
+export interface LevelInfo {
+  /** This note's own format, not the level file's. */
+  format: 1;
+  id: string;
+  name: string;
+  spot: Vec3;
+  /** How near its spot V is in the level, metres. */
+  range: number;
+  /** The solid ground's entity, and the size of its box: the app stands V on one until the world has loaded. */
+  ground: { entity: string; box: [number, number] };
+  /** Where V comes in: from the level's middle, metres, and degrees counter-clockwise from +Y. */
+  arrival: { name: string; position: Vec3; yaw: number };
+}
+
+/**
+ * ArchiveXL's file that adds the block to the world. The level's note for the app stands in it as a
+ * comment, which ArchiveXL passes over: one file, so the two never part. Plain ASCII, so that no
+ * letter in a name can end the line.
+ */
+export function levelXl(info: LevelInfo, block: string): string {
+  const note = JSON.stringify(info).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return `# Written by EDGEspace: adds a level to the world.\n# edgespace-level: ${note}\nstreaming:\n  blocks:\n    - ${block}\n`;
+}

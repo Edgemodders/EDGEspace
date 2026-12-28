@@ -283,6 +283,19 @@ test("a bake goes into the project whole, and only its own files are ever replac
   }
 });
 
+test("the app is told the level's place and where V comes in: on the ground, since nothing else is solid yet", async () => {
+  const root = temp();
+  try {
+    const l = level((x) => Object.assign(x.markers[0], { name: "Roof", position: [5, -6, 7], yaw: 90 })), b = await baked(l, root, 1);
+    const note = JSON.parse(/^# edgespace-level: (.*)$/m.exec(b.xl.text)![1]);
+    assert.deepEqual([note.id, note.name, note.spot, note.range, note.arrival], [l.id, l.name, b.spot, b.range, { name: "Roof", position: [5, -6, 0], yaw: 90 }]);
+    assert.ok(b.files.includes(note.ground.entity));
+    assert.match(b.notes.join("\n"), /on the ground under Roof, not 7 m up/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("a bake that cannot be made says so: no model, a REDbridge that fails", async () => {
   const root = temp();
   try {

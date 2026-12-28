@@ -29,5 +29,11 @@ test("every pack has a pack.json that names its own folder", () => {
     const pack = JSON.parse(fs.readFileSync(path.join(packs, id, "pack.json"), "utf8"));
     assert.equal(pack.id, id);
     assert.match(pack.version, /^\d+\.\d+\.\d+$/);
+    // Each app is there, has the pack's version, and asks for the pack's REDnode.
+    for (const app of pack.apps) {
+      const m = JSON.parse(fs.readFileSync(path.join(packs, id, "apps", app, "rednode-app.json"), "utf8"));
+      assert.deepEqual([m.id, m.version, m.requires.rednode], [app, pack.version, pack.rednode]);
+      assert.ok(fs.existsSync(path.join(packs, id, "apps", app, m.main)));
+    }
   }
 });

@@ -11,6 +11,7 @@
 // game's are in it, so keep it outside the repo).
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { floorFor, readLevels, arrivalOf } from "../../packs/edgespace/apps/edgespace/levels.mjs";
 import { bakeCode, checker, readJson, root, setUp, startBridge } from "./bridge.mjs";
 
 const { exe, game, out } = setUp();
@@ -126,6 +127,18 @@ try {
   check(shapes.length === 1 && near(xyz(solid.halfExtents), [1400, 950, 2]) && near(xyz(solid.localToBody.position), [0, 0, -2]), "the ground's box is another");
   const carrier = seen.get(`${folder}\\ground.ent`);
   for (const [where, part] of [["listed", carrier.components[0]], ["packed", carrier.compiledData.Data.Chunks[1]]]) check(part?.$type === "entPhysicalMeshComponent" && part.mesh.DepotPath.$value === `${folder}\\ground.mesh` && part.chunkMask === "0", `the ground's ${where} part is another`);
+
+  // The app in the game reads the level's note from ArchiveXL's file: V's place on the ground, and the
+  // floor it lays there, which must be the box the ground's mesh has.
+  const [noted, ...more] = readLevels([[baked.xl.name, xl]]);
+  check(noted && !more.length && !noted.problem && noted.name === level.name, `the app reads ${JSON.stringify(noted)}`);
+  if (noted && !noted.problem) {
+    const v = arrivalOf(noted), floor = floorFor(noted);
+    check(near([v.x, v.y, v.z], from([100, -200, 0])) && noted.range === baked.range, "the app takes V somewhere else");
+    check(inside.has(noted.ground.entity) && near(noted.ground.box, [2 * solid.halfExtents.X, 2 * solid.halfExtents.Y]), "the app lays another floor");
+    check(Math.abs(floor.probe.x - at[0]) < 1400 && Math.abs(floor.probe.x - floor.at.x) > 1400, "the app looks for the world's ground in the wrong place");
+    console.log(`the app: V to ${[v.x, v.y, v.z].join(", ")}, facing ${v.yaw}`);
+  }
 
   // The block, and the project as REDbridge finds it.
   const box = block.descriptors[0].streamingBox;

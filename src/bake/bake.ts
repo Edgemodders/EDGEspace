@@ -10,7 +10,7 @@ import { levelFolder, type GameJson } from "./files";
 import { levelGround, solidSize } from "./ground";
 import { levelLook } from "./look";
 import { decodePicture } from "./pictures";
-import { AREA_SOURCE, levelBlock, levelScene, levelSector, levelXl, type Part } from "./sector";
+import { AREA_SOURCE, levelBlock, levelScene, levelSector, levelXl, type LevelInfo, type Part } from "./sector";
 import { chooseSpot, type TakenSpot } from "./spot";
 import { BakeWriter, onDisk, type BridgeCall } from "./write";
 
@@ -147,7 +147,18 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   const blockJson = levelBlock(await writer.readFile(built.block), sector, spot, range);
   await write({ path: sector, json: () => sectorJson });
   await write({ path: block, json: () => blockJson });
+  // Nothing but the ground is solid yet, so an arrival up on something would be a fall.
+  if (arrival.position[2] > 0) notes.push(`V comes in on the ground under ${arrival.name || "the arrival"}, not ${arrival.position[2]} m up: only the ground is solid in this version.`);
+  const info: LevelInfo = {
+    format: 1,
+    id: level.id,
+    name: level.name,
+    spot,
+    range,
+    ground: { entity: ground.entity, box: [ground.box[0], ground.box[1]] },
+    arrival: { name: arrival.name, position: [arrival.position[0], arrival.position[1], 0], yaw: arrival.yaw },
+  };
   notes.push(...leftOut(level));
   for (const f of files) if (!fs.existsSync(onDisk(archive, f))) throw new Error(`REDbridge did not write ${f}`);
-  return { archive, files, xl: { name: `${name}.archive.xl`, text: levelXl(level.name.replace(/[\r\n]+/g, " "), block) }, spot, range, arrival, notes };
+  return { archive, files, xl: { name: `${name}.archive.xl`, text: levelXl(info, block) }, spot, range, arrival, notes };
 }

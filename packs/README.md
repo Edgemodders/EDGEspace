@@ -19,6 +19,6 @@ On Nexus a pack is named "<Name> for REDnode" (the owner's rule).
 
 | Pack | State |
 |---|---|
-| [`edgespace`](edgespace) | Planned: the in-game half, which takes V into a level and back. No app yet |
+| [`edgespace`](edgespace) | Built 2026-12-28, not run in the game yet: the in-game half, which takes V into a level and back |
 
-The pack zip script and the release workflow's pack steps are not here yet: they come with the first pack that has an app (copied from REDnode's `tools/release/pack-zip.mjs`).
+`node tools/pack-zip.mjs --draft` makes a pack's zip for a test, in `dist/packs/`; without `--draft` it asks for a released changelog first. The release workflow has no pack steps yet: they come before the first pack's release.
