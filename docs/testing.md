@@ -13,7 +13,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
 | `npm test` | 93 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles, and says what the page sent for each (about 17 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-26: 18 files, none missing |
@@ -162,7 +162,7 @@ Run by EDGEweb's session on 1fe8942 (EDGEkit's copy of the package) in the insta
 | The filter's two rules, 6 steps, and the refusal notice | As expected. The notice fits on its line. Step 2 could not be done as it was written, since the filter hides the Sun row: rewritten |
 | The book in the top header, steps 1 to 3 | As expected |
 
-Found, and what was done the same day (checked by script in the page or by a unit test where the table says so, not yet seen in an editor):
+Found, and what was done the same day (b692dac), and seen by script in EDGEkit that day as mended, all seven checks:
 
 | Seen | Done |
 |---|---|
@@ -174,6 +174,13 @@ Found, and what was done the same day (checked by script in the page or by a uni
 | The empty Project view's text was cut at a long path | It names only `source/raw/edgespace` |
 | Two warnings were cut on their one line (E1 25, E2 6) | Shorter |
 | Bake Level said that the level stays as it is, though the first bake writes its spot into the level's file | The question says that what you made stays as it is, and the page behind Show What to Know says that the spot is kept in the level's file |
+
+The recheck gave two more, mended after it (checked by script in the page, not yet seen in an editor):
+
+| Seen | Done |
+|---|---|
+| Sliding with the right button took the camera under the ground (from 34 m above to 388 m below), and the ground showed from beneath | A slide stops at the ground, or at the lowest thing the level has under it. `preview.mjs --check` slides far down from two heights and stays above |
+| With the camera almost level with the ring, a turn was only near the pull (90 degrees gave 88, 160 gave 115). F on a small thing leaves the camera that low | The exact way now holds from half that height up, so also after F: four pulls from there turn by exactly the angle pulled. Lower still, the ring is nearly a line and the pull along it counts, as before |
 
 ### The buttons' shared states: checked by script (2026-12-19)
 

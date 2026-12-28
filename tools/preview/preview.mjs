@@ -59,8 +59,9 @@ const shots = {
   // A level nobody has looked at yet: the page chooses the view.
   first: { cyber: true },
 };
-// For --check: a box at the middle, seen from the south at 45 degrees, to turn by its ring.
-const ringShot = { cyber: true, view: { px: 0, py: -30, pz: 30, tx: 0, ty: 0, tz: 0 } };
+// For --check: a box at the middle, seen from the south, to turn by its ring: from 45 degrees up, and from as low as F leaves the camera.
+const ringShot = (up) => ({ cyber: true, up, view: { px: 0, py: -42 * Math.sqrt(1 - up * up), pz: 42 * up, tx: 0, ty: 0, tz: 0 } });
+const ringShots = { ring: ringShot(Math.SQRT1_2), low: ringShot(0.17) };
 
 const html = `<!doctype html>
 <html lang="en">
@@ -68,10 +69,10 @@ const html = `<!doctype html>
 <body class="level">
 <script>
   // What VS Code gives a webview, as far as the page uses it.
-  const shots = ${JSON.stringify({ ...shots, ring: ringShot })};
+  const shots = ${JSON.stringify({ ...shots, ...ringShots })};
   const shot = shots[new URLSearchParams(location.search).get("shot")] ?? shots.cyber;
   const level = ${JSON.stringify(level)};
-  if (shot === shots.ring) Object.assign(level, { objects: [{ ...level.objects[0], id: "obj_ring", position: [0, 0, 0], yaw: 0 }], markers: level.markers.map((m) => ({ ...m, position: [500, 500, 0] })), zips: [] });
+  if (shot.up) Object.assign(level, { objects: [{ ...level.objects[0], id: "obj_ring", position: [0, 0, 0], yaw: 0 }], markers: level.markers.map((m) => ({ ...m, position: [500, 500, 0] })), zips: [] });
   const models = ${JSON.stringify(models)};
   const post = (m) => window.dispatchEvent(new MessageEvent("message", { data: m }));
   window.previewLog = [];
@@ -109,11 +110,11 @@ const html = `<!doctype html>
     canvas.setPointerCapture = canvas.releasePointerCapture = () => {};
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const fire = (type, [x, y]) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, button: type === "pointermove" ? -1 : 0, pointerType: "mouse", bubbles: true }));
-    // Where a point of the ring is on the page: the camera is 45 degrees up, the ring a fixed share of its distance.
+    // Where a point of the ring is on the page: the ring is a fixed share of the camera's distance.
     const ring = (deg) => {
       const r = canvas.getBoundingClientRect(), half = r.height / 2 / Math.tan((25 * Math.PI) / 180), size = (0.5 * 1.9 * Math.tan((25 * Math.PI) / 180)) / 4;
-      const x = size * Math.cos((deg * Math.PI) / 180), y = size * Math.sin((deg * Math.PI) / 180), away = 1 + y * Math.SQRT1_2;
-      return [r.left + r.width / 2 + (x / away) * half, r.top + r.height / 2 - ((y * Math.SQRT1_2) / away) * half];
+      const x = size * Math.cos((deg * Math.PI) / 180), y = size * Math.sin((deg * Math.PI) / 180), away = 1 + y * Math.sqrt(1 - shot.up * shot.up);
+      return [r.left + r.width / 2 + (x / away) * half, r.top + r.height / 2 - ((y * shot.up) / away) * half];
     };
     setTimeout(async () => {
       const turned = {};
@@ -134,9 +135,19 @@ const html = `<!doctype html>
         fire("pointerup", ring(to));
         turned[from + " to " + to] = { pulled: to - from, turned: window.previewLog.slice(at).find((m) => m.type === "patch")?.patch.yaw ?? null };
       }
+      // A slide with the right button, up the page: the view goes down, and stops at the ground.
+      const slide = (type, y, button) => canvas.dispatchEvent(new PointerEvent(type, { clientX: 300, clientY: y, button, pointerType: "mouse", bubbles: true }));
+      slide("pointerdown", 800, 2);
+      for (let y = 700; y >= 100; y -= 100) {
+        await wait(20);
+        slide("pointermove", y, -1);
+      }
+      slide("pointerup", 100, 2);
+      await wait(600);
+      const view = window.previewLog.filter((m) => m.type === "view").pop()?.view;
       const pre = document.createElement("pre");
       pre.id = "check";
-      pre.textContent = JSON.stringify({ turned, errors: window.pageErrors });
+      pre.textContent = JSON.stringify({ view, turned, errors: window.pageErrors });
       document.body.appendChild(pre);
     }, 1000);
   }
@@ -223,7 +234,7 @@ if (process.argv.includes("--check")) {
     if (!found) throw new Error(`The page did not finish its checks (${name}) in the time given (--virtual-time-budget).`);
     return JSON.parse(unescape(found[1]));
   };
-  const [results, { turned, errors: turnErrors }] = await Promise.all([answer("shot=cyber&check", "check"), answer("shot=ring&turn", "turn")]);
+  const [results, ring, low] = await Promise.all([answer("shot=cyber&check", "check"), answer("shot=ring&turn", "turn"), answer("shot=low&turn", "low")]);
   const expected = {
     "click the citadel": [{ type: "select", selection: { kind: "object", id: "obj_citadel" } }],
     "W, then Delete": [{ type: "remove", selection: { kind: "object", id: "obj_citadel" } }],
@@ -240,11 +251,16 @@ if (process.argv.includes("--check")) {
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: sent ${JSON.stringify(results[name])}`}`);
   }
-  if (turnErrors.length) failed++, console.log(`FAIL errors while turning: ${turnErrors.join("; ")}`);
-  for (const [name, t] of Object.entries(turned)) {
-    const ok = t.turned !== null && Math.abs(t.turned - t.pulled) <= 1;
-    if (!ok) failed++;
-    console.log(`${ok ? "ok  " : "FAIL"} the ring pulled ${name}: ${t.pulled} degrees pulled, ${t.turned} turned`);
+  for (const [from, { turned, view, errors }] of Object.entries({ "from 45 degrees up": ring, "from low": low })) {
+    if (errors.length) failed++, console.log(`FAIL errors while turning ${from}: ${errors.join("; ")}`);
+    for (const [name, t] of Object.entries(turned)) {
+      const ok = t.turned !== null && Math.abs(t.turned - t.pulled) <= 1;
+      if (!ok) failed++;
+      console.log(`${ok ? "ok  " : "FAIL"} the ring pulled ${name}, ${from}: ${t.pulled} degrees pulled, ${t.turned} turned`);
+    }
+    const above = !!view && view.tz >= -0.01 && view.tz < 1 && view.pz >= -0.01;
+    if (!above) failed++;
+    console.log(`${above ? "ok  " : "FAIL"} a long slide down ${from} stops at the ground: ${JSON.stringify(view)}`);
   }
   if (!results.wheel.zoomed) failed++;
   console.log(`${results.wheel.zoomed ? "ok  " : "FAIL"} the wheel over a label zooms: ${results.wheel.before} to ${results.wheel.after}`);

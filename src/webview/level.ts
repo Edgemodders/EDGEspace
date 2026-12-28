@@ -831,8 +831,9 @@ function startTurn(): void {
   const target = gizmo.object;
   if (!target || ui.mode !== "rotate") return;
   const at = target.getWorldPosition(new THREE.Vector3());
-  // Seen from the side, the ring is a line: then the pull along it counts, not a bearing.
-  const flat = Math.abs(camera.position.z - at.z) < camera.position.distanceTo(at) * 0.2;
+  // Seen from the side, the ring is a line: then the pull along it counts, not a bearing. Lower than
+  // where F leaves the camera (LOWEST), so that a turn after F goes by the bearing.
+  const flat = Math.abs(camera.position.z - at.z) < camera.position.distanceTo(at) * 0.1;
   turn = { yaw: target.rotation.z, from: flat ? undefined : bearingRound(at) };
 }
 
@@ -1127,7 +1128,25 @@ function tellView(): void {
     keep();
   }, 400);
 }
+/** The lowest the view may look at: the ground, or what the level has under it. */
+function lowestPoint(): number {
+  const box = new THREE.Box3();
+  let low = 0;
+  for (const o of objs.values()) low = Math.min(low, box.copy(o.box).applyMatrix4(o.root.matrixWorld).min.z);
+  for (const m of level.markers) low = Math.min(low, m.position[2]);
+  for (const z of level.zips) low = Math.min(low, z.from[2], z.to[2]);
+  return low;
+}
+
 orbit.addEventListener("change", () => {
+  // A slide stops at the ground: the camera is never lower than what it looks at.
+  if (orbit.target.z < 0) {
+    const up = lowestPoint() - orbit.target.z;
+    if (up > 0) {
+      orbit.target.z += up;
+      camera.position.z += up;
+    }
+  }
   needsRender = true;
   tellView();
 });
