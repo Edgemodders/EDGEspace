@@ -307,7 +307,7 @@ export class LevelSession {
     const before = this.level;
     await this.update((level) => removeItem(level, sel));
     if (this.level === before && sel.kind === "marker" && findItem(before, sel)) {
-      void vscode.window.showInformationMessage("EDGEspace: a level keeps at least one arrival, so this one stays. Add another arrival first.");
+      void vscode.window.showInformationMessage("A level keeps at least one arrival. Add another one first.");
     }
   }
 

@@ -96,7 +96,9 @@ test("the ground is from 10 to 16000 m a side, and nothing lies past 8000 m alon
   // A refused change says it in the form's words; a field without words stays as the file has it.
   assert.equal(faultInWords(errorOf((r) => (r.ground.size = [5, 200]))), "the ground's X size must be from 10 to 16000");
   assert.equal(faultInWords(errorOf((r) => (r.sun.elevation = 120))), "the sun's height must be from -90 to 90");
-  assert.equal(faultInWords("objects[0].scale must be above 0"), "objects[0].scale must be above 0");
+  assert.equal(faultInWords(errorOf((r) => r.objects.push({ id: "a", scale: 0 }))), "the object's scale must be above 0");
+  assert.equal(faultInWords(errorOf((r) => (r.markers[0].position = [8001, 0, 0]))), "the marker's position must lie within 8000 m of the level's centre along X and Y");
+  assert.equal(faultInWords("objects[0].id must be text"), "objects[0].id must be text");
   assert.equal(parseLevel(JSON.stringify({ format: 1, ground: { size: [16000, 10] } })).error, undefined);
   assert.match(errorOf((r) => (r.markers[0].position = [8001, 0, 0])), /markers\[0\]\.position must lie within 8000 m/);
   assert.match(errorOf((r) => r.objects.push({ id: "a", position: [0, -9000, 0] })), /objects\[0\]\.position must lie within 8000 m/);

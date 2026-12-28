@@ -811,10 +811,51 @@ function syncSelection(): void {
 const round = (v: number, places = 3): number => Math.round(v * 10 ** places) / 10 ** places;
 const hold = (v: number): number => Math.min(REACH, Math.max(-REACH, v));
 
+// The turn follows the pointer round the ring. three's own turn goes by how far the pointer moved in a
+// straight line, and is about twice as much as the pull.
+const mouse = { x: 0, y: 0 };
+for (const type of ["pointerdown", "pointermove"] as const) window.addEventListener(type, (e) => ((mouse.x = e.clientX), (mouse.y = e.clientY)), { capture: true });
+let turn: { yaw: number; from: number | undefined } | undefined;
+const turnPlane = new THREE.Plane();
+
+/** The pointer's bearing round a point, on the level plane through it, in radians; none past the horizon. */
+function bearingRound(at: THREE.Vector3): number | undefined {
+  setRay(mouse.x, mouse.y);
+  turnPlane.set(camera.up, -at.z);
+  const hit = raycaster.ray.intersectPlane(turnPlane, new THREE.Vector3());
+  return hit ? Math.atan2(hit.y - at.y, hit.x - at.x) : undefined;
+}
+
+function startTurn(): void {
+  turn = undefined;
+  const target = gizmo.object;
+  if (!target || ui.mode !== "rotate") return;
+  const at = target.getWorldPosition(new THREE.Vector3());
+  // Seen from the side, the ring is a line: then the pull along it counts, not a bearing.
+  const flat = Math.abs(camera.position.z - at.z) < camera.position.distanceTo(at) * 0.2;
+  turn = { yaw: target.rotation.z, from: flat ? undefined : bearingRound(at) };
+}
+
+function followTurn(target: THREE.Object3D): void {
+  if (!turn) return;
+  let by: number;
+  if (turn.from === undefined) {
+    // three's angle, at the ring's own size: 20 to a radius of 0.5 times 1.9 tan(fov / 2) / 4.
+    by = (gizmo as unknown as { rotationAngle: number }).rotationAngle / (20 * 0.5 * 1.9 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.25);
+  } else {
+    const now = bearingRound(target.getWorldPosition(new THREE.Vector3()));
+    if (now === undefined) return;
+    by = now - turn.from;
+  }
+  const yaw = turn.yaw + by;
+  target.rotation.set(0, 0, Math.atan2(Math.sin(yaw), Math.cos(yaw)));
+}
+
 let dragging = false;
 gizmo.addEventListener("dragging-changed", (e) => {
   dragging = !!(e as unknown as { value: boolean }).value;
   orbit.enabled = !dragging;
+  if (dragging) startTurn();
   if (!dragging) dropped();
 });
 gizmo.addEventListener("change", () => (needsRender = true));
@@ -823,6 +864,7 @@ gizmo.addEventListener("objectChange", () => {
   if (!target || !selection) return;
   target.position.x = hold(target.position.x);
   target.position.y = hold(target.position.y);
+  if (ui.mode === "rotate") followTurn(target);
   if (selection.kind === "object" && ui.mode === "scale") {
     // One size for all three axes: the one that was pulled sets it.
     const data = level.objects.find((o) => o.id === selection!.id);
@@ -862,6 +904,9 @@ function dropped(): void {
 
 // ---- framing
 
+/** How high the camera is when it frames something, as a share of its distance: low enough to have the horizon in view. */
+const LOWEST = 0.17;
+
 const allBox = new THREE.Box3();
 function levelBox(): THREE.Box3 {
   const [sx, sy] = level.ground.size;
@@ -879,7 +924,7 @@ function frameBox(box: THREE.Box3, least = 8): void {
   if (dir.lengthSq() < 1e-9) dir.set(-0.5, -0.8, 0.5);
   // Never from flat along the ground: at least a little above it.
   dir.normalize();
-  if (dir.z < 0.25) dir.setZ(0.25).normalize();
+  if (dir.z < LOWEST) dir.setZ(LOWEST).normalize();
   orbit.target.copy(sphere.center);
   camera.position.copy(sphere.center).addScaledVector(dir, dist);
   orbit.update();
@@ -1114,7 +1159,9 @@ window.addEventListener("message", (e) => {
       syncObjects();
       applyLook();
       if (first && !gotView) {
-        // Nothing kept for this level: show all of it, and again as its models arrive.
+        // Nothing kept for this level: show all of it, towards its sun, and again as its models arrive.
+        const [x, y] = sunDirection({ azimuth: level.sun.azimuth, elevation: 0 });
+        camera.position.copy(orbit.target).add(new THREE.Vector3(-x, -y, 0));
         frameAll();
         wantFrame = level.objects.some((o) => o.model && !models.has(o.model));
         setTimeout(() => (wantFrame = false), 4000);

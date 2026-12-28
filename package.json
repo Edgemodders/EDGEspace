@@ -103,7 +103,7 @@
       {
         "view": "edgespace.project",
         "when": "edgespace.projectOpen && !edgespace.filterHides.project",
-        "contents": "This project has no levels yet. EDGEspace looks for them in source/raw/edgespace/<name>/<name>.edgespace.json.\nAdd to Project on a level in the Desk view or the Library view copies one here, with its models."
+        "contents": "This project has no levels yet. EDGEspace keeps them in its source/raw/edgespace folder.\nAdd to Project on a level in the Desk view or the Library view copies one here, with its models."
       },
       {
         "view": "edgespace.library",

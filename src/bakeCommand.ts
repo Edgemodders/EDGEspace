@@ -71,7 +71,7 @@ export function registerBake(context: vscode.ExtensionContext, project: ProjectV
     const twin = others.find((l) => l.level!.id === level.id);
     if (twin) throw new Error(`${twin.level!.name} (${twin.rel}) has the same id, ${level.id}, so the two would bake into the same files. Take one of them out of the project, or give it another id in its file.`);
     if (readRecord(file) && !confirmed) {
-      const choice = await vscode.window.showWarningMessage(`Bake ${level.name} again?`, { modal: true, detail: `The game files of its last bake in ${projectName(dir)} are replaced. The level itself stays as it is.` }, "Bake");
+      const choice = await vscode.window.showWarningMessage(`Bake ${level.name} again?`, { modal: true, detail: `The game files of its last bake in ${projectName(dir)} are replaced. What you made in the level stays as it is.` }, "Bake");
       if (choice !== "Bake") return undefined;
     }
     const taken = others.filter((l) => l.level!.spot).map((l) => ({ name: l.level!.name, at: l.level!.spot!, range: loadRange(l.level!) }));
@@ -99,7 +99,7 @@ export function registerBake(context: vscode.ExtensionContext, project: ProjectV
     project.refresh();
 
     if (!output) context.subscriptions.push((output = vscode.window.createOutputChannel("EDGEspace")));
-    output.appendLine(`${level.name}, baked into ${projectName(dir)} on ${new Date().toLocaleString()}: ${record.files.length} files, at ${record.spot.join(", ")} in the game's world.`);
+    output.appendLine(`${level.name}, baked into ${projectName(dir)} on ${new Date().toLocaleString()}: ${record.files.length} files, at ${record.spot.join(", ")} in the game's world. That place is kept in the level's file, as its spot.`);
     for (const n of notes) output.appendLine(`  - ${n}`);
     output.appendLine("  - The mod needs ArchiveXL. It is in the game once the project is packed and installed.");
     const show = "Show What to Know";

@@ -11,9 +11,10 @@
 //   cyber.png   the cyberspace look, from near the middle
 //   plain.png   the same view with the look off
 //   high.png    the whole level from high up
+//   first.png   the view a level opens in the first time
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { execFile, execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -55,7 +56,11 @@ const shots = {
   cyber: { cyber: true, view: { px: -330, py: -620, pz: 190, tx: 60, ty: 120, tz: 60 } },
   plain: { cyber: false, view: { px: -330, py: -620, pz: 190, tx: 60, ty: 120, tz: 60 } },
   high: { cyber: true, view: { px: -size * 0.5, py: -size * 1.15, pz: size * 1.05, tx: 0, ty: -size * 0.05, tz: 0 } },
+  // A level nobody has looked at yet: the page chooses the view.
+  first: { cyber: true },
 };
+// For --check: a box at the middle, seen from the south at 45 degrees, to turn by its ring.
+const ringShot = { cyber: true, view: { px: 0, py: -30, pz: 30, tx: 0, ty: 0, tz: 0 } };
 
 const html = `<!doctype html>
 <html lang="en">
@@ -63,9 +68,10 @@ const html = `<!doctype html>
 <body class="level">
 <script>
   // What VS Code gives a webview, as far as the page uses it.
-  const shots = ${JSON.stringify(shots)};
+  const shots = ${JSON.stringify({ ...shots, ring: ringShot })};
   const shot = shots[new URLSearchParams(location.search).get("shot")] ?? shots.cyber;
   const level = ${JSON.stringify(level)};
+  if (shot === shots.ring) Object.assign(level, { objects: [{ ...level.objects[0], id: "obj_ring", position: [0, 0, 0], yaw: 0 }], markers: level.markers.map((m) => ({ ...m, position: [500, 500, 0] })), zips: [] });
   const models = ${JSON.stringify(models)};
   const post = (m) => window.dispatchEvent(new MessageEvent("message", { data: m }));
   window.previewLog = [];
@@ -77,7 +83,7 @@ const html = `<!doctype html>
       // As the extension does: a pick comes back as the state.
       if (m.type === "select") post({ type: "state", selection: m.selection });
       if (m.type !== "ready") return;
-      post({ type: "view", force: true, view: shot.view });
+      if (shot.view) post({ type: "view", force: true, view: shot.view });
       post({ type: "look", cyber: shot.cyber, motion: true });
       const missing = (level.objects ?? []).map((o) => o.model).filter((k) => k && !models[k]);
       post({ type: "doc", level, error: null, problems: [], linkNames: Object.fromEntries((level.markers ?? []).filter((k) => k.kind === "link").map((k) => [k.id, k.to?.level || "no target"])), skyImage: null });
@@ -89,11 +95,51 @@ const html = `<!doctype html>
       }
     },
   });
+  // Printed as text, the browser draws hardly any frames, and a handle needs one after each step.
+  if (new URLSearchParams(location.search).has("turn")) window.requestAnimationFrame = (draw) => setTimeout(() => draw(performance.now()), 16);
   window.pageErrors = [];
   window.addEventListener("error", (e) => window.pageErrors.push(e.message));
 </script>
 <script src="${pathToFileURL(script).href}"></script>
 <script>
+  // --check, the ring: a pull along it turns the object by the angle pulled, however far it is.
+  if (new URLSearchParams(location.search).has("turn")) {
+    const canvas = document.getElementById("view");
+    // A made-up pointer cannot be captured.
+    canvas.setPointerCapture = canvas.releasePointerCapture = () => {};
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const fire = (type, [x, y]) => canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, button: type === "pointermove" ? -1 : 0, pointerType: "mouse", bubbles: true }));
+    // Where a point of the ring is on the page: the camera is 45 degrees up, the ring a fixed share of its distance.
+    const ring = (deg) => {
+      const r = canvas.getBoundingClientRect(), half = r.height / 2 / Math.tan((25 * Math.PI) / 180), size = (0.5 * 1.9 * Math.tan((25 * Math.PI) / 180)) / 4;
+      const x = size * Math.cos((deg * Math.PI) / 180), y = size * Math.sin((deg * Math.PI) / 180), away = 1 + y * Math.SQRT1_2;
+      return [r.left + r.width / 2 + (x / away) * half, r.top + r.height / 2 - ((y * Math.SQRT1_2) / away) * half];
+    };
+    setTimeout(async () => {
+      const turned = {};
+      for (const [from, to] of [[0, -45], [0, -90], [-90, -45], [-45, -170]]) {
+        post({ type: "doc", level, error: null, problems: [], linkNames: {}, skyImage: null });
+        post({ type: "state", selection: { kind: "object", id: "obj_ring" } });
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "e", bubbles: true }));
+        await wait(100);
+        const at = window.previewLog.length;
+        // A frame between them, as with a real mouse: the handle is ready one frame after it is pointed at.
+        fire("pointermove", ring(from));
+        await wait(50);
+        fire("pointerdown", ring(from));
+        for (let i = 1; i <= 5; i++) {
+          await wait(20);
+          fire("pointermove", ring(from + ((to - from) * i) / 5));
+        }
+        fire("pointerup", ring(to));
+        turned[from + " to " + to] = { pulled: to - from, turned: window.previewLog.slice(at).find((m) => m.type === "patch")?.patch.yaw ?? null };
+      }
+      const pre = document.createElement("pre");
+      pre.id = "check";
+      pre.textContent = JSON.stringify({ turned, errors: window.pageErrors });
+      document.body.appendChild(pre);
+    }, 1000);
+  }
   // --check: a few clicks and keys, as a modder would make them, and what the page sent for each.
   if (new URLSearchParams(location.search).has("check")) {
     const canvas = document.getElementById("view");
@@ -168,11 +214,16 @@ if (process.argv.includes("--check")) {
   // The page after its clicks and keys, as text; the answers are in its <pre id="check">.
   // Every simulated second is drawn in software, about 60 frames of it, so the budget is a short one.
   const quick = flags.map((f) => (f.startsWith("--virtual-time-budget") ? "--virtual-time-budget=4000" : f));
-  const dom = execFileSync(browser, [...quick, "--dump-dom", `${pathToFileURL(page).href}?shot=cyber&check`], { encoding: "utf8", timeout: 180000, stdio: ["ignore", "pipe", "ignore"] });
-  const found = /<pre id="check">([\s\S]*?)<\/pre>/.exec(dom);
-  if (!found) throw new Error("The page did not finish its checks in the time given (--virtual-time-budget).");
   const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-  const results = JSON.parse(unescape(found[1]));
+  // The two pages side by side, each browser with a profile of its own.
+  const answer = async (query, name) => {
+    const own = quick.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
+    const dom = await new Promise((done, failed) => execFile(browser, [...own, "--dump-dom", `${pathToFileURL(page).href}?${query}`], { encoding: "utf8", timeout: 180000, maxBuffer: 64e6 }, (e, text) => (e ? failed(e) : done(text))));
+    const found = /<pre id="check">([\s\S]*?)<\/pre>/.exec(dom);
+    if (!found) throw new Error(`The page did not finish its checks (${name}) in the time given (--virtual-time-budget).`);
+    return JSON.parse(unescape(found[1]));
+  };
+  const [results, { turned, errors: turnErrors }] = await Promise.all([answer("shot=cyber&check", "check"), answer("shot=ring&turn", "turn")]);
   const expected = {
     "click the citadel": [{ type: "select", selection: { kind: "object", id: "obj_citadel" } }],
     "W, then Delete": [{ type: "remove", selection: { kind: "object", id: "obj_citadel" } }],
@@ -188,6 +239,12 @@ if (process.argv.includes("--check")) {
     const ok = JSON.stringify(results[name]) === JSON.stringify(want);
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: sent ${JSON.stringify(results[name])}`}`);
+  }
+  if (turnErrors.length) failed++, console.log(`FAIL errors while turning: ${turnErrors.join("; ")}`);
+  for (const [name, t] of Object.entries(turned)) {
+    const ok = t.turned !== null && Math.abs(t.turned - t.pulled) <= 1;
+    if (!ok) failed++;
+    console.log(`${ok ? "ok  " : "FAIL"} the ring pulled ${name}: ${t.pulled} degrees pulled, ${t.turned} turned`);
   }
   if (!results.wheel.zoomed) failed++;
   console.log(`${results.wheel.zoomed ? "ok  " : "FAIL"} the wheel over a label zooms: ${results.wheel.before} to ${results.wheel.after}`);

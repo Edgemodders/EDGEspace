@@ -429,12 +429,24 @@ const FIELD_WORDS: Record<string, string> = {
   "sun.elevation": "the sun's height",
   "sun.size": "the sun's size",
   "sun.strength": "the sun's strength",
+  "objects.position": "the object's position",
+  "objects.yaw": "the object's turn",
+  "objects.scale": "the object's scale",
+  "objects.density": "the object's points per square metre",
+  "objects.motion.speed": "the motion's speed",
+  "objects.motion.amount": "the motion's amount",
+  "markers.position": "the marker's position",
+  "markers.yaw": "the marker's facing",
+  "zips.from": "the zip line's start",
+  "zips.to": "the zip line's end",
+  "zips.speed": "the zip line's speed",
 };
 
 /** A fault as `parseLevel` gives it, with the field in the form's words. A field it has no words for stays as it is. */
 export function faultInWords(error: string): string {
   const field = /^\S+/.exec(error)?.[0] ?? "";
-  const words = FIELD_WORDS[field];
+  // A list's item is the one being changed, so its number in the file says nothing.
+  const words = FIELD_WORDS[field] ?? FIELD_WORDS[field.replace(/^(objects|markers|zips)\[\d+\]/, "$1")];
   return words ? words + error.slice(field.length) : error;
 }
 

@@ -77,7 +77,7 @@ export class DeskView implements vscode.TreeDataProvider<DeskNode> {
 
   getTreeItem(node: DeskNode): vscode.TreeItem {
     const row = levelRow(`desk:${node.item.folder}`, node.item.file, node.item.level, node.item.error, node.item.level ? "edgespace.desk.level" : "edgespace.desk.broken");
-    row.tooltip = `${row.tooltip ?? ""}\nOn the Desk: in no project yet.`;
+    row.tooltip = `${row.tooltip ?? ""}\nOn the Desk, outside any project: a project has a copy of its own.`;
     return row;
   }
 

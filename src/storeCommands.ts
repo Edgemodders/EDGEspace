@@ -146,7 +146,7 @@ export function registerStore(context: vscode.ExtensionContext, hub: Hub, desk: 
   async function intoProject(file: string, name: string, confirmed: boolean): Promise<string | undefined> {
     const dir = project.where();
     if (!dir) {
-      void vscode.window.showWarningMessage("EDGEspace: open a WolvenKit project first (a folder with a .cpmodproj file, or a project in REDcode), then Add to Project again.");
+      void vscode.window.showWarningMessage("Open a WolvenKit project first, then Add to Project again.");
       return undefined;
     }
     await saveIfOpen(file);
