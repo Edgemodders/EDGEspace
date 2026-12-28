@@ -816,6 +816,7 @@
     "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
     "package:edgekit": "node tools/package-edgekit.mjs",
     "nexus-zip": "node tools/nexus-zip.mjs",
+    "pack-zip": "node tools/pack-zip.mjs",
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",
     "release:notes": "node tools/release-notes.mjs"

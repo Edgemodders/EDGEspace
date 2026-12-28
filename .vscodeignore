@@ -16,6 +16,7 @@ dist-test/**
 dist/**/*.map
 dist/*.zip
 dist/nexus/**
+dist/packs/**
 node_modules/**
 esbuild.mjs
 tsconfig.json
