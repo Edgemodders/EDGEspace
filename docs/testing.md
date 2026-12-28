@@ -12,12 +12,14 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 93 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `npm test` | 103 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
 | `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-26: 18 files, none missing |
 | `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-26 |
+| `node tools/bake/make-test-level.mjs` with the same three arguments | No check: makes First Visit, the level of hand test B1, as a zip laid out like the game folder (under a minute) |
+| `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
 ## Hand tests
 
@@ -26,6 +28,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28, not yet by hand; three of its five looks wait for the owner (13, 22, 30) |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28 (all steps), not yet by hand |
 | E3 | Bake Level (EDGEspace 0.1.0) | Run by script on 2026-12-26 and, with the real REDcode, on 2026-12-28; not yet by hand |
+| B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Not run |
 
 Run them in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
@@ -111,6 +114,30 @@ Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its g
 8. In the Project view, choose **Remove from Project...** on `Bake One`. The question says that the game files of its bake are deleted. Confirm: the row goes, and so do the folder and the file of step 6.
 
 Run by script on 2026-12-26 in a scratch VS Code 1.151.1 (`tools/bake/check-command.mjs`, with the real game's files and a stand-in for REDcode): a level baked, baked again with its editor open and a change not saved, a second level with the same id refused, and the level taken out of the project with its baked files. All passed. The questions and messages themselves were not looked at: the script answers them.
+
+### B1: the first visit to a level, in the game
+
+EDGEspace for REDnode 0.1.0 with the level First Visit (`tools/bake/make-test-level.mjs`). Not run.
+
+Needs: the pack's zip and the level's zip added in EDGEdeck and deployed **before** the game starts, since the game loads a new level only at its start. REDnode 0.92.0 or later, Codeware and ArchiveXL. The Cyberspace spike can stay in the game. No permission switch.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level.** If anything goes wrong, load that save.
+
+1. Press F10, open the launcher and switch on **EDGEspace**. Its window lists `First Visit` with **Enter**.
+2. Click **Enter**. The screen goes black, and within about 15 seconds V stands in the level. The window says `V is in First Visit.`
+3. Look: is there a sky that glows at the horizon and darkens upwards, with no city, no clouds and no stars of the game?
+4. Look: is there a round orange sun low ahead, a little to the right?
+5. Look: does the ground show as thin glowing lines on black?
+6. Look: does a large ring made of points stand ahead of V?
+7. Look: is the ring's brightness right, neither a white glare nor too faint?
+8. Press F10 and walk to the ring and through it. V walks on firm ground, and passes through the ring's points.
+9. Turn round and run away from the sun for about 700 m (two minutes), past the last line, until V runs off the edge. V falls a little, the screen goes black, and V stands at the arrival again.
+10. Press F10 and click **Leave**. V stands on the street of the start, facing the same way.
+11. Click **Enter** again, then **Leave** again. Both work as before.
+12. Look: was V unhurt all the time?
+13. Click **Enter**. Then load the save you made before the test from the pause menu. V is on the street, and the window no longer says that V is in the level.
+
+A failed look is a result too: write what it looked like instead. For step 2, note what the window says when the level does not load.
 
 ### E1 and E2: first run, by script (2026-12-15)
 

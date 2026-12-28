@@ -44,7 +44,7 @@ Releases are made by the **Release** workflow on GitHub (Actions > Release > Run
 
 The workflow needs the Edgemodders organisation secrets `VSCE_PAT` (Marketplace), `OVSX_PAT` (Open VSX) and `NEXUS_KEY` (Nexus). If they are limited to selected repositories, EDGEspace must be added to them. **Verify publish tokens** (Actions) checks the two store tokens without publishing.
 
-App packs (`packs/`) are released apart from the extension. Their zip script and workflow steps are not here yet: they come with the first pack that has an app.
+App packs (`packs/`) are released apart from the extension. `node tools/pack-zip.mjs --draft` makes a pack's zip for a test, in `dist/packs/`. The release workflow has no pack steps yet: they come before the first pack's release. To run the app from the repo, add `packs/edgespace/apps` as a development folder in REDnode's launcher.
 
 ## Brand
 

@@ -487,9 +487,9 @@ Left out of the first piece, and named in a message when a level has them: more 
 | B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
 | B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | **Done 2026-12-26** |
 | B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | **Done 2026-12-26** |
-| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | Next |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | **Built 2026-12-28**, the hand test (B1) not run |
 
-Not known until B1.4: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
+Not known until B1.4's hand test: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
 
 ### B1.1, the points: built
 
@@ -548,9 +548,27 @@ Known limits:
 
 - Two authors' levels may have the same id, since ids come from names, and then one mod's files hide the other's. They may also have the same spot, and would load together. A bake sees only its own project.
 - Two of the largest levels (16 km) do not both find a spot in one project.
-- The Cyberspace spike's own landscapes are in the same part of the sky. For B1.4's test its archive has to be out of the game, or the test level well away from it.
+- The Cyberspace spike's own landscapes are in the same part of the sky. The test level of B1.4 stands 5.5 km from the nearest.
 
 Checked on 2026-12-26 with the real game files. `tools/bake/check-level.mjs` bakes a level into a scratch project, packs it, and follows it as the game would, from ArchiveXL's file down to the textures: 18 files, every one of ours in the packed archive and every one of the game's in the game. `tools/bake/check-command.mjs` presses the command inside a real VS Code: 17 files in 9.7 s the first time, and 16 in 2.4 s the second. **Nothing of a bake has been in the game yet.**
+
+### B1.4, the app in the game: built
+
+The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels, **Enter** and **Leave**. **None of it has been in the game yet.**
+
+| Part | How it is |
+|---|---|
+| Which levels | Bake Level writes a note about the level into its `.archive.xl`, as a comment that ArchiveXL passes over: the name, the spot, the loading distance, the ground and the arrival. The app reads these files in the game's mod folder. One file holds both, so they never part. The app spawns nothing from a note but a ground of EDGEspace's own |
+| Enter | The world loads a level only when V is near, so there is nothing to stand on before. The app spawns the level's own ground first, waits until it is there, and only then moves V, under a black screen. V stands near that floor's edge. A line down past the edge can only meet the ground the world loaded. When it does, the spawned floor goes and the black lifts |
+| Not loaded | After 15 s the black lifts anyway and V keeps the spawned floor. The window says so, the floor goes when the world comes, and Leave works. A level put in while the game runs has no ground to spawn: V does not move, and the window says to start the game again |
+| Leave | V goes back to the place and facing kept at Enter. It is kept in the app's own folder, so it works after a restart. Should V drop before the city is there again, V is put up again, for up to 8 s |
+| Where V is | By place alone, so it is right after a load. V 3 m or more under a level's ground has fallen off its edge, and comes back to the arrival |
+| Refused | No save loaded, in a vehicle, in a scene, in photo mode |
+| The arrival's height | V comes in on the ground under the arrival, since nothing else is solid in this version. The bake says so when the marker is higher |
+
+**A save made in a level keeps V there.** If the mod is then taken out, that save has V in the air. The window says to leave before saving. A real answer (Leave by itself before a save) needs a look at what REDnode can tell an app.
+
+Checked outside the game on 2026-12-28: unit tests with a made-up game (the order of floor, V and world, a level that does not load, a fall, a load elsewhere, the window itself), the window on REDnode's own package, the app's calls against REDnode's types, and `check-level.mjs`, where the app reads the note of a real bake and its floor is the size of the real ground's box.
 
 ### Decided with the owner, 2026-12-26
 
@@ -564,6 +582,6 @@ The owner agreed to all three as recommended.
 
 ## Next
 
-1. The bake's last step, B1.4: the app pack that lists the levels and takes V in and out, and with it the first baked level in the game.
+1. The first visit to a baked level in the game: the hand test B1 of the app pack ([Tests](testing.html)).
 2. The owner's hand tests: E1, E2 and E3 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
 3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
