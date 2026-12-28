@@ -269,6 +269,8 @@ Two rules for every tool's views, the owner's answers on EDGEweb's results page 
 5. Clear the Filter, then filter by the same word again: Markers is open, so the match shows. Clear the Filter: it is folded again.
 6. Fold Objects, with no filter on. Filter by a word that is only in Markers' rows, then change it to one that is only in an object's name: Objects is open.
 
+The owner's look, step 1 (2026-12-28, on EDGEweb's results page, passed on by EDGEweb): is the funnel filled while the filter is on, and an outline again after Clear the Filter? "Yes".
+
 ### The book in the top header (2026-12-22)
 
 Asked by EDGEkit's session at the owner's word, through EDGEweb: a book in the tool's top side bar header (`viewContainer/title`) that opens the tool's front page. A tool with several views has only the "..." menu there in VS Code; EDGEkit (its main at 6b5845e, out with its next release) lets the 15 EDGE extensions add to their own header. Built: the command `edgespace.openWiki` ("Open the EDGEspace Wiki", `$(book)`) opens the docs front page with `vscode.env.openExternal`, since EDGEspace has no wiki section yet (point it at the wiki when one comes); the entry names only `workbench.view.extension.edgespace`. No `enabledApiProposals`, so publishing is unchanged. VS Code does not show that book and calls the entry an error of the extension, so since 2026-12-24 the entry is not in `package.json`: only the copy for EDGEkit has it (`npm run package:edgekit`, and Open VSX at a release). F5 does not show the header's book, in EDGEkit either. Each view's own book stays. Typecheck, build and the 53 tests pass. Not seen on screen: it needs EDGEkit's next release or a build from EDGEkit's session.
@@ -283,6 +285,8 @@ Before: run `npm run package:edgekit`. In EDGEkit (its next release, or a build 
 2. Press it. Look: does EDGEspace's docs front page open in a tab of the editor (not the system browser)?
 3. Press the Desk view's own book. Look: does it open the same way, in a tab?
 4. In VS Code, with this repo open, press F5. No error about `viewContainer/title` shows. Open the EDGEspace side bar in the new window: there is no book in its header, and the views work as before.
+
+The owner's looks (2026-12-28, on EDGEweb's results page, passed on by EDGEweb): steps 1, 2 and 3, each "Yes". Step 4 is as expected by script; F5 itself was not tried.
 
 ## The spike
 
