@@ -490,9 +490,9 @@ Left out of the first piece, and named in a message when a level has them: more 
 | B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
 | B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | **Done 2026-12-26** |
 | B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | **Done 2026-12-26** |
-| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | **Built 2026-12-28**, the hand test (B1) not run |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | **Built 2026-12-28.** First visit 2026-12-29: all but the ring passed; the ring is mended and waits for a second run |
 
-Not known until B1.4's hand test: whether a cloud, the sun and the band draw when the world places them, not an app (the spike spawned all of them; only the ground and the darkness were in a sector), and from how far they load.
+**Seen on the first visit (2026-12-29): everything draws when the world places it**, the points, the sun, the sky's strips and the ground's lines. So the app need not spawn any of them.
 
 ### B1.1, the points: built
 
@@ -502,11 +502,13 @@ Not known until B1.4's hand test: whether a cloud, the sun and the band draw whe
 | Not the same to the last bit | A picture's colours: the browser and the bake decode a JPEG each with their own code, so a colour may differ by a step or two. The places are the same |
 | Pictures | PNG and JPEG. Another kind (WebP) bakes in the material's base colour, and the bake says so |
 | Files | A chunk is two textures and a mesh; an object is those and one entity with a cloud part for each chunk, at most 4. The object's size is in the points; its place and turn are left to the sector |
-| A chunk that is not full | Repeats its own points until the texture is full: the game draws all 262,144, and its own clouds repeat points too. **Not seen in the game:** how a small object looks, whose points then lie on each other many times. If it glows too much, the entity may be able to draw fewer (not tried) |
+| An object's size | The material multiplies every place by its `WorldSize` (0.3316 in the game's own). The bake reads that number and divides each place by it. Without that, the first visit's ring of 30 m was drawn 10 m across (2026-12-29). The game's own clouds are placed about 3 times larger to make up for it |
+| A chunk that is not full | Filled up from the object's first point on, since the game draws all 262,144. Until 2026-12-29 it repeated only its own points: a few thousand, drawn some 15 times each, on a ring that was far too bright. A small object still draws its points many times over; **how that looks is not seen yet** |
+| Brightness | No control yet. If the ring is still too bright at its true size, the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
 | A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**: which of the material's numbers it answers to is for a test in the game |
 | Another game version | The game's files are checked for what the bake relies on, and it stops with a message when they are not as expected |
 
-Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, about 16 s): one object of 17,493 points and one of 1,048,576 in 4 chunks, every point back bit for bit. The entity is the same as the spike's, which drew in the game, but for its file names. An entity with more than one chunk has not been in the game.
+Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, about 16 s): one object of 17,493 points and one of 1,048,576 in 4 chunks, every point back bit for bit. The entity is the same as the spike's, which drew in the game, but for its file names. An entity with two chunks drew in the game on 2026-12-29.
 
 The licences of three.js, pngjs and jpeg-js go in the package, as `dist/third-party-licenses.txt` (the build writes it).
 
@@ -524,7 +526,7 @@ The licences of three.js, pngjs and jpeg-js go in the package, as `dist/third-pa
 
 - **Brightness:** the lines and the sky glow at EV 3 and a sun of strength 1 at EV 8, the spike's start values; twice the strength is one step more. Format 1 has no control for the lines and the sky. The owner's own settings in the spike app were brighter lines (EV 5) and a dimmer band (EV 1), so these numbers are for the owner's eye in B1.4.
 - **The dome's size** is the level's `sky.radius`, made larger when the ground would not fit in it, and 18 km at the most. The bake says when it changes it.
-- **Lights of our own on V** work too (ES9, 2026-12-28): a spot light 10 m off on the sun's side at EV 10, and a soft light 5 m over V at EV 8. They must follow V, so the app in the game would carry them, not the world. Farther than about 15 m they go dark, most likely for want of an `autoHideDistance`. They need nothing changed in the sky, so they are the simpler way to light V in a level.
+- **Lights of our own on V** work too (ES9, 2026-12-28): a spot light 10 m off on the sun's side at EV 10, and a soft light 5 m over V at EV 8. They must follow V, so the app in the game would carry them, not the world. They need an `autoHideDistance` of their own: without one they go dark past about 15 m, and with 5,000 m our sun's light is even from 80 m off (2026-12-29). They need nothing changed in the sky, so they are the simpler way to light V in a level.
 - **The game's sunlight on V** works: seen in the spike on 2026-12-28 (ES9-SUN). It lights V's hands, V's gun and props in the level's darkness, in our colour. The bake can write it (a colour and a strength) and does not yet. What it needs first, each not tried:
   - **The sky dome must cast no shadow.** The spike's dome shaded everything inside it, and the light was gone.
   - **The sky's strips must take no light.** The spike's horizon band showed the light in moving patches.
@@ -557,11 +559,11 @@ Known limits:
 - Two of the largest levels (16 km) do not both find a spot in one project.
 - The Cyberspace spike's own landscapes are in the same part of the sky. The test level of B1.4 stands 5.5 km from the nearest.
 
-Checked on 2026-12-26 with the real game files. `tools/bake/check-level.mjs` bakes a level into a scratch project, packs it, and follows it as the game would, from ArchiveXL's file down to the textures: 18 files, every one of ours in the packed archive and every one of the game's in the game. `tools/bake/check-command.mjs` presses the command inside a real VS Code: 17 files in 9.7 s the first time, and 16 in 2.4 s the second. **Nothing of a bake has been in the game yet.**
+Checked on 2026-12-26 with the real game files. `tools/bake/check-level.mjs` bakes a level into a scratch project, packs it, and follows it as the game would, from ArchiveXL's file down to the textures: 18 files, every one of ours in the packed archive and every one of the game's in the game. `tools/bake/check-command.mjs` presses the command inside a real VS Code: 17 files in 9.7 s the first time, and 16 in 2.4 s the second. A bake was in the game for the first time on 2026-12-29 ([Tests](testing.html), B1).
 
 ### B1.4, the app in the game: built
 
-The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels, **Enter** and **Leave**. **None of it has run in the game yet** (it is in the dev PC's game since 2026-12-29).
+The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels, **Enter** and **Leave**. **It passed its first run in the game on 2026-12-29:** Enter in about 7 s, Leave to the exact spot and facing, the fall, and a save loaded inside the level.
 
 | Part | How it is |
 |---|---|
@@ -589,6 +591,5 @@ The owner agreed to all three as recommended.
 
 ## Next
 
-1. The first visit to a baked level in the game: the hand test B1 of the app pack ([Tests](testing.html)).
-2. The spike's trip again in the game with 0.10.18 ([Tests](testing.html), ES7).
-3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
+1. The ring of First Visit again in the game, at its true size: steps 6 to 8 of the hand test B1 ([Tests](testing.html)).
+2. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.

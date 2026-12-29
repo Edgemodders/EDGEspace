@@ -28,7 +28,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
-| B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Not run. In the dev PC's game since 2026-12-29 |
+| B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Run by EDGEweb on 2026-12-29 (REDnode 0.106.3, game 2.51): **steps 1 to 5 and 9 to 13 passed.** Steps 6 to 8, the ring, wait for a second run with the mended level, which is not in the game yet |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -119,7 +119,19 @@ Run by script on 2026-12-26 in a scratch VS Code 1.151.1 (`tools/bake/check-comm
 
 ### B1: the first visit to a level, in the game
 
-EDGEspace for REDnode 0.1.0 with the level First Visit (`tools/bake/make-test-level.mjs`). Not run.
+EDGEspace for REDnode 0.1.0 with the level First Visit (`tools/bake/make-test-level.mjs`).
+
+**First run (2026-12-29, by EDGEweb's session, REDnode 0.106.3, game 2.51; two of its pictures looked at here too): steps 1 to 5 and 9 to 13 passed.** The world places every piece: the sky, the sun, the ground's lines and the points. Enter took about 7 s. Leave gave back the exact spot and facing, both times. V stayed at full health, a save loaded inside the level left it cleanly, and the app's log has no error.
+
+**The ring (steps 6 to 8) was wrong, and is mended in the bake:**
+
+| Seen | Why | Mended |
+|---|---|---|
+| The ring was 10 m across, not 30 | The game's point material multiplies every place by its `WorldSize`, 0.3316. The bake did not know it | The bake divides by the number it reads in the material |
+| A solid white ring, too bright | The same points on a ninth of the area; and the last chunk drew its few points about 15 times over | The size, and a chunk that is not full is now filled from the whole object. Whether it is enough is for step 7 |
+| V could not walk through it: its foot was 18 m up | The test level placed the ring as if its zero point were its middle; it is its foot | The ring stands on the ground |
+
+**Second run: steps 6, 7 and 8 only** (with step 2 to get there, and step 10 to leave), with a First Visit made after 2026-12-29's mend. Not run.
 
 Needs: the pack's zip and the level's zip added in EDGEdeck and deployed **before** the game starts, since the game loads a new level only at its start. REDnode 0.92.0 or later, Codeware and ArchiveXL. The Cyberspace spike can stay in the game. No permission switch.
 
@@ -132,8 +144,8 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 5. Look: does the ground show as thin glowing lines on black?
 6. Look: does a large ring made of points stand ahead of V?
 7. Look: is the ring's brightness right, neither a white glare nor too faint?
-8. Press F10 and walk to the ring and through it. V walks on firm ground, and passes through the ring's points.
-9. Turn round and run away from the sun for about 700 m (two minutes), past the last line, until V runs off the edge. V falls a little, the screen goes black, and V stands at the arrival again.
+8. Press F10 and walk to the ring and through it. V walks on firm ground, and passes through the ring's points (its rim is 6 m thick and stands on the ground).
+9. Turn round and run away from the sun for about 700 m (two minutes), and 100 m on past the last line, where the unseen ground ends. V falls a little, the screen goes black, and V stands at the arrival again.
 10. Press F10 and click **Leave**. V stands on the street of the start, facing the same way.
 11. Click **Enter** again, then **Leave** again. Both work as before.
 12. Look: was V unhurt all the time?
@@ -315,6 +327,6 @@ The spike's steps and every run's result are in its notes, [spike/NOTES.md](http
 | ES3 | A point cloud of our own, a metal piece and a stand-in sun, the first poses | Passed 2026-12-13 |
 | ES5 | The second jack-in spike: the tub's fit, chairs, the solid tub | Passed. The tub fits: the owner, 2026-12-14. The chairs and the solid tub (steps 7 and 8): **passed by EDGEweb's run on 2026-12-28** (0.10.16, REDnode 0.105.3, game 2.51). Both chairs fit V, and the solid tub does not push V out. The chair pose ends by itself within about 7 s, so a door on a chair needs a pose that holds. Step 6 (other tub poses) was not run again: the owner chose Ice tub 1 |
 | ES6 | The door: a "Jack in" choice near the tub | Passed 2026-12-14 |
-| ES7 | The trip: the tub, the cover, the room, and back | Run by the owner on 2026-12-14: the whole trip ran in and out. Run again by EDGEweb on 2026-12-28 (0.10.16, REDnode 0.105.3, game 2.51), four trips: steps 0, 1, 5, 7 and 8 as expected. **Steps 3 and 6 failed:** the game's warp is over before the swap, so the swap shows both ways. Step 4 unsure: V is in the room, but no polished floor is seen. Step 2, the ice sound: **passed by EDGEweb's run on 2026-12-29** (0.10.16): the game accepted the sound and loaded its recording as V got in; read from the trace, nobody has listened for it. Left: steps 3, 4 and 6 again with 0.10.18, which closes a black sheet behind the warp (in the dev PC's game since 2026-12-29, not run) |
+| ES7 | The trip: the tub, the cover, the room, and back | Run by the owner on 2026-12-14: the whole trip ran in and out. Run again by EDGEweb on 2026-12-28 (0.10.16, REDnode 0.105.3, game 2.51), four trips: steps 0, 1, 5, 7 and 8 as expected. Steps 3, 4 and 6 failed or were unsure, since the game's warp was over before the swap. Step 2, the ice sound: **passed by EDGEweb's run on 2026-12-29** (0.10.16): the game accepted the sound and loaded its recording as V got in; read from the trace, nobody has listened for it. **Steps 3, 4 and 6 passed by EDGEweb's run on 2026-12-29** (0.10.18, REDnode 0.106.3, three trips): a black sheet hides the swap both ways, and the polished floor is there. Still to better, in the notes: the street's paving stands through about half of the floor, and Jack out goes to black before any points are seen moving |
 | ES8 | The landscape: a ground V stands on, a sun and a dome | Passed 2026-12-14 |
-| ES9 | The look: floor, sky, sun, stars, band, and light on V | Run by the owner on 2026-12-23. Our own lights (7 steps): **passed by EDGEweb's run on 2026-12-28** (0.10.16): both light V and the props, from up to 10 m away. The likely cure for that limit is in 0.10.18, in the game since 2026-12-29: 2 steps in the notes, not run. The sky dome's colour is still open. The game's sunlight (ES9-SUN, 8 steps): **passed by EDGEweb's run on 2026-12-28** (0.10.16, REDnode 0.105.3, game 2.51): it lights V and the props in our darkness, best at steps 5 to 7; the sky dome shades it, and the horizon band takes light it should not. The notes have the rest |
+| ES9 | The look: floor, sky, sun, stars, band, and light on V | Run by the owner on 2026-12-23. Our own lights (7 steps): **passed by EDGEweb's run on 2026-12-28** (0.10.16): both light V and the props, from up to 10 m away. The limit is gone: **2 steps passed by EDGEweb's run on 2026-12-29** (0.10.18): a light 40 m off lights the props strongly, and our sun's light from 80 m is even, with no edge. The sky dome's colour is still open. The game's sunlight (ES9-SUN, 8 steps): **passed by EDGEweb's run on 2026-12-28** (0.10.16, REDnode 0.105.3, game 2.51): it lights V and the props in our darkness, best at steps 5 to 7; the sky dome shades it, and the horizon band takes light it should not. The notes have the rest |
