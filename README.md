@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEspace/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: E1 and E2 built">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: E1 and E2 done">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -18,13 +18,13 @@ A cyberspace world building tool for Cyberpunk 2077: levels in the look of the g
 **[Docs](https://edgemodders.github.io/EDGEspace/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: EDGEspace 0.1.0, the level editor and the side bar built on 2026-12-13, run by script, hand tests not run. Nothing is released and there is nothing to install yet. Bake Level makes a level's game files since 2026-12-26, and the app that takes V into a level is built since 2026-12-28; neither has been in the game yet.** The research and the direction are in [docs/design.md](docs/design.md): the game draws its cyberspace environments as point clouds kept in textures, a mod can write the same textures, and a level is entered as a session, not as a place on the map. A [spike](spike/README.md) has shown the main pieces in the game.
+> **Status: EDGEspace 0.1.0, the level editor and the side bar built on 2026-12-13, their tests passed on 2026-12-28 (run by script). Nothing is released and there is nothing to install yet. Bake Level makes a level's game files since 2026-12-26, and the app that takes V into a level is built since 2026-12-28; neither has been in the game yet.** The research and the direction are in [docs/design.md](docs/design.md): the game draws its cyberspace environments as point clouds kept in textures, a mod can write the same textures, and a level is entered as a session, not as a place on the map. A [spike](spike/README.md) has shown the main pieces in the game.
 
 ## Repo layout
 
 | Folder | What |
 |---|---|
-| `src/` | The VS Code extension (`edgemodders.edgespace`): the level file, the level editor and the side bar's views (Desk, Project, Library, Level, Models, Properties). `src/webview/` is the editor's page, drawn with three.js. `src/bake/` turns a level into game files (Bake Level). Built, hand tests not run |
+| `src/` | The VS Code extension (`edgemodders.edgespace`): the level file, the level editor and the side bar's views (Desk, Project, Library, Level, Models, Properties). `src/webview/` is the editor's page, drawn with three.js. `src/bake/` turns a level into game files (Bake Level). Built, its tests in the editor passed |
 | `spike/` | The Cyberspace spike: the tries in the game that the design rests on, our own files only |
 | `packs/` | App packs for REDnode, each with its own version, changelog and Nexus page. `edgespace` is planned |
 | `test/` | Unit tests, `npm test`. `test/fixtures/` holds a sample level and three small models of our own |

@@ -25,12 +25,12 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Test | For | State |
 |---|---|---|
-| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28. Open: the looks of steps 13, 22 and 30, step 36's Reveal (read in the menu, not pressed), and a look at 2a9fe1e's two mends |
-| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28, all as expected. Open: step 5's Reveal (read in the menu, not pressed) |
-| E3 | Bake Level (EDGEspace 0.1.0) | Run by script on 2026-12-26 and, with the real REDcode, on 2026-12-28, all as expected. Open: all 8 steps once more, since the bake has changed after it (the note in the `.archive.xl`) |
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3 and 6 |
+| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
+| E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Not run |
 
-Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. What is open above was given to EDGEweb that night.
+Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
 Run them in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
@@ -157,7 +157,7 @@ The owner's answers to the looks, from EDGEweb's results page (2026-12-16):
 | E1 3 | Does the ground read as a sparse grid of thin glowing lines, not as a field of dots? | Yes |
 | E1 6 | While you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off? (stills at 3.51 km, 19.7 km and 60 km) | Yes |
 | E1 13 | Does the editor stay usable while the points are made? | Taken off that page on 2026-12-26: the points are made in about 0.2 s, too short for a picture. Judged live in the hand test |
-| E1 22, 30 | | No answer yet. No build since has changed the points, the look or the Blackwall, so the pictures still hold |
+| E1 22, 30 | | Judged by EDGEweb's run on 2026-12-28 from new pictures: yes to both (below) |
 | The sun below the horizon (2026-12-18's check) | Does a sun set to the horizon show as half a disc resting on the horizon line? | Yes (2026-12-20) |
 | The buttons' shared states (2026-12-19's check) | Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on? | Yes (2026-12-20) |
 
@@ -204,12 +204,27 @@ Found, and what was done the same day (b692dac), and seen by script in EDGEkit t
 | Two warnings were cut on their one line (E1 25, E2 6) | Shorter |
 | Bake Level said that the level stays as it is, though the first bake writes its spot into the level's file | The question says that what you made stays as it is, and the page behind Show What to Know says that the spot is kept in the level's file |
 
-The recheck gave two more, mended after it (checked by script in the page, not yet seen in an editor):
+The recheck gave two more, mended after it (checked by script in the page, and seen as mended in EDGEkit that night, below):
 
 | Seen | Done |
 |---|---|
 | Sliding with the right button took the camera under the ground (from 34 m above to 388 m below), and the ground showed from beneath | A slide stops at the ground, or at the lowest thing the level has under it. `preview.mjs --check` slides far down from two heights and stays above |
 | With the camera almost level with the ring, a turn was only near the pull (90 degrees gave 88, 160 gave 115). F on a small thing leaves the camera that low | The exact way now holds from half that height up, so also after F: four pulls from there turn by exactly the angle pulled. Lower still, the ring is nearly a line and the pull along it counts, as before |
+
+### E1, E2 and E3: the last open steps, by script (2026-12-28, the evening)
+
+Run by EDGEweb's session on bc00836 (EDGEkit's copy of the package) in the installed EDGEkit, beside REDcode ec948d7 and REDbridge 0.25.0, on scratch folders, the game open. All as expected, so every step of the three tests has passed. The pictures of steps 22 and 30 were looked at here too.
+
+| | Seen |
+|---|---|
+| E1 13 (look) | Yes. "Making points..." shows for 0.15 to 0.22 s, the longest frame then is 47 ms, and the view keeps turning while dragged. Two single slow frames (0.20 s and 0.75 s) came outside the making; the cause was not looked for |
+| E1 22 (look) | Yes. On: the points glow on near-black. Off: the same level in flat colours on grey |
+| E1 30 (look) | Yes. Near: a tall see-through red wall with a pattern of dots. At 3.5 and 8.3 km: a clear red edge all round |
+| E1 36 | Reveal opens the level's folder with its file selected. The red line comes with format 2 and goes with 1 (the file changed by a script, not in Notepad) |
+| E2 5 | Reveal opens the copy's folder, its file selected, `models` beside it with the three GLB files |
+| E3, 8 steps | The first bake took 5.2 s with the game open (17 files), the second 2.7 s with the same content. Cancel changed nothing. Remove took the row, the level's folder and the baked files; the Desk's copy stayed. The note in the `.archive.xl` is one valid line, and its name, spot and arrival are the level's |
+| The slide | Stops above the ground: from 34 m at 11 m, from 1,813 m at 1,791 m. From straight above at 3.5 km the ground slides out of view; never seen from beneath |
+| The turn after F | A pull of 90 degrees turned 90.02 and 89.98, of 160 turned 160.04 and 159.97; on a 2 m box 90.15 and 160.32 |
 
 ### The buttons' shared states: checked by script (2026-12-19)
 

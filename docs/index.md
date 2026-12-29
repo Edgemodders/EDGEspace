@@ -13,13 +13,13 @@ It has two parts: a **VS Code extension** for building a level and baking it int
 
 ## Roadmap status
 
-As of 2026-12-28. Each phase ends with a hand test by the owner.
+As of 2026-12-28. Each phase ends with a test, run by the owner or by EDGEweb's session.
 
 | Phase | Status |
 |---|---|
 | S0 Repo | Done 2026-12-13: the scaffold, the workflows, the brand, the folder for the app packs, and the research and direction in the design |
-| E1 The level editor | Built 2026-12-13 (EDGEspace 0.1.0), run by script inside VS Code since 2026-12-15, not yet by hand: the level file, the editor with one tab per level, and the Level, Models and Properties views |
-| E2 Desk, Project, Library | Built 2026-12-13, run by script since 2026-12-15, not yet by hand |
+| E1 The level editor | Done 2026-12-28 (EDGEspace 0.1.0; built 2026-12-13, its test passed by EDGEweb's run): the level file, the editor with one tab per level, and the Level, Models and Properties views |
+| E2 Desk, Project, Library | Done 2026-12-28 (built 2026-12-13, its test passed by EDGEweb's run) |
 | The spike | Run in the game on 2026-12-13: a point cloud of our own shows, beside polished metal and a glowing sun; the game's Blackwall does not; V sits with the game's poses. Since then: a way in through a tub and back out, a landscape with a floor, sky, sun, stars and horizon band of our own over total darkness. Its files and notes are in [the repo](https://github.com/Edgemodders/EDGEspace/tree/main/spike) |
 | The bake and the in-game half | Started: the plan for the first piece is [agreed](design.html), and all four of its steps are built: an object's points, the floor, sky and sun, **Bake Level**, which makes a level's game files in its project, and the app that takes V into a level and back. Nothing of it has been in the game yet: the first visit is the next hand test. In all: entering and leaving a level, markers setting quest facts, the map |
 

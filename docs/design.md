@@ -254,7 +254,7 @@ The level editor draws the ground, each object as points, as a solid, or both (t
 
 ## E1 and E2: built
 
-Built on 2026-12-13 in EDGEspace 0.1.0. The hand tests are in [Tests](testing.html): run by script inside VS Code since 2026-12-15, **not yet by hand**. Also checked by the unit tests and by `tools/preview` (the editor's page in a headless browser).
+Built on 2026-12-13 in EDGEspace 0.1.0. The hand tests are in [Tests](testing.html): **passed by EDGEweb's run on 2026-12-28**, by script inside EDGEkit; nobody has run them by hand. Also checked by the unit tests and by `tools/preview` (the editor's page in a headless browser).
 
 Nothing here writes game files or calls REDbridge or REDnode. Add to Project is a copy of the level's file and its models folder.
 
@@ -590,5 +590,5 @@ The owner agreed to all three as recommended.
 ## Next
 
 1. The first visit to a baked level in the game: the hand test B1 of the app pack ([Tests](testing.html)).
-2. The owner's hand tests: E1, E2 and E3 in VS Code, and the spike's open ones in the game ([Tests](testing.html)).
+2. The spike's trip again in the game with 0.10.18 ([Tests](testing.html), ES7).
 3. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
