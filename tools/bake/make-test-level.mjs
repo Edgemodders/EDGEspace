@@ -17,10 +17,11 @@ const level = bake.newLevel("First Visit");
 // 5.5 km from the nearest landscape of the Cyberspace spike, so the two can be in the game together.
 level.spot = [-7000, -10500, 3000];
 level.ground.size = [1600, 1600];
-// V looks along +Y at the sun, a little to the right, with the ring 60 m ahead and 30 m across.
+// V looks along +Y at the sun, a little to the right, with the ring 60 m ahead and 30 m across,
+// standing on the ground (its zero point is at its foot): V walks through its rim.
 level.sun.azimuth = 20;
 level.markers[0].position = [0, -200, 0];
-level.objects.push({ id: "obj_ring", name: "Ring", model: "models/ring.glb", position: [0, -140, 18], yaw: 0, scale: 12, show: "points", density: 200, walkable: false });
+level.objects.push({ id: "obj_ring", name: "Ring", model: "models/ring.glb", position: [0, -140, 0], yaw: 0, scale: 12, show: "points", density: 200, walkable: false });
 
 const bridge = startBridge(exe, game);
 try {

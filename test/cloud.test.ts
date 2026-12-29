@@ -2,7 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { chunkBytes, cloudFiles, cloudPaths, entityJson, meshJson, objectPoints, textureJson, textureNumbers, type CloudTemplates } from "../src/bake/cloud";
+import { chunkBytes, cloudFiles, cloudPaths, entityJson, meshJson, objectPoints, textureJson, textureNumbers, worldSize, type CloudTemplates } from "../src/bake/cloud";
 import type { GameJson } from "../src/bake/files";
 import { decodePicture } from "../src/bake/pictures";
 import { CHUNK_POINTS, hashText, rgb } from "../src/points";
@@ -20,7 +20,7 @@ const texture = (): GameJson =>
     $type: "CBitmapTexture", width: 512, height: 512, setup: { rawFormat: "TRF_HDRFloat", compression: "TCM_None" },
     renderTextureResource: { renderResourceBlobPC: { HandleId: "0", Data: { header: { sizeInfo: { width: 512, height: 512 }, textureInfo: { textureDataSize: 4194304 } }, textureData: { Bytes: "" } } } },
   });
-const material = (n: number) => ({ $type: "CMaterialInstance", values: [{ $type: "rRef:ITexture", WorldPosTex: ref(`their\\pos${n}.xbm`) }, { $type: "Float", ParticleSize: 0.5 }, { $type: "rRef:ITexture", WorldColorTex: ref(`their\\col${n}.xbm`) }] });
+const material = (n: number) => ({ $type: "CMaterialInstance", values: [{ $type: "rRef:ITexture", WorldPosTex: ref(`their\\pos${n}.xbm`) }, { $type: "Float", ParticleSize: 0.5 }, { $type: "rRef:ITexture", WorldColorTex: ref(`their\\col${n}.xbm`) }, { $type: "Float", WorldSize: 0.25 }] });
 const mesh = (): GameJson =>
   file({
     $type: "CMesh",
@@ -58,7 +58,7 @@ test("the bake's points are the editor's, at the object's size", async () => {
   assert.equal((await objectPoints(ring, { id: "o", scale: 1000 }, look, decodePicture)).capped, true);
 });
 
-test("a chunk's bytes are its points, each with a 1, repeated from its own start when it is not full", () => {
+test("a chunk's bytes are its points, each with a 1, filled up from the object's first point when it is not full", () => {
   const n = CHUNK_POINTS + 3;
   const values = Float32Array.from({ length: n * 3 }, (_, i) => i / 8);
   const read = (chunk: number) => new Float32Array(chunkBytes(values, chunk).buffer);
@@ -68,8 +68,9 @@ test("a chunk's bytes are its points, each with a 1, repeated from its own start
   assert.equal(first[(CHUNK_POINTS - 1) * 4], ((CHUNK_POINTS - 1) * 3) / 8);
   const at = (i: number) => [...second.slice(i * 4, i * 4 + 3)];
   assert.deepEqual(at(0), [...values.slice(CHUNK_POINTS * 3, CHUNK_POINTS * 3 + 3)]);
-  assert.deepEqual(at(3), at(0));
-  assert.deepEqual(at(CHUNK_POINTS - 1), at((CHUNK_POINTS - 1) % 3));
+  assert.deepEqual(at(3), [0, 0.125, 0.25]);
+  assert.deepEqual(at(CHUNK_POINTS - 1), [...values.slice((CHUNK_POINTS - 4) * 3, (CHUNK_POINTS - 3) * 3)]);
+  assert.deepEqual([...new Float32Array(chunkBytes(values, 0, 0.25).buffer).slice(4, 8)], [1.5, 2, 2.5, 1]);
   assert.throws(() => chunkBytes(values, 2), /no chunk 2/);
 });
 
@@ -96,11 +97,21 @@ test("the cloud mesh names our textures in its default look, in both copies, and
   assert.deepEqual(buffer.materials[0], material(0));
   assert.deepEqual(from, mesh());
   const bare = mesh();
-  bare.Data.RootChunk.localMaterialBuffer.materials[1].values.pop();
+  bare.Data.RootChunk.localMaterialBuffer.materials[1].values.splice(2, 1);
   assert.throws(() => meshJson(bare, "p", "c"), /no textures/);
   const none = mesh();
   none.Data.RootChunk.appearances.pop();
   assert.throws(() => meshJson(none, "p", "c"), /no default look/);
+});
+
+test("the size the material gives a cloud is read from both its copies", () => {
+  assert.equal(worldSize(mesh()), 0.25);
+  const values = (m: GameJson) => m.Data.RootChunk.localMaterialBuffer.materials[1].values;
+  const none = mesh(), two = mesh(), zero = mesh();
+  values(none).pop();
+  values(two)[3].WorldSize = 0.5;
+  for (const m of [zero.Data.RootChunk.localMaterialBuffer.materials[1], zero.Data.RootChunk.localMaterialBuffer.rawData.Data.Files[1].RootChunk]) m.values[3].WorldSize = 0;
+  for (const m of [none, two, zero]) assert.throws(() => worldSize(m), /no size in its material/);
 });
 
 test("the entity keeps the spawner and one cloud part a chunk, at its own place and size", () => {
@@ -131,7 +142,7 @@ test("a cloud's files: two textures and a mesh a chunk, and one entity, that nam
   const ent = byPath.get("mod\\edgespace\\lvl\\obj_1.ent");
   for (const c of ent.Data.RootChunk.components.slice(1)) {
     const m = byPath.get(c.mesh.DepotPath.$value).Data.RootChunk.localMaterialBuffer.materials[1];
-    assert.equal(textureNumbers(byPath.get(m.values[0].WorldPosTex.DepotPath.$value))[0], 2);
+    assert.equal(textureNumbers(byPath.get(m.values[0].WorldPosTex.DepotPath.$value))[0], 8, "a place is divided by the material's WorldSize");
     assert.equal(textureNumbers(byPath.get(m.values[2].WorldColorTex.DepotPath.$value))[0], 0.5);
   }
   assert.deepEqual(cloudFiles("lvl", "obj_1", { ...points, count: 0 }, templates()), []);

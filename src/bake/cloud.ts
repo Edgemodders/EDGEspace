@@ -76,19 +76,20 @@ export function cloudPaths(levelId: string, objectId: string, points: number): C
 }
 
 /**
- * One chunk of three-number points as a texture's bytes. The game draws a texture's every point,
- * so a chunk that is not full repeats its own from the start, as the game's own clouds do.
+ * One chunk of three-number points as a texture's bytes, each number divided by `per`. The game
+ * draws a texture's every point, so the last chunk is filled up from the object's first point on:
+ * repeating only its own few would draw them many times over, brighter than the rest.
  */
-export function chunkBytes(values: Float32Array, chunk: number): Uint8Array {
-  const first = chunk * CHUNK_POINTS, n = Math.min(CHUNK_POINTS, values.length / 3 - first);
-  if (!(n > 0)) throw new Error(`There is no chunk ${chunk} in ${values.length / 3} points`);
+export function chunkBytes(values: Float32Array, chunk: number, per = 1): Uint8Array {
+  const first = chunk * CHUNK_POINTS, count = values.length / 3;
+  if (!(count > first)) throw new Error(`There is no chunk ${chunk} in ${count} points`);
   const out = new Uint8Array(CHUNK_POINTS * POINT_BYTES);
   const view = new DataView(out.buffer);
   for (let i = 0; i < CHUNK_POINTS; i++) {
-    const from = (first + (i % n)) * 3, to = i * POINT_BYTES;
-    view.setFloat32(to, values[from], true);
-    view.setFloat32(to + 4, values[from + 1], true);
-    view.setFloat32(to + 8, values[from + 2], true);
+    const from = ((first + i) % count) * 3, to = i * POINT_BYTES;
+    view.setFloat32(to, values[from] / per, true);
+    view.setFloat32(to + 4, values[from + 1] / per, true);
+    view.setFloat32(to + 8, values[from + 2] / per, true);
     view.setFloat32(to + 12, 1, true);
   }
   return out;
@@ -117,32 +118,45 @@ export function textureNumbers(json: GameJson): Float32Array {
   return out;
 }
 
-/** The cloud mesh with its default look's material naming our two textures. */
-export function meshJson(template: GameJson, position: string, color: string): GameJson {
-  const out = copy(template);
-  const root = out?.Data?.RootChunk;
+/** The default look's material of a cloud mesh. The JSON holds each material twice, in the list and in the raw buffer: both, or the one there is. */
+function cloudMaterials(json: GameJson): GameJson[] {
+  const root = json?.Data?.RootChunk;
   if (root?.$type !== "CMesh") throw unlike("cloud mesh", "not a mesh");
   // The look an entity asks for as "default", its material's name, and that material's place in the list.
   const look = root.appearances?.map((a: GameJson) => a?.Data).find((a: GameJson) => a?.name?.$value === "default");
   const entry = root.materialEntries?.find((m: GameJson) => m?.name?.$value === look?.chunkMaterials?.[0]?.$value);
   if (!entry?.isLocalInstance) throw unlike("cloud mesh", "no default look");
-  // The JSON holds each material twice, in the list and in the raw buffer: both are changed.
   const buffer = root.localMaterialBuffer;
-  const listed = buffer?.materials?.[entry.index], raw = buffer?.rawData?.Data?.Files?.[entry.index]?.RootChunk;
-  let changed = 0;
-  for (const material of [listed, raw]) {
+  const found = [buffer?.materials?.[entry.index], buffer?.rawData?.Data?.Files?.[entry.index]?.RootChunk].filter(Boolean);
+  if (!found.length) throw unlike("cloud mesh", "no material");
+  return found;
+}
+
+/**
+ * What the cloud's material multiplies every place by (its `WorldSize`, about a third in the
+ * game's). The places are divided by it, or an object comes out that much too small: seen in the
+ * game on 2026-12-29, a ring of 30 m drawn 10 m across.
+ */
+export function worldSize(template: GameJson): number {
+  const sizes = cloudMaterials(template).map((m) => m.values?.find((v: GameJson) => v.WorldSize !== undefined)?.WorldSize);
+  if (!(sizes[0] > 0) || sizes.some((s) => s !== sizes[0])) throw unlike("cloud mesh", "no size in its material");
+  return sizes[0];
+}
+
+/** The cloud mesh with its default look's material naming our two textures. */
+export function meshJson(template: GameJson, position: string, color: string): GameJson {
+  const out = copy(template);
+  for (const material of cloudMaterials(out)) {
     let here = 0;
-    for (const value of material?.values ?? []) {
+    for (const value of material.values ?? []) {
       for (const [name, to] of [["WorldPosTex", position], ["WorldColorTex", color]]) {
         if (!value[name]?.DepotPath) continue;
         value[name].DepotPath = resourcePath(to);
         here++;
       }
     }
-    if (material && here !== 2) throw unlike("cloud mesh", "no textures in its material");
-    changed += here;
+    if (here !== 2) throw unlike("cloud mesh", "no textures in its material");
   }
-  if (!changed) throw unlike("cloud mesh", "no material");
   return out;
 }
 
@@ -186,9 +200,9 @@ export function cloudFiles(levelId: string, objectId: string, points: Points, te
   if (points.count > MOST_OBJECT_POINTS) throw new Error(`One object has at most ${MOST_OBJECT_POINTS} points, not ${points.count}`);
   if (!points.count) return [];
   const paths = cloudPaths(levelId, objectId, points.count);
-  const files: GameFile[] = [];
+  const files: GameFile[] = [], per = worldSize(templates.mesh);
   paths.chunks.forEach((c, i) => {
-    files.push({ path: c.position, json: () => textureJson(templates.texture, chunkBytes(points.positions, i)) });
+    files.push({ path: c.position, json: () => textureJson(templates.texture, chunkBytes(points.positions, i, per)) });
     files.push({ path: c.color, json: () => textureJson(templates.texture, chunkBytes(points.colors, i)) });
     files.push({ path: c.mesh, json: () => meshJson(templates.mesh, c.position, c.color) });
   });

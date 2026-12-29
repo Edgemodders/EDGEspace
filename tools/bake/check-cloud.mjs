@@ -56,15 +56,17 @@ try {
       const look = mesh.appearances.map((a) => a.Data).find((a) => a.name.$value === c.meshAppearance.$value);
       const entry = mesh.materialEntries.find((m) => m.name.$value === look.chunkMaterials[0].$value);
       const named = Object.assign({}, ...mesh.localMaterialBuffer.materials[entry.index].values);
-      for (const [key, values] of [["WorldPosTex", points.positions], ["WorldColorTex", points.colors]]) {
+      check(named.WorldSize > 0 && named.WorldSize === bake.worldSize(templates.mesh), `${object.id}: chunk ${k}'s material has WorldSize ${named.WorldSize}`);
+      // The material multiplies every place by its WorldSize, so the places are kept divided by it.
+      for (const [key, values, per] of [["WorldPosTex", points.positions, named.WorldSize], ["WorldColorTex", points.colors, 1]]) {
         const texture = back.get(named[key].DepotPath.$value);
         if (!check(texture, `${object.id}: no texture ${named[key].DepotPath.$value}`)) continue;
         const got = bake.textureNumbers({ Data: { RootChunk: texture } });
         const n = Math.min(bake.CHUNK_POINTS, points.count - k * bake.CHUNK_POINTS);
         let wrong = got.length === bake.CHUNK_POINTS * 4 ? 0 : 1;
         for (let i = 0; i < bake.CHUNK_POINTS && !wrong; i++) {
-          const at = (k * bake.CHUNK_POINTS + (i % n)) * 3;
-          for (let j = 0; j < 3; j++) if (!Object.is(got[i * 4 + j], values[at + j])) wrong++;
+          const at = ((k * bake.CHUNK_POINTS + i) % points.count) * 3;
+          for (let j = 0; j < 3; j++) if (!Object.is(got[i * 4 + j], Math.fround(values[at + j] / per))) wrong++;
           if (got[i * 4 + 3] !== 1) wrong++;
         }
         check(!wrong, `${object.id}: chunk ${k}'s ${key} does not come back as it went in`);
