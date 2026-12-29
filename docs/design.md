@@ -490,7 +490,7 @@ Left out of the first piece, and named in a message when a level has them: more 
 | B1.1 | The points: the editor's sampling becomes a shared module, written as the game's textures, mesh and entity | Unit tests; a baked cloud reads back point for point | **Done 2026-12-26** |
 | B1.2 | The floor, sky and sun: the spike's makers rebuilt as tested code that takes the level's own values | Unit tests; the files read back | **Done 2026-12-26** |
 | B1.3 | The sector and the environment area, and **Bake Level** | A test level bakes into a scratch project with no error; every path in the sector is in the archive | **Done 2026-12-26** |
-| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | **Built 2026-12-28.** First visit 2026-12-29: all but the ring passed; the ring is mended and waits for a second run |
+| B1.4 | The app pack: the list, Enter, Leave | In the game: the owner's hand test | **Built 2026-12-28.** **Passed in the game on 2026-12-29**, in two runs |
 
 **Seen on the first visit (2026-12-29): everything draws when the world places it**, the points, the sun, the sky's strips and the ground's lines. So the app need not spawn any of them.
 
@@ -504,7 +504,7 @@ Left out of the first piece, and named in a message when a level has them: more 
 | Files | A chunk is two textures and a mesh; an object is those and one entity with a cloud part for each chunk, at most 4. The object's size is in the points; its place and turn are left to the sector |
 | An object's size | The material multiplies every place by its `WorldSize` (0.3316 in the game's own). The bake reads that number and divides each place by it. Without that, the first visit's ring of 30 m was drawn 10 m across (2026-12-29). The game's own clouds are placed about 3 times larger to make up for it |
 | A chunk that is not full | Filled up from the object's first point on, since the game draws all 262,144. Until 2026-12-29 it repeated only its own points: a few thousand, drawn some 15 times each, on a ring that was far too bright. A small object still draws its points many times over; **how that looks is not seen yet** |
-| Brightness | No control yet. If the ring is still too bright at its true size, the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
+| Brightness | Right as it is, seen on a ring of 280,000 points at 200 a square metre (2026-12-29). No control yet; the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
 | A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**: which of the material's numbers it answers to is for a test in the game |
 | Another game version | The game's files are checked for what the bake relies on, and it stops with a message when they are not as expected |
 
@@ -591,5 +591,6 @@ The owner agreed to all three as recommended.
 
 ## Next
 
-1. The ring of First Visit again in the game, at its true size: steps 6 to 8 of the hand test B1 ([Tests](testing.html)).
-2. After the first piece: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
+The first piece is done: a level made in the editor was baked, put in the game and visited (2026-12-29).
+
+1. Next, a plan to agree with the owner: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
