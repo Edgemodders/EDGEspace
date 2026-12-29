@@ -1033,6 +1033,9 @@ const ambientColour = () => { const [r, g, b] = SUN_RGB[look.sunColour] ?? SUN_R
 //   game:  a gameLightComponent of our own (what 0.10.9 to 0.10.13 used).
 const LIGHT_KINDS = [['game', 'a device light (gameLightComponent: the light test lit with it)'], ['plain', 'a plain light (entLightComponent)'], ['photo', "photo mode's spotlight file"]];
 const PHOTO_SPOT = 'base\\entities\\lights\\photomode_spotlight.ent';
+// 0.10.17: a light component hides itself 15 m from the camera unless told otherwise (autoHideDistance's
+// default), which fits every light of ours that lit at 10 m and not at 20 (2026-12-28).
+const LIGHT_SHOWS_TO = 5000;
 async function makeLight(name, props, position, orientation) {
   const kind = look.lightKind;
   let r;
@@ -1051,10 +1054,10 @@ async function makeLight(name, props, position, orientation) {
     const cls = kind === 'game' ? 'gameLightComponent' : 'entLightComponent';
     let light;
     try {
-      light = await api.$new(cls, { ...props, name, isEnabled: true });
+      light = await api.$new(cls, { ...props, name, autoHideDistance: LIGHT_SHOWS_TO, isEnabled: true });
     } catch (err) {
       say(`  the light's settings were refused (${err.message}); with fewer`);
-      light = await api.$new(cls, { name, color: props.color, radius: props.radius, isEnabled: true });
+      light = await api.$new(cls, { name, color: props.color, radius: props.radius, autoHideDistance: LIGHT_SHOWS_TO, isEnabled: true });
     }
     r = await world.spawn({ template: BARE, position, orientation, components: [light], ground: false, alwaysSpawned: true });
     const e = r.entity ?? (await world.entity(r.id).catch(() => null));

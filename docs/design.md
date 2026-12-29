@@ -523,6 +523,7 @@ The licences of three.js, pngjs and jpeg-js go in the package, as `dist/third-pa
 
 - **Brightness:** the lines and the sky glow at EV 3 and a sun of strength 1 at EV 8, the spike's start values; twice the strength is one step more. Format 1 has no control for the lines and the sky. The owner's own settings in the spike app were brighter lines (EV 5) and a dimmer band (EV 1), so these numbers are for the owner's eye in B1.4.
 - **The dome's size** is the level's `sky.radius`, made larger when the ground would not fit in it, and 18 km at the most. The bake says when it changes it.
+- **Lights of our own on V** work too (ES9, 2026-12-28): a spot light 10 m off on the sun's side at EV 10, and a soft light 5 m over V at EV 8. They must follow V, so the app in the game would carry them, not the world. Farther than about 15 m they go dark, most likely for want of an `autoHideDistance`. They need nothing changed in the sky, so they are the simpler way to light V in a level.
 - **The game's sunlight on V** works: seen in the spike on 2026-12-28 (ES9-SUN). It lights V's hands, V's gun and props in the level's darkness, in our colour. The bake can write it (a colour and a strength) and does not yet. What it needs first, each not tried:
   - **The sky dome must cast no shadow.** The spike's dome shaded everything inside it, and the light was gone.
   - **The sky's strips must take no light.** The spike's horizon band showed the light in moving patches.

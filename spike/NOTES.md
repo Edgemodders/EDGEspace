@@ -318,6 +318,27 @@ One fault: each fact command ran twice, as if the watcher had fired twice for on
 
 Not known until it runs: the skies' brightness at each EV under the game's camera; whether a sun 1.5 km away draws (a mesh far from V has failed to draw before); what the additive shells look like.
 
+### Our own lights work (run and passed 2026-12-28, 0.10.16)
+
+Run by EDGEweb's session (REDnode 0.105.3, game 2.51), all 7 steps of ES9; its best picture looked at here too. **Our sun's light and the soft light both light the props and V's gun.**
+
+| Asked | Found |
+|---|---|
+| Reach | Makes no difference: 12, 50 and 250 m tried |
+| Distance from V | A light of EV 14 lights at 2, 5 and 10 m, and is gone at 20 and 40 m. Give it some seconds when looking: there is an afterglow |
+| Our sun's light | Best 10 m from V at EV 10, with shadows, from the sun's side. EV 12 is good, 14 far too bright, 2 shows nothing. Aim along forward (+Y) |
+| Its cone | From 10 m it shows on the ground as a bright patch with a clear edge |
+| Colour and side | Follow within about a second. The sun's disc stays yellow; only the lights change colour |
+| The soft light | 5 m over V at EV 8 is a good even fill; 10 is strong, 12 too bright |
+| Together | Sun EV 10 at 10 m with the soft light at EV 8: the best look |
+
+The likely cause of the limit (not proven): `autoHideDistance` of a light component is 15 m by default (REDcode's type description), and the app never set it. It fits every light tried so far, those of 2026-12-23 at 20 and 80 m too. **0.10.17** sets it to 5,000 m, so the sun's light may stand far off, and its cone would then no longer show. To try once it is in the game:
+
+1. At our darkness, press **Test props**. Set **Test distance** to 40 m and **Test reach** to 250 m, and press **Light test**. Wait 10 seconds. Look: does the white light fall on the props?
+2. With **Our sun's light** on at EV 10, set **Sunlight distance** to 80 m and wait 10 seconds. Look: does the sun's colour fall evenly on the props and the gun, with no bright patch's edge on the ground?
+
+The app's own starting values are already the good ones (device light, EV 10, 10 m; soft light EV 8, 5 m); on the dev PC the saved settings were others.
+
 ## In-game test
 
 Needs REDnode and the archive in the game's `archive\pc\mod`. In REDnode's Console:
