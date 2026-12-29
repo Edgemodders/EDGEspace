@@ -561,7 +561,7 @@ Checked on 2026-12-26 with the real game files. `tools/bake/check-level.mjs` bak
 
 ### B1.4, the app in the game: built
 
-The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels, **Enter** and **Leave**. **None of it has been in the game yet.**
+The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels, **Enter** and **Leave**. **None of it has run in the game yet** (it is in the dev PC's game since 2026-12-29).
 
 | Part | How it is |
 |---|---|

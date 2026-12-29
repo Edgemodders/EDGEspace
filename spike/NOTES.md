@@ -76,7 +76,11 @@ Built, not run. After V has lain in the tub for a moment (7 s by default), a cur
 
 **The ice sound plays (passed by EDGEweb's run on 2026-12-29, 0.10.16):** about 1 s after Jack in, REDnode's sound trace shows `q110_sc_13_V_goes_in_bathtube_ice` posted and accepted, and the game loading recording 84507576 in the same millisecond, which REDbridge lists as that event's only sound. Read from the trace and the log; no person has listened for it yet.
 
-**The mend (0.10.18, app only, built, not run):** the warp plays, a black sheet closes at its thickest (0.5 s after it is asked for, in 0.15 s) and stays until the swap is done, then thins in 0.5 s. The reveal is asked for as the black lifts, no longer behind it. To try, the trip as before: does anything of the swap show, going in or coming out, and is the start of the reveal seen?
+**The mend (0.10.18, app only; in the dev PC's game since 2026-12-29, not run):** the warp plays, a black sheet closes at its thickest (0.5 s after it is asked for, in 0.15 s) and stays until the swap is done, then thins in 0.5 s. The reveal is asked for as the black lifts, no longer behind it. To run again, ES7's second run (the step numbers are the Current Tests page's), after **Seat here**, **The door is on** and **Jack in**:
+
+- Step 3: Wait about 7 s. The game's warp plays on V, the screen goes black at its thickest, and the black lifts. Look: does nothing of the swap show (V still in the tub, or V on the bare street), and do the room's points move into place as the black lifts?
+- Step 4: Look around the room. Look: does V stand in the point cloud room with the tub gone, and is there a polished floor under the grid lines?
+- Step 6: Take **Jack out**. The points move out of their places, the warp plays, and the screen stays black for about 8 s. Look: when it lifts, is V lying in the tub and the room gone, with nothing of the swap seen?
 
 1. **Seat here**, **The door is on**, walk away and back, take "Jack in". V climbs in behind the fade, as before. Look: is there ice and water in the tub, lying along it? (**Ice: turn 180°** if it looks the wrong way round.)
 2. Wait. Look: after about 7 s, does a curtain fall from the top of the screen?
@@ -333,7 +337,7 @@ Unverified: everything in the game. Known risks: the sun's height at a clock tim
 | Side effect | From step 5 up the light also falls on the horizon band's strips, in moving patches like cloud shadows, over half the sky at 9. The strips take light: an unlit material, or no light channels, should stop it (not tried) |
 | Back | V within a millimetre of the start, the clock back |
 
-One fault: each fact command ran twice, as if the watcher had fired twice for one change. **0.10.17** (app only, not in the game yet) does not take a command again while it waits or runs. Why it fires twice is not known.
+One fault: each fact command ran twice, as if the watcher had fired twice for one change. **0.10.17** (app only, in the game as part of 0.10.18 since 2026-12-29) does not take a command again while it waits or runs. Why it fires twice is not known.
 
 **EDGEmat, asked (2026-12-21):** the owner asked whether the materials go through EDGEmat; they did not (hand-written values). EDGEmat's material search shows the game's glows are `metal_base` with a white Emissive texture and the colour in EmissiveColor (three read); none with a coloured Emissive texture was found, so whether `metal_base` takes colour from its Emissive texture is still open. Level materials go through EDGEmat from here.
 
@@ -353,7 +357,7 @@ Run by EDGEweb's session (REDnode 0.105.3, game 2.51), all 7 steps of ES9; its b
 | The soft light | 5 m over V at EV 8 is a good even fill; 10 is strong, 12 too bright |
 | Together | Sun EV 10 at 10 m with the soft light at EV 8: the best look |
 
-The likely cause of the limit (not proven): `autoHideDistance` of a light component is 15 m by default (REDcode's type description), and the app never set it. It fits every light tried so far, those of 2026-12-23 at 20 and 80 m too. **0.10.17** sets it to 5,000 m, so the sun's light may stand far off, and its cone would then no longer show. To try once it is in the game:
+The likely cause of the limit (not proven): `autoHideDistance` of a light component is 15 m by default (REDcode's type description), and the app never set it. It fits every light tried so far, those of 2026-12-23 at 20 and 80 m too. **0.10.17** sets it to 5,000 m, so the sun's light may stand far off, and its cone would then no longer show. In the game since 2026-12-29 (in 0.10.18), to try:
 
 1. At our darkness, press **Test props**. Set **Test distance** to 40 m and **Test reach** to 250 m, and press **Light test**. Wait 10 seconds. Look: does the white light fall on the props?
 2. With **Our sun's light** on at EV 10, set **Sunlight distance** to 80 m and wait 10 seconds. Look: does the sun's colour fall evenly on the props and the gun, with no bright patch's edge on the ground?
