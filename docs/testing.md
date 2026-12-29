@@ -28,7 +28,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
-| B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Run by EDGEweb on 2026-12-29 (REDnode 0.106.3, game 2.51): **steps 1 to 5 and 9 to 13 passed.** Steps 6 to 8, the ring, wait for a second run with the mended level, which is not in the game yet |
+| B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Run by EDGEweb on 2026-12-29 (REDnode 0.106.3, game 2.51): **steps 1 to 5 and 9 to 13 passed.** Steps 6 to 8, the ring, wait for a second run with the mended level, in the dev PC's game since 2026-12-29 |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -131,7 +131,7 @@ EDGEspace for REDnode 0.1.0 with the level First Visit (`tools/bake/make-test-le
 | A solid white ring, too bright | The same points on a ninth of the area; and the last chunk drew its few points about 15 times over | The size, and a chunk that is not full is now filled from the whole object. Whether it is enough is for step 7 |
 | V could not walk through it: its foot was 18 m up | The test level placed the ring as if its zero point were its middle; it is its foot | The ring stands on the ground |
 
-**Second run: steps 6, 7 and 8 only** (with step 2 to get there, and step 10 to leave), with a First Visit made after 2026-12-29's mend. Not run.
+**Second run: steps 6, 7 and 8 only** (with step 2 to get there, and step 10 to leave), with the mended First Visit, in the dev PC's game since 2026-12-29. Not run.
 
 Needs: the pack's zip and the level's zip added in EDGEdeck and deployed **before** the game starts, since the game loads a new level only at its start. REDnode 0.92.0 or later, Codeware and ArchiveXL. The Cyberspace spike can stay in the game. No permission switch.
 
