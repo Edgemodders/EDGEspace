@@ -276,7 +276,7 @@ On 0.10.3 (seen with `game_image`): the wireframe at a lift of 0.3 sits where th
 
 **0.10.13's light test, the owner's run (2026-12-23): it lit, in Night City and at our darkness.** The log shows those runs were 0.10.13's, so a **`gameLightComponent`** (EV 14, 2 m from V, reaching 12 m, channels 2047). So neither the class nor our environment stops a light: the soft light (20 m up, reaching 150 m) and our sun's light (80 m off, reaching 250 m) differ only in distance and reach. Likely (unverified) the game drops or caps a local light with a large reach. **0.10.15 (app only, in the game live):** **Kind of light** starts at the device light (game), the one that lit; **Light height** (3, 5, 10 or 20 m over V, reaching three times that; 5 to start), **Sunlight distance** (5 to 80 m toward the sun, reaching twice that; 10 to start), and **Test distance** (2 to 40 m) with **Test reach** (12 to 250 m) to find the limit.
 
-### The game's sunlight in our darkness (0.10.16 and the archive, 140 files; built 2026-12-25, copied into the closed game, not run)
+### The game's sunlight in our darkness (0.10.16 and the archive, 140 files; built 2026-12-25; run and passed 2026-12-28)
 
 The owner said yes to trying the game's own directional light, in our sun's colour, on V and props. Read from the game's 199 environment files first:
 
@@ -301,6 +301,18 @@ Unverified: everything in the game. Known risks: the sun's height at a clock tim
 6. Set **Sky** to sunset. Look: is the light still there with the dome round V?
 7. Press **Back**. Set **Where** to **site: the same, the sun turned 90°** and **Sky** to none, press **To the landscape**, then **Test props**. Keep the same brightness step and face our own sun. Look: does the light now come from another side than in step 5?
 8. Press **Back**. V is where the trip began, and the clock is what it was.
+
+**Result (2026-12-28, 0.10.16, REDnode 0.105.3, game 2.51; run by EDGEweb's session through the fact commands, its pictures looked at here too): passed, all 8 steps. The game's own sunlight lights the props, V's hands and V's gun in orange, in our darkness.**
+
+| Asked | Found |
+|---|---|
+| Strength | Nothing at step 1, plain from 5, best at 5 to 7, very bright at 8, far too strong at 9. Steps 2, 3 and 4 were not looked at. On the turned site 5 is best |
+| Direction, facing our sun in the north | From behind V and somewhat from the right. With `sunRotationOffset` 90: from the left and higher, and much brighter at the same step. So the offset does turn the sun. For light from our sun's side, try about 180 |
+| The sky dome (sunset) | It shades everything inside it: the light is gone. A dome that stays must cast no shadow |
+| Side effect | From step 5 up the light also falls on the horizon band's strips, in moving patches like cloud shadows, over half the sky at 9. The strips take light: an unlit material, or no light channels, should stop it (not tried) |
+| Back | V within a millimetre of the start, the clock back |
+
+One fault: each fact command ran twice, as if the watcher had fired twice for one change. **0.10.17** (app only, not in the game yet) does not take a command again while it waits or runs. Why it fires twice is not known.
 
 **EDGEmat, asked (2026-12-21):** the owner asked whether the materials go through EDGEmat; they did not (hand-written values). EDGEmat's material search shows the game's glows are `metal_base` with a white Emissive texture and the colour in EmissiveColor (three read); none with a coloured Emissive texture was found, so whether `metal_base` takes colour from its Emissive texture is still open. Level materials go through EDGEmat from here.
 

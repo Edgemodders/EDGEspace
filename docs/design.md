@@ -468,7 +468,7 @@ The aim: one level made in the editor, turned into a mod by a button, and visite
 | `ground` | A black floor and lines in the level's spacing and colour, on a solid V stands on | The spike: seen |
 | `sky` | Total darkness, and a band from the `horizon` colour to the `top` colour | The spike: seen with fixed presets. Two colours of the author's own: the same strips, not tried |
 | `sun` | The glowing sphere at its bearing, height, size and colour | The spike: seen |
-| The sun's light on V | The game's sunlight in the sun's colour | Built in the spike, **not run**. Left out if it fails |
+| The sun's light on V | The game's sunlight in the sun's colour | Works in the spike since 2026-12-28 (ES9-SUN), with two things to mend first; not in the bake yet |
 | One object, `show` `points` | Its points, the same ones the editor draws, up to 4 chunks | The spike: one cloud of 1 chunk seen |
 | The first `arrival` | Where V stands, and faces | The spike: seen |
 
@@ -523,7 +523,10 @@ The licences of three.js, pngjs and jpeg-js go in the package, as `dist/third-pa
 
 - **Brightness:** the lines and the sky glow at EV 3 and a sun of strength 1 at EV 8, the spike's start values; twice the strength is one step more. Format 1 has no control for the lines and the sky. The owner's own settings in the spike app were brighter lines (EV 5) and a dimmer band (EV 1), so these numbers are for the owner's eye in B1.4.
 - **The dome's size** is the level's `sky.radius`, made larger when the ground would not fit in it, and 18 km at the most. The bake says when it changes it.
-- **The game's sunlight on V** can be written (a colour and a strength), and the bake does not ask for it until ES9-SUN has run.
+- **The game's sunlight on V** works: seen in the spike on 2026-12-28 (ES9-SUN). It lights V's hands, V's gun and props in the level's darkness, in our colour. The bake can write it (a colour and a strength) and does not yet. What it needs first, each not tried:
+  - **The sky dome must cast no shadow.** The spike's dome shaded everything inside it, and the light was gone.
+  - **The sky's strips must take no light.** The spike's horizon band showed the light in moving patches.
+  - **The light must come from the level's sun.** The environment's `sunRotationOffset` turns it: 0 came from behind a V who faces our sun in the north, 90 from the left. The clock sets its height and strength, so a level has to hold the time of day, or carry one strength for every hour.
 - **Not baked, and said so:** the sky's picture.
 
 Checked on 2026-12-26 with the real game files (`tools/bake/check-look.mjs`, 5 to 25 s): a level of 2.6 by 1.7 km, 10 files and 11 pieces; every corner within 0.1 mm of where it was made, each strip in its own colour, the environment dark.

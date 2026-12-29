@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { api, audio, game, ink, pkg, quests, ui, world } from 'rednode';
 
-const VERSION = '0.10.16';
+const VERSION = '0.10.17';
 // [kind, path, label]: a template is spawned as an entity, a mesh as a bare mesh with no collision.
 const SEATS = [
   ['mesh', 'base\\environment\\decoration\\electronics\\appliances\\poor_refrigerator\\poor_refrigerator_c.mesh', "The Voodoo Boys' tub: a chest freezer (a mesh only)"],
@@ -1993,11 +1993,14 @@ async function command(n) {
   say(`command ${n}: not one this app knows`);
 }
 let commanding = Promise.resolve();
+// 0.10.17: one change of the fact was heard twice (2026-12-28), so a command waiting or running is not taken again.
+const taken = new Set();
 (async () => {
   try {
     await quests.watch([CMD], ({ value }) => {
-      if (!value) return;
-      commanding = commanding.then(() => command(value)).catch((err) => say(`command ${value} failed: ${err.message}`)).then(() => quests.setFact(CMD, 0).catch(() => {}));
+      if (!value || taken.has(value)) return;
+      taken.add(value);
+      commanding = commanding.then(() => command(value)).catch((err) => say(`command ${value} failed: ${err.message}`)).then(() => quests.setFact(CMD, 0).catch(() => {})).then(() => taken.delete(value));
     });
     say('commands by fact are on (jackin_spike_cmd)');
   } catch (err) {
