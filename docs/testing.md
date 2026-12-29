@@ -25,10 +25,12 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Test | For | State |
 |---|---|---|
-| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28, not yet by hand; three of its five looks wait for the owner (13, 22, 30) |
-| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28 (all steps), not yet by hand |
-| E3 | Bake Level (EDGEspace 0.1.0) | Run by script on 2026-12-26 and, with the real REDcode, on 2026-12-28; not yet by hand |
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28. Open: the looks of steps 13, 22 and 30, step 36's Reveal (read in the menu, not pressed), and a look at 2a9fe1e's two mends |
+| E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | Run by script on 2026-12-15 and 2026-12-28, all as expected. Open: step 5's Reveal (read in the menu, not pressed) |
+| E3 | Bake Level (EDGEspace 0.1.0) | Run by script on 2026-12-26 and, with the real REDcode, on 2026-12-28, all as expected. Open: all 8 steps once more, since the bake has changed after it (the note in the `.archive.xl`) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Not run |
+
+Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. What is open above was given to EDGEweb that night.
 
 Run them in the Extension Development Host: open this repo in VS Code, run `npm run build`, press F5 (**Run EDGEspace**). The second window is where the steps happen.
 
