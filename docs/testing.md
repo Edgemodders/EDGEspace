@@ -295,7 +295,7 @@ The spike's steps and every run's result are in its notes, [spike/NOTES.md](http
 | Test | For | State |
 |---|---|---|
 | ES3 | A point cloud of our own, a metal piece and a stand-in sun, the first poses | Passed 2026-12-13 |
-| ES5 | The second jack-in spike: the tub's fit, chairs, the solid tub | Partly run 2026-12-14: the tub fits. Left: the chairs and the solid tub |
+| ES5 | The second jack-in spike: the tub's fit, chairs, the solid tub | Passed. The tub fits: the owner, 2026-12-14. The chairs and the solid tub (steps 7 and 8): **passed by EDGEweb's run on 2026-12-28** (0.10.16, REDnode 0.105.3, game 2.51). Both chairs fit V, and the solid tub does not push V out. The chair pose ends by itself within about 7 s, so a door on a chair needs a pose that holds. Step 6 (other tub poses) was not run again: the owner chose Ice tub 1 |
 | ES6 | The door: a "Jack in" choice near the tub | Passed 2026-12-14 |
 | ES7 | The trip: the tub, the cover, the room, and back | Run by the owner on 2026-12-14: the whole trip ran in and out. Run again by EDGEweb on 2026-12-28 (0.10.16, REDnode 0.105.3, game 2.51), four trips: steps 0, 1, 5, 7 and 8 as expected. **Steps 3 and 6 failed:** the game's warp is over before the swap, so the swap shows both ways. Step 4 unsure: V is in the room, but no polished floor is seen. Left: the ice sound (step 2, the owner's ears), and steps 3, 4 and 6 again with 0.10.18, which closes a black sheet behind the warp (built, not in the game) |
 | ES8 | The landscape: a ground V stands on, a sun and a dome | Passed 2026-12-14 |

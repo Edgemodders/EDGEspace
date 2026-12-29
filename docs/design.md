@@ -340,6 +340,7 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 | Step | Found |
 |---|---|
 | The tub | The pose's own tub is a chest freezer, `poor_refrigerator_c.mesh`. With the pose `player__sit_ice_tub__sit_around__01.workspot` (it climbs in and loops) V starts 0.80 m along the tub from its origin end, on its centre line, 0.05 m above its origin, facing along it. The owner uses this tub for now and would alter it for a new one |
+| The chairs | Both fit V with the pose "Netrunner chair, leaning back" (2026-12-28): the Voodoo Boys chair 1.20 m behind V's start spot at the same height, the game's netrunner chair 1.34 m behind and 0.19 m up. That pose ends by itself within about 7 s, so a door on a chair needs a looping pose of our own. A solid seat spawned at V's feet lifts V onto it, so the seat has to be there before V steps to the start spot (numbers in `spike/NOTES.md`) |
 | The ice | The game's own piece, `npc_adds_ice_cubes__sim_bathtub.ent`, 1.08 m along the tub and 0.14 m up, turned 90°; its effect `enter_bathtub_effect`; the sound is the event `q110_sc_13_V_goes_in_bathtube_ice` |
 | The choice | A dialog choice near the tub, written into the game's dialog list by a script and taken with the game's own key. REDnode has no call for it yet |
 | The jumps | V snaps to the start spot, then to where the pose's entry begins. A fade to black around both hides them (1 s held after the pose starts) |

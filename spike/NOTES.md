@@ -105,6 +105,21 @@ The outside view (app 0.2.1, the owner, 2026-12-14): with V's third-person body 
 
 The tub is the wrong one (the owner, 2026-12-14: too wide, V's arms do not reach its edges; Ice tub 1 is the pose to use, for its entry clip). `poor_bathtub_corpse.mesh` is the scavengers' tub from the prologue (`q001_00c_bath_tub_sim0.ent` names it): 2.5 m long, 1.23 m wide, 0.56 m tall, its origin at a corner. The Voodoo Boys' tub itself was not found by name; its water simulation (`npc_adds_ice_cubes__05_sim_fluid_bath.mesh`) is 0.94 m wide and 2.32 m long, so that tub is about three quarters as wide. App 0.2.2 resizes the mesh-only tub (length, width, height, 5% a press; the seat is spawned again, since a mesh's size is set at its spawn).
 
+**The chairs and the solid tub (run and passed 2026-12-28, 0.10.16, by EDGEweb's session, REDnode 0.105.3, game 2.51; its pictures looked at here too).** Where the seat's origin goes, from V's feet as the pose starts:
+
+| Seat | Pose | Behind V | To the right | Up | Turn |
+|---|---|---|---|---|---|
+| The Voodoo Boys chair | Netrunner chair, leaning back | 1.20 m | 0 | 0 | 0 |
+| The game's netrunner chair | The same | 1.34 m | 0 | 0.19 m | 0 |
+| The solid tub (`sq021_farm_bathtub.ent`) | Ice tub 1 | 1.20 m | 0.80 m | 0 | 90° |
+
+- V's back is a little off the back rest in both chairs.
+- **The chair pose does not hold:** it ends by itself within about 7 s and V stands up. A door on a chair needs a looping pose, such as a workspot of our own around the clip (`world.writeWorkspot`).
+- The game's netrunner chair at this fit looks raised off the ground in the picture. On flat ground V would have to start 0.19 m under it, or the chair stand on something; not tried.
+- **A solid seat spawned at V's feet lifts V onto it** (0.8 m for a chair). From 1.2 m behind it does not. The solid tub, spawned at a standing V with its fit, lifts V 0.11 m and turns V about 8° before the pose; the seat still looks right.
+- The app's FIT line counts from where V stood as the seat was placed, so it is wrong when V was lifted (it said 1.20 m and 0.60 m for the netrunner chair). The DOOR line is right.
+- A seated V stays put when the solid tub is moved under V: it does not push V out.
+
 **The Voodoo Boys' tub is a chest freezer** (found 2026-12-14 by reading the sectors): `base\environment\decoration\electronics\appliances\poor_refrigerator\poor_refrigerator_c.mesh`, 2.25 m long (X), 0.88 m wide, 0.90 m tall, its origin on the floor at the middle of one short end, one appearance `default`, no electronics in the mesh, no entity file (a static mesh in the sector, so its collision is the sector's). The same mesh is Dakota's tub. Placed at (-1663.023, -1874.361, 54.970), yaw about -48, in `interior_-26_-30_0_1.streamingsector` #112 under the chapel, and at (1812.226, 2238.337, 180.184) in `exterior_28_34_2_0` #184. The ice effect sits 1.08 m along its +X and 0.134 m up; lights named for head and feet put V's feet at the origin end (inferred). The gear around it is separate meshes: braindance cable sets, cable connectors, loose parts of the Voodoo Boys chair, monitor arms, a military laptop, medical devices, a surgery lamp. The only real bathtub among the bathroom meshes is `poor_bathroom_furniture_c.mesh` (2.5 x 1.3 x 0.56 m). App 0.2.3 has the freezer as its first seat.
 
 Found offline: the game's netrunner chair (`netrunner_chair.ent`) is a device (`NetrunnerChair`) with an interaction component, used by NPC netrunners and for the Overload quickhack; it offers V no action of its own. A "Jack in" choice on it would come from a script that adds a device action, as REDnode's quickhack functions do.
