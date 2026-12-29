@@ -343,7 +343,7 @@ Run in the game (2.51) from the spike project `Projects\CyberspaceSpike`; its RE
 | The ice | The game's own piece, `npc_adds_ice_cubes__sim_bathtub.ent`, 1.08 m along the tub and 0.14 m up, turned 90°; its effect `enter_bathtub_effect`; the sound is the event `q110_sc_13_V_goes_in_bathtube_ice` |
 | The choice | A dialog choice near the tub, written into the game's dialog list by a script and taken with the game's own key. REDnode has no call for it yet |
 | The jumps | V snaps to the start spot, then to where the pose's entry begins. A fade to black around both hides them (1 s held after the pose starts) |
-| The transition | V carries the game's own effects, `warp_into_cyberspace` (the one the owner knows, a short screen swipe with sound) and `cyberspace_teleport`. The cloud's own `reveal_effect` after it is built, not seen yet |
+| The transition | V carries the game's own effects, `warp_into_cyberspace` (the one the owner knows, a short screen swipe with sound) and `cyberspace_teleport`. The warp covers the screen for well under a second, about 0.5 to 1 s after it is asked for, so it cannot hide a swap by itself (seen 2026-12-28): a black sheet has to close behind it and stay until the swap is done (spike 0.10.18, not run). The cloud's own `reveal_effect` after it looks good |
 | The trip | In and out ran: the tub, a wait, the cover, V in the level, "Jack out", V back in the tub and out of it |
 
 **An open exterior.** The owner's aim: a large landscape with a horizon, a round sun and a sky dome, Night City hidden.

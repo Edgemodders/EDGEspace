@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { api, audio, game, ink, pkg, quests, ui, world } from 'rednode';
 
-const VERSION = '0.10.17';
+const VERSION = '0.10.18';
 // [kind, path, label]: a template is spawned as an entity, a mesh as a bare mesh with no collision.
 const SEATS = [
   ['mesh', 'base\\environment\\decoration\\electronics\\appliances\\poor_refrigerator\\poor_refrigerator_c.mesh', "The Voodoo Boys' tub: a chest freezer (a mesh only)"],
@@ -313,8 +313,9 @@ async function curtainThins(ms = 900) {
 
 // The cover over the swap. V's own entity carries the game's two cyberspace effects, by name:
 // "warp_into_cyberspace" (p_cyberspace_warp.effect) and "cyberspace_teleport" (the fullscreen
-// one). 'sheet' is the spike's own black sheet. How long each of the game's runs, whether it
-// covers the whole screen and whether it ends by itself are for the test to say.
+// one). 'sheet' is the spike's own black sheet. The warp covers the screen for well under a second,
+// from about 0.5 s after it is asked for (seen 2026-12-28), and the swap takes 3 s going in and over
+// 7 s coming out. So since 0.10.18 a black sheet closes at the warp's thickest and stays to the end.
 let cover = 'warp_into_cyberspace';
 let coverMs = 500; // from the effect's start to the swap behind it
 let iceSound = true;
@@ -325,12 +326,14 @@ async function playerEffect(call, effect) {
 async function coverOn() {
   if (cover === 'sheet') return curtainFalls();
   await playerEffect('StartEffectEvent', cover);
-  say(`  the game's effect "${cover}" asked for; the swap comes ${coverMs} ms later`);
+  say(`  the game's effect "${cover}" asked for; black closes ${coverMs} ms later, and the swap comes behind it`);
   await wait(coverMs);
+  await fade(1, 150);
 }
 async function coverOff() {
   if (cover === 'sheet') return curtainThins();
   await playerEffect('BreakEffectLoopEvent', cover).catch(() => {});
+  await fade(0, 500);
 }
 const tryEffect = (effect) =>
   step(`Play "${effect}"`, async () => {
@@ -390,11 +393,12 @@ async function enterRoom() {
     seat = { ...seat, id: null };
     const at = { x: seat.base.x, y: seat.base.y, z: seat.base.z };
     const cloud = await world.spawn({ template: CLOUD, position: at, ground: false });
-    if (reveals) await cloudEffect(cloud.id, 'reveal_effect');
     const floor = await world.spawn({ mesh: FLOOR, position: { ...at, z: at.z + 0.02 } });
     room = { cloud: cloud.id, floor: floor.id };
     await game.player.teleport({ ...at, yaw: seat.yaw });
     await wait(600);
+    // Last, as the cover lifts: the reveal is short, and played behind the black it would be missed.
+    if (reveals) await cloudEffect(cloud.id, 'reveal_effect');
   } finally {
     await coverOff();
   }
