@@ -25,7 +25,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 
 | Test | For | State |
 |---|---|---|
-| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3 and 6 |
+| E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | Not run |
@@ -157,7 +157,8 @@ The owner's answers to the looks, from EDGEweb's results page (2026-12-16):
 | E1 3 | Does the ground read as a sparse grid of thin glowing lines, not as a field of dots? | Yes |
 | E1 6 | While you zoom out, do the sky, the sun and the red wall stay whole, with no flicker and nothing cut off? (stills at 3.51 km, 19.7 km and 60 km) | Yes |
 | E1 13 | Does the editor stay usable while the points are made? | Taken off that page on 2026-12-26: the points are made in about 0.2 s, too short for a picture. Judged live in the hand test |
-| E1 22, 30 | | Judged by EDGEweb's run on 2026-12-28 from new pictures: yes to both (below) |
+| E1 22 | With the look on, do the points glow against the dark, and does the look off show the same level plainly? | Yes (2026-12-29) |
+| E1 30 | Is the Blackwall a tall translucent red wall with a pattern of glowing dots, seen from near, and still a clear red edge from far away? | Yes (2026-12-29) |
 | The sun below the horizon (2026-12-18's check) | Does a sun set to the horizon show as half a disc resting on the horizon line? | Yes (2026-12-20) |
 | The buttons' shared states (2026-12-19's check) | Do the tool bar's buttons show yellow when pointed at and stay yellow only while switched on? | Yes (2026-12-20) |
 
