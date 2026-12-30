@@ -5,7 +5,7 @@
 //   node tools/bake/make-test-level.mjs --bridge <REDbridge.exe> --game <Cyberpunk 2077> --out <new folder> [--level first-visit]
 //
 //   first-visit    test B1: one ring of points
-//   many-objects   test B2: small and large objects, turned, raised and far away, in seven chunks
+//   many-objects   test B2: small and large objects, turned, raised and far away (one 2 km off)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
 //
@@ -34,12 +34,15 @@ const levels = {
     const level = bake.newLevel("Many Objects");
     level.spot = [-7000, -14000, 3000];
     // Just ahead, small ones: a box 2 m wide as it is, one turned 45 degrees, and a pyramid of 1 m.
-    level.objects.push(object("small", "Small box", "box", [-4, -188, 0], 1, 200), object("turned", "Turned box", "box", [4, -188, 0], 1, 200, 45), object("tiny", "Small pyramid", "pyramid", [0, -186, 0], 0.5, 200));
+    // As many points a square metre as the avenue's first two boxes, which they are compared with.
+    level.objects.push(object("small", "Small box", "box", [-4, -188, 0], 1, 100), object("turned", "Turned box", "box", [4, -188, 0], 1, 100, 45), object("tiny", "Small pyramid", "pyramid", [0, -186, 0], 0.5, 100));
     // An avenue of boxes 10 m wide, those on the left turned 30 degrees, with a ring over its start.
-    for (let i = 0; i < 11; i++) level.objects.push(object(`left_${i}`, `Left ${i + 1}`, "box", [-30, -140 + 40 * i, 0], 5, 40, 30), object(`right_${i}`, `Right ${i + 1}`, "box", [30, -140 + 40 * i, 0], 5, 40));
+    for (let i = 0; i < 11; i++) level.objects.push(object(`left_${i}`, `Left ${i + 1}`, "box", [-30, -140 + 40 * i, 0], 5, i ? 40 : 100, 30), object(`right_${i}`, `Right ${i + 1}`, "box", [30, -140 + 40 * i, 0], 5, i ? 40 : 100));
     level.objects.push(object("ring", "Ring", "ring", [0, -100, 0], 8, 100));
     // One in the air, and a pyramid of 120 m at the far end, whose points go on past the fourth chunk.
     level.objects.push(object("floating", "Floating pyramid", "pyramid", [70, -60, 40], 10, 60), object("far", "Great pyramid", "pyramid", [0, 380, 0], 60, 15));
+    // A box 100 m wide, 2 km from the arrival and past the ground's end: do points stand that far off?
+    level.objects.push(object("farthest", "Farthest box", "box", [-1200, 1400, 0], 50, 5));
     return level;
   },
   "far-points": () => {
@@ -52,14 +55,16 @@ const levels = {
   },
 };
 /**
- * Seen in test B2 (2026-12-30): past about 130 m from V, points rise and stretch into columns, and
- * past 200 m they all hang about 50 m up. The game's own clouds are 45 m wide at most, so nothing
- * of the game shows it. One change a box, from left to right: `set` in its material, or `grow`, the
- * same box made of places so many times smaller on a cloud drawn so many times larger.
+ * How the fault of test B2's first run was found: past about 130 m from V points rose and stretched
+ * into columns, and past 200 m they all hung about 50 m up. The game's own clouds are 45 m wide at
+ * most, so nothing of the game shows it. One change a box, from left to right: `set` in its
+ * material, or `grow`, the same box made of places so many times smaller on a cloud drawn so many
+ * times larger. Run on 2026-12-30: 2 and 3 stood whole at 400 m, no other did. Bake Level sets
+ * UnRevealTime since, so the others get the game's 0 back.
  */
 const vector = (n) => ({ $type: "Vector4", W: n, X: n, Y: n, Z: n });
 const tries = [
-  { what: "as Bake Level makes it" },
+  { what: "UnRevealTime 0, as Bake Level left it then", set: { UnRevealTime: 0 } },
   { what: "UnRevealTime -1", set: { UnRevealTime: -1 } },
   { what: "UnRevealTime -10", set: { UnRevealTime: -10 } },
   { what: "no Displace01 and Displace02", set: { Displace01: 0, Displace02: 0 } },
@@ -87,9 +92,10 @@ async function putTries(archive, levelId, work) {
     fs.rmSync(json);
     return back;
   };
-  for (const [i, { set, grow }] of tries.entries()) {
+  for (const [i, { set: only, grow }] of tries.entries()) {
+    const set = { UnRevealTime: 0, ...only };
     const { mesh, position } = bake.chunkPaths(levelId, i);
-    if (set) {
+    {
       const back = await change(mesh, (json) => {
         for (const material of bake.cloudMaterials(json))
           for (const [name, value] of Object.entries(set)) {

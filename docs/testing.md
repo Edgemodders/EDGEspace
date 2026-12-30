@@ -29,8 +29,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
-| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure |
-| B2-FAR | What lifts far points, in the game (the level Far Points) | Not run. Built on 2026-12-30, not in the game |
+| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure. Mended the same day (B2-FAR); run 2 waits for the mended level to go into the game |
+| B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -161,7 +161,7 @@ A failed look is a result too: write what it looked like instead. For step 2, no
 
 EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). In the dev PC's game since 2026-12-30. Run once, not passed (below).
 
-28 objects with 1,377,100 points, in 6 chunks and 2 entities. It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether 6 chunks run smoothly.
+29 objects with 1,743,977 points, in 7 chunks and 2 entities (run 1's build had 28, with 1,377,100 points in 6 chunks). It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether that many chunks run smoothly.
 
 Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. First Visit can stay in: the two are out of each other's reach. No permission switch.
 
@@ -171,9 +171,9 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 2. Click **Enter** beside `Many Objects`. V stands in the level within about 15 seconds.
 3. Look down, about 12 m ahead. Look: do two boxes 2 m wide stand there, left and right, with a pyramid 1 m wide between them a little farther on?
 4. Look: is the box on the right turned by 45 degrees, a corner towards V, and the one on the left square to V?
-5. Look: are these three as bright as the larger things behind them, neither a white glare nor too faint?
+5. Look: are these three as bright as the first large box on each side behind them, neither a white glare nor too faint? (They have as many points a square metre: 100.)
 6. Look ahead. Look: does an avenue of boxes 10 m wide run away from V, 11 on each side, those on the left turned a little and those on the right square?
-7. Look: does a ring 20 m across stand over the start of the avenue, and a very large pyramid at its far end?
+7. Look: does a ring 20 m across stand over the start of the avenue, and a very large pyramid at its far end? And does one more box stand far off to the left (37 degrees from straight ahead, 2 km away; it looks small, about 3 degrees wide)?
 8. Look up to the right. Look: does a pyramid 20 m wide hang in the air, about 40 m up?
 9. Look: is the brightness right on all of them, near and far?
 10. Press F10 and walk through the ring and 200 m down the avenue. Look: does everything stay where it is and stay whole, with nothing gone, flickering or in two places?
@@ -190,11 +190,13 @@ A failed look is a result too: write what it looked like instead. For step 5, sa
 | 6, 7, 9, 10 | Not as expected, all from one fault. Up to about 130 m from V everything stands right. Farther off, points rise and stretch into tall columns; past about 200 m they all hang in a glare about 50 m up. From the arrival that takes boxes 5 to 11 of each row and the great pyramid. Each turns right as V comes near |
 | 5 | Unsure: no glare and not faint, but the two small boxes are plainly brighter than the large ones. That is the level's own doing: it gives the small ones 200 points a square metre and the large ones 40. A later run needs the same number on both |
 
-Nothing is misplaced in the files. The material does it by distance; test B2-FAR looks for the setting.
+Nothing is misplaced in the files. The material does it by distance; test B2-FAR found the setting.
+
+**The mend (2026-12-30, not run in the game):** Bake Level sets the material's `UnRevealTime` to -10. The level is built again with it, with the same points a square metre on the boxes step 5 compares, and with a box 2 km away, since a level can be kilometres wide. Run 2 needs steps 1, 2, 5, 6, 7, 9, 10, 11 and 12; steps 3, 4 and 8 have passed.
 
 ### B2-FAR: what lifts far points, in the game
 
-EDGEspace for REDnode 0.1.0 with the level Far Points (`tools/bake/make-test-level.mjs --level far-points`). Built on 2026-12-30, not in the game.
+EDGEspace for REDnode 0.1.0 with the level Far Points (`tools/bake/make-test-level.mjs --level far-points`). Built and run on 2026-12-30.
 
 Twelve boxes alike, 30 m wide, stand side by side 400 m ahead of V: six on each side of the bright line down the middle of the ground. Each has one setting of the points' material changed. A box that stands whole from there shows the way to mend the fault.
 
@@ -224,6 +226,16 @@ Before: as B2's.
 7. Press F10 and click **Leave**. V stands on the street of the start.
 
 No box has to look right for this test to be of use: which ones do is the result.
+
+**Run by EDGEweb on 2026-12-30** (REDnode 0.106.3, dev PC; its seven pictures were looked at here too). All steps ran. 89 frames a second, with 12 chunks.
+
+| From | Whole boxes on the ground | Lifted, columns or glare | Not seen |
+|---|---|---|---|
+| 400 m | 2, 3 | 1, 4 to 9, 11, 12 | 10 (the sun covers part of its place) |
+| 200 m | 2, 3 | 1, 4 to 9, 11, 12 | 10 |
+| 60 m | 2 to 9 | 1, 11 and 12, which are 220 to 265 m off to the sides | 10, 175 m off |
+
+So `UnRevealTime` is the setting, and -1 is as good as -10 up to the 450 m seen here.
 
 ### E1 and E2: first run, by script (2026-12-15)
 

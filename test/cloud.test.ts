@@ -68,6 +68,11 @@ test("the cloud mesh names our textures in its default look, in both copies, and
     assert.equal(m.values[1].ParticleSize, 0.5);
   }
   assert.deepEqual(buffer.materials[0], material(0));
+  // Points far from V stand only below 0 (seen in the game), whether the game's material names it or not.
+  const named = mesh();
+  named.Data.RootChunk.localMaterialBuffer.materials[1].values.push({ $type: "Float", UnRevealTime: 0 });
+  for (const m of [buffer.materials[1], buffer.rawData.Data.Files[1].RootChunk, meshJson(named, "p", "c").Data.RootChunk.localMaterialBuffer.materials[1]])
+    assert.deepEqual(m.values.filter((v: GameJson) => v.UnRevealTime !== undefined), [{ $type: "Float", UnRevealTime: -10 }]);
   assert.deepEqual(from, mesh());
   const bare = mesh();
   bare.Data.RootChunk.localMaterialBuffer.materials[1].values.splice(2, 1);

@@ -148,7 +148,16 @@ export function worldSize(template: GameJson): number {
   return sizes[0];
 }
 
-/** The cloud mesh with its default look's material naming our two textures. */
+/**
+ * The material's `UnRevealTime`, which the game's own reveal of a cloud takes from 1 to 0. At 0,
+ * where the game leaves it, points past about 130 m from V still rise and stretch into columns:
+ * the game's clouds are 45 m wide at most, so nothing of its own shows that. Below 0 they stand.
+ * Seen in the game on 2026-12-30: at -1 and at -10, both to about 430 m. The lower one is used
+ * since a level can be kilometres wide.
+ */
+export const REVEALED = -10;
+
+/** The cloud mesh with its default look's material naming our two textures, and its points standing however far V is. */
 export function meshJson(template: GameJson, position: string, color: string): GameJson {
   const out = copy(template);
   for (const material of cloudMaterials(out)) {
@@ -161,6 +170,8 @@ export function meshJson(template: GameJson, position: string, color: string): G
       }
     }
     if (here !== 2) throw unlike("cloud mesh", "no textures in its material");
+    // The game's own mesh leaves this one to the material under it, so it is added.
+    material.values = [...material.values.filter((v: GameJson) => v.UnRevealTime === undefined), { $type: "Float", UnRevealTime: REVEALED }];
   }
   return out;
 }

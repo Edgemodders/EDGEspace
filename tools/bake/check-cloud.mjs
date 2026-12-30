@@ -76,6 +76,7 @@ try {
       const entry = mesh.materialEntries.find((m) => m.name.$value === appearance.chunkMaterials[0].$value);
       const named = Object.assign({}, ...mesh.localMaterialBuffer.materials[entry.index].values);
       check(named.WorldSize > 0 && named.WorldSize === bake.worldSize(templates.mesh), `chunk ${k}'s material has WorldSize ${named.WorldSize}`);
+      check(named.UnRevealTime === bake.REVEALED, `chunk ${k}'s material has UnRevealTime ${named.UnRevealTime}, so far points rise`);
       // The material multiplies every place by its WorldSize, so the places are kept divided by it.
       for (const [key, per] of [["WorldPosTex", named.WorldSize], ["WorldColorTex", 1]]) {
         const texture = back.get(named[key].DepotPath.$value);
