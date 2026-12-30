@@ -27,7 +27,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|---|
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
-| E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
+| E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | Not run. In the dev PC's game since 2026-12-30 |
 
@@ -105,7 +105,7 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 
 ### E3: Bake Level
 
-Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its game folder set. The scratch project of E2. The game need not run, and nothing is put in it. Passed by EDGEweb's run on 2026-12-28 (commit bc00836); nobody has run it by hand. Bake Level has changed since (many objects, commit 2aa1710), so it is worth a second run.
+Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its game folder set. The scratch project of E2. The game need not run, and nothing is put in it. Passed by EDGEweb's runs on 2026-12-28 (commit bc00836) and 2026-12-30 (2d1d4f4, below); nobody has run it by hand.
 
 1. In the F5 window, with no folder open, click **New Level** in the Desk view. Type `Bake One` and press Enter.
 2. In the Models view, click **Add a Model File...** and pick `box.glb` from this repo's `test/fixtures/models`. Click `box.glb` in the list, and set **Scale** to `10` in Properties. Press Ctrl+S.
@@ -117,6 +117,8 @@ Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its g
 8. In the Project view, choose **Remove from Project...** on `Bake One`. The question says that the game files of its bake are deleted. Confirm: the row goes, and so do the folder and the file of step 6.
 
 Run by script on 2026-12-26 in a scratch VS Code 1.151.1 (`tools/bake/check-command.mjs`, with the real game's files and a stand-in for REDcode): a level baked, baked again with its editor open and a change not saved, a second level with the same id refused, and the level taken out of the project with its baked files. All passed. The questions and messages themselves were not looked at: the script answers them.
+
+Run by EDGEweb's session on 2026-12-30, on 2d1d4f4 in EDGEkit, beside REDcode 3fc4c0a and REDbridge 0.25.0, because the bake was rewritten for many objects (2aa1710). All 8 steps as expected. The first bake took 3.0 s and made 17 files; step 5's Output said `Its object has 96,000 points, 1 chunk of 262,144`. One extra: with a second `box.glb` 25 m from the first, the next bake said `Its 2 objects have 192,000 points, 1 chunk of 262,144`, under the same file names. Two things seen, no fault: the message of step 4 closes by itself after some seconds, and **Show What to Know** goes with it; and two models added from the same view lie on top of each other until one is moved.
 
 ### B1: the first visit to a level, in the game
 
