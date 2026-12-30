@@ -577,7 +577,7 @@ The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels
 | Refused | No save loaded, in a vehicle, in a scene, in photo mode |
 | The arrival's height | V comes in on the ground under the arrival, since nothing else is solid in this version. The bake says so when the marker is higher |
 
-**A save made in a level keeps V there.** If the mod is then taken out, that save has V in the air. The window says to leave before saving. A real answer (Leave by itself before a save) needs a look at what REDnode can tell an app.
+**A save made in a level keeps V there**, and **the game makes its own**: an autosave was made on 2026-12-30 with V inside Many Objects, with nobody pressing anything (EDGEweb's find). If the level is then taken out, that save has V in the air 3 km up (not tried). So the window's line, to leave before saving, is not enough. The game has a system that holds saves back, `SaveLocksManager` (a lock is asked for, and given back, by name). The app could hold a lock from Enter to Leave, so that no save of any kind is made in a level. Not built: it is to be seen in the game whether it stops autosaves, and that a lock never stays behind after a load or a crash. Until then, look at where the newest saves were made before a level is taken out of the game.
 
 Checked outside the game on 2026-12-28: unit tests with a made-up game (the order of floor, V and world, a level that does not load, a fall, a load elsewhere, the window itself), the window on REDnode's own package, the app's calls against REDnode's types, and `check-level.mjs`, where the app reads the note of a real bake and its floor is the size of the real ground's box.
 

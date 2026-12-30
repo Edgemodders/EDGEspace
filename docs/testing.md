@@ -178,7 +178,7 @@ EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`too
 
 Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. First Visit can stay in: the two are out of each other's reach. No permission switch.
 
-Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level.** If anything goes wrong, load that save.
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level.** The game may make an autosave there by itself (seen on 2026-12-30): do not load that one once the level is out of the game. If anything goes wrong, load your own save.
 
 1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `First Visit` and `Many Objects`.
 2. Click **Enter** beside `Many Objects`. V stands in the level within about 15 seconds.
