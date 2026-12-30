@@ -105,13 +105,13 @@ Needs: a WolvenKit project folder (one with a `.cpmodproj` file). A scratch one 
 
 ### E3: Bake Level
 
-Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its game folder set. The scratch project of E2. The game need not run, and nothing is put in it. Run by script on 2026-12-26 (below), not yet by hand.
+Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its game folder set. The scratch project of E2. The game need not run, and nothing is put in it. Passed by EDGEweb's run on 2026-12-28 (commit bc00836); nobody has run it by hand. Bake Level has changed since (many objects, commit 2aa1710), so it is worth a second run.
 
 1. In the F5 window, with no folder open, click **New Level** in the Desk view. Type `Bake One` and press Enter.
 2. In the Models view, click **Add a Model File...** and pick `box.glb` from this repo's `test/fixtures/models`. Click `box.glb` in the list, and set **Scale** to `10` in Properties. Press Ctrl+S.
 3. Open the scratch project's folder (File > Open Folder). In the Desk view, choose **Add to Project** on `Bake One`. A message says it is in the project, and that Bake Level on its row makes its game files.
 4. In the Project view, point at `Bake One`. Its row has a button with a box on it, **Bake Level**. Click it. A notification says `Baking Bake One` and what it is doing. Within a minute a message says `Bake One is baked into` the project.
-5. Click **Show What to Know** on that message. The Output panel lists the files' count, the level's place in the game's world, and that the Blackwall at the edges is not in the game yet.
+5. Click **Show What to Know** on that message. The Output panel lists the files' count, how many points the level's object has, the level's place in the game's world, and that the Blackwall at the edges is not in the game yet.
 6. In Explorer, look in the project's `source/archive/mod/edgespace/bake_one`: it holds the level's files, with `level.streamingsector` among them. `source/resources/archive/pc/mod` holds `edgespace_bake_one.archive.xl`.
 7. Click **Bake Level** again. A question asks whether to bake it again. Cancel: nothing changes. Click it once more and answer **Bake**: the message comes again.
 8. In the Project view, choose **Remove from Project...** on `Bake One`. The question says that the game files of its bake are deleted. Confirm: the row goes, and so do the folder and the file of step 6.
