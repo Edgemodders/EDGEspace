@@ -23,7 +23,7 @@ exports.run = async () => {
     // The project comes from REDcode, a moment after the start.
     await new Promise((r) => setTimeout(r, 1500));
     const first = await bake("the first bake");
-    check(first?.files.some((f) => f.endsWith("/obj_ring.ent")), "the ring's points are not in it");
+    check(first?.files.some((f) => f.endsWith("/points_0.ent")), "the ring's points are not in it");
     check(JSON.stringify(level().spot) === JSON.stringify(first?.spot), "the spot is not in the level's file");
 
     // With the editor open and a change not saved: the bake saves it, and its spot is written through the document.

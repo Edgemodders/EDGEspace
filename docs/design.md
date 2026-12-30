@@ -501,10 +501,10 @@ Left out of the first piece, and named in a message when a level has them: more 
 | One source | The page and the bake read a model with the same reader (`src/glb.ts`) and make its points with the same code (`src/surface.ts`). three.js still draws the solid look. The reader is tested against three's own loader |
 | Not the same to the last bit | A picture's colours: the browser and the bake decode a JPEG each with their own code, so a colour may differ by a step or two. The places are the same |
 | Pictures | PNG and JPEG. Another kind (WebP) bakes in the material's base colour, and the bake says so |
-| Files | A chunk is two textures and a mesh; an object is those and one entity with a cloud part for each chunk, at most 4. The object's size is in the points; its place and turn are left to the sector |
+| Files | A chunk is two textures and a mesh, and one entity draws up to 4 chunks. **All the level's objects share the chunks** (since 2026-12-29): a chunk costs the game 8 MB of textures however few points are in it, so a hundred small props in files of their own would cost a hundred. Each point is written where it is in the level, with its object's size, turn and place in it, and the entities stand at the level's middle. The count is the one the editor's status strip shows |
 | An object's size | The material multiplies every place by its `WorldSize` (0.3316 in the game's own). The bake reads that number and divides each place by it. Without that, the first visit's ring of 30 m was drawn 10 m across (2026-12-29). The game's own clouds are placed about 3 times larger to make up for it |
-| A chunk that is not full | Filled up from the object's first point on, since the game draws all 262,144. Until 2026-12-29 it repeated only its own points: a few thousand, drawn some 15 times each, on a ring that was far too bright. A small object still draws its points many times over; **how that looks is not seen yet** |
-| Brightness | Right as it is, seen on a ring of 280,000 points at 200 a square metre (2026-12-29). No control yet; the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
+| A chunk that is not full | Drawn for as many points as it has: the cloud mesh is 64 quads, all alike, so the material counts through them, and the entity's `numInstances` is the points divided by 64. The game's own rock cloud goes the same way: 103,942 points, then nothing, and 1,500 instances (read on 2026-12-29). The rest of the texture repeats the chunk's points. **Not seen in the game yet** (test B2). Before, a chunk was always drawn whole, and its few points lay on each other |
+| Brightness | Right on First Visit's ring (2026-12-29), 200 points a square metre, most of them drawn twice. **Since then each point is drawn once**, so the same ring may be dimmer: test B2 asks. No control yet; the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
 | A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**: which of the material's numbers it answers to is for a test in the game |
 | Another game version | The game's files are checked for what the bake relies on, and it stops with a message when they are not as expected |
 
@@ -546,8 +546,8 @@ Checked on 2026-12-26 with the real game files (`tools/bake/check-look.mjs`, 5 t
 | The level's spot | Chosen at the first bake and kept in the level's file as `spot`: over the sea west of the city, 3,000 m up or higher. No two levels of a project are in reach of each other, and none is in reach of V in the city. A level keeps its spot while it still fits | V has stood at 3,000 m, not higher |
 | Loading | Every piece loads and unloads together, by V's distance to the spot: anywhere on the level's ground, and 150 m more | Seen with the spike's ground |
 | The ground V stands on | An unseen mesh with a solid box in it, 100 m past the ground on each side, in several boxes when it is over 4 km. Written as the spike's ground was. Past its edge V falls | The spike's held V, one box of 4 km |
-| The floor, the sky, the sun | Placed by the world, and drawn from anywhere on the ground | **Not tried:** the spike's were placed by the app |
-| The points | The first object shown as points, placed by the world | **Not tried** that way |
+| The floor, the sky, the sun | Placed by the world, and drawn from anywhere on the ground | Seen (B1) |
+| The points | Every object with a model, as points, placed by the world | One object seen (B1). **Many: not yet** (B2) |
 | The darkness | A copy of one of the game's own weather areas (base game, read from the author's own game), over the ground, from 100 m under it to 3 km above. The darkness is named as a file and written into the area too | Seen with the spike's area. Its size and shape are new |
 | What is left out | Named after each bake, under **Show What to Know** | |
 
@@ -593,4 +593,13 @@ The owner agreed to all three as recommended.
 
 The first piece is done: a level made in the editor was baked, put in the game and visited (2026-12-29).
 
-1. Next, a plan to agree with the owner: the rest of a level (more objects, solids, walkable ground, the boundary as a cloud of our own), format 2, then the way in through a tub.
+The rest of a level, in the order the owner agreed to on 2026-12-29, each step tested in the game before the next:
+
+| Step | What | State |
+|---|---|---|
+| B2 | Many objects: every one with a model, as points | **Built 2026-12-29**, not run in the game ([Tests](testing.html), B2) |
+| B3 | Solid objects: `solid` and `both` | Not started. Until then a solid object shows as points, and the bake says so |
+| B4 | Walkable objects | Not started |
+| B5 | The Blackwall, as a cloud of our own at the edges | Not started |
+
+After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

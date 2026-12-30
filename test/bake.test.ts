@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { bakeLevel, bakeStop, leftOut } from "../src/bake/bake";
-import { CLOUD_SOURCES } from "../src/bake/cloud";
+import { CLOUD_SOURCES, textureNumbers } from "../src/bake/cloud";
 import type { GameJson } from "../src/bake/files";
 import { levelGround, solidEntity, solidMesh, solidSize } from "../src/bake/ground";
 import { installBake, readRecord, recordFile, removeBake } from "../src/bake/install";
@@ -15,6 +15,7 @@ import { readGlb } from "../src/glb";
 import { duplicateDeskLevel, newDeskLevel } from "../src/desk";
 import { newLevel, parseLevel, serialize, type LevelFile, type Vec3 } from "../src/model";
 import { addToProject, projectLevels } from "../src/projectFiles";
+import * as clouds from "./fixtures/clouds";
 
 // Stand-ins for the game's files, written by hand with only what the bake looks at. tools/bake/
 // check-level.mjs runs the same code on the real ones.
@@ -201,16 +202,16 @@ test("what stops a bake, and what it leaves out, in words", () => {
   assert.deepEqual(leftOut(level((l) => (l.boundary.kind = "none"))), []);
   const o = { id: "o1", name: "Ring", model: "models/ring.glb", position: [0, 0, 0] as Vec3, yaw: 0, scale: 1, show: "points" as const, walkable: true, motion: { kind: "spin" as const, speed: 1, amount: 0 } };
   const told = leftOut(level((l) => {
-    l.objects = [{ ...o, id: "o0", name: "Wall", show: "solid" }, o, { ...o, id: "o2" }];
+    l.objects = [{ ...o, id: "o0", name: "Wall", show: "solid", motion: undefined, walkable: false }, o, { ...o, id: "o2", motion: undefined, show: "both" }, { ...o, id: "o3", name: "Later", model: "" }];
     l.markers.push({ id: "m2", kind: "exit", name: "Out", position: [0, 0, 0], yaw: 0 });
     l.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }];
   })).join("\n");
-  for (const words of [/2 objects are not/, /Ring stands still/, /passes through it/, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
+  for (const words of [/^Wall shows as points in the game for now/m, /^Ring shows its points in the game, and not its solid/m, /^Later has no model/m, /^Ring stands still/m, /^2 objects are not solid/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
 });
 
 /** A REDbridge of the test's own: game files are the stand-ins, and a file on disk is its JSON. */
 function bridge(calls: string[] = [], fail?: string) {
-  const game: Record<string, () => GameJson> = { [LOOK_SOURCES.plane]: () => meshOf(1), [LOOK_SOURCES.environment]: environment, [CLOUD_SOURCES.entity]: entity, [AREA_SOURCE]: areaSector };
+  const game: Record<string, () => GameJson> = { [LOOK_SOURCES.plane]: () => meshOf(1), [LOOK_SOURCES.environment]: environment, [CLOUD_SOURCES.entity]: clouds.entity, [CLOUD_SOURCES.mesh]: clouds.mesh, [CLOUD_SOURCES.texture]: clouds.texture, [AREA_SOURCE]: areaSector };
   const put = (f: string, text: string): void => {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, text);
@@ -231,10 +232,10 @@ function bridge(calls: string[] = [], fail?: string) {
     return {};
   };
 }
-async function baked(l: LevelFile, root: string, n: number, fail?: string) {
+async function baked(l: LevelFile, root: string, n: number, fail?: string, readModel: (m: string) => Uint8Array | undefined = () => undefined) {
   const work = path.join(root, `work${n}`);
   fs.mkdirSync(work);
-  return bakeLevel({ level: l, taken: [], call: bridge([], fail), work, readModel: () => undefined });
+  return bakeLevel({ level: l, taken: [], call: bridge([], fail), work, readModel });
 }
 
 test("a bake goes into the project whole, and only its own files are ever replaced or removed", async () => {
@@ -303,6 +304,46 @@ test("a bake that cannot be made says so: no model, a REDbridge that fails", asy
     await assert.rejects(baked(ring, root, 1), /Ring's model, models\/ring\.glb, is not there/);
     await assert.rejects(baked(level(), root, 2, "sector.build"), /REDbridge says no/);
     await assert.rejects(baked(level((l) => (l.markers = [])), root, 3), /no arrival/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("every object with a model is baked, together, each model read once", async () => {
+  const root = temp();
+  try {
+    const o = { model: "models/ring.glb", yaw: 0, scale: 1, show: "points" as const, density: 20, walkable: false };
+    const l = level((x) => {
+      x.objects = [
+        { ...o, id: "obj_a", name: "A", position: [100, 0, 0] },
+        { ...o, id: "obj_b", name: "B", model: "models/box.glb", position: [-300, 50, 2], show: "solid" },
+        { ...o, id: "obj_c", name: "C", position: [0, 400, 0], scale: 2 },
+        { ...o, id: "obj_d", name: "D", model: "", position: [0, 0, 0] },
+      ];
+    });
+    const read: string[] = [];
+    const b = await baked(l, root, 1, undefined, (m) => (read.push(m), new Uint8Array(fs.readFileSync(path.join("test", "fixtures", m)))));
+    assert.deepEqual(read, ["models/ring.glb", "models/box.glb"]);
+    const of = (name: string): GameJson => JSON.parse(fs.readFileSync(path.join(b.archive, "mod", "edgespace", "test_level", name), "utf8")).Data.RootChunk;
+    assert.deepEqual(b.files.filter((f) => f.includes("points_")).map((f) => f.split("\\").pop()), ["points_0_position.xbm", "points_0_color.xbm", "points_0.mesh", "points_0.ent"]);
+    // One entity at the level's middle, with points at each object's place.
+    const sector = of("level.streamingsector"), at = sector.nodes.findIndex((n: GameJson) => n.Data.resource?.DepotPath.$value.endsWith("points_0.ent"));
+    const p = sector.nodeData.Data[at].transform.position;
+    assert.deepEqual(p, b.spot);
+    const drawn = of("points_0.ent").components[1].numInstances * 64, places = textureNumbers({ Data: { RootChunk: of("points_0_position.xbm") } });
+    const near = (x: number, y: number, by: number) => Array.from({ length: drawn }, (_, i) => i * 4).filter((i) => Math.hypot(places[i] * 0.25 - x, places[i + 1] * 0.25 - y) < by).length;
+    const counts = [near(100, 0, 10), near(-300, 50, 10), near(0, 400, 10)];
+    assert.ok(counts.every((n) => n > 50), counts.join());
+    // Nothing anywhere else.
+    assert.equal(counts[0] + counts[1] + counts[2], drawn);
+    const told = b.notes.join("\n");
+    assert.match(told, /^Its 3 objects have [\d,]+ points, 1 chunk of 262,144\.$/m);
+    assert.match(told, /^B shows as points in the game for now/m);
+    assert.match(told, /^D has no model/m);
+
+    await assert.rejects(baked(l, root, 2, undefined, (m) => (m.includes("box") ? undefined : new Uint8Array(3))), /^Error: B's model, models\/box\.glb, is not there\. Put the file back, or take the object out\.$/);
+    await assert.rejects(baked(l, root, 3), /A's model.* B's model.* C's model.*Put the files back/);
+    await assert.rejects(baked(l, root, 4, undefined, () => new Uint8Array(3)), /A's model, models\/ring\.glb, cannot be read/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

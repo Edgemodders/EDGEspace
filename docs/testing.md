@@ -12,13 +12,13 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 103 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `npm test` | 107 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
 | `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
-| `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Bakes two test objects from the game's own cloud files and reads them back point for point (about 16 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-26: 17,493 and 1,048,576 points |
+| `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Packs three test objects, turned and placed, into the game's own cloud files and reads them back point for point (about 30 to 40 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-29: 1,066,716 points in 5 chunks and 2 entities |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
-| `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-26: 18 files, none missing |
-| `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-26 |
-| `node tools/bake/make-test-level.mjs` with the same three arguments | No check: makes First Visit, the level of hand test B1, as a zip laid out like the game folder (under a minute) |
+| `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-29: 18 files, none missing, two objects in one chunk, each where the level has it |
+| `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
+| `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit` or `many-objects` | No check: makes the level of hand test B1 or B2 as a zip laid out like the game folder (under a minute), and the level itself with its models, for `tools/preview/preview.mjs` |
 | `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
 ## Hand tests
@@ -29,6 +29,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
+| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | Not run. Not in the game yet |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -152,6 +153,31 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 13. Click **Enter**. Then load the save you made before the test from the pause menu. V is on the street, and the window no longer says that V is in the level.
 
 A failed look is a result too: write what it looked like instead. For step 2, note what the window says when the level does not load.
+
+### B2: a level of many objects, in the game
+
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). Not run.
+
+28 objects with 1,377,100 points, in 6 chunks and 2 entities. It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether 6 chunks run smoothly.
+
+Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. First Visit can stay in: the two are out of each other's reach. No permission switch.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level.** If anything goes wrong, load that save.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `First Visit` and `Many Objects`.
+2. Click **Enter** beside `Many Objects`. V stands in the level within about 15 seconds.
+3. Look down, about 12 m ahead. Look: do two boxes 2 m wide stand there, left and right, with a pyramid 1 m wide between them a little farther on?
+4. Look: is the box on the right turned by 45 degrees, a corner towards V, and the one on the left square to V?
+5. Look: are these three as bright as the larger things behind them, neither a white glare nor too faint?
+6. Look ahead. Look: does an avenue of boxes 10 m wide run away from V, 11 on each side, those on the left turned a little and those on the right square?
+7. Look: does a ring 20 m across stand over the start of the avenue, and a very large pyramid at its far end?
+8. Look up to the right. Look: does a pyramid 20 m wide hang in the air, about 40 m up?
+9. Look: is the brightness right on all of them, near and far?
+10. Press F10 and walk through the ring and 200 m down the avenue. Look: does everything stay where it is and stay whole, with nothing gone, flickering or in two places?
+11. Look: does the game run as smoothly here as in First Visit? Write the frame rate if you can see it.
+12. Press F10 and click **Leave**. V stands on the street of the start.
+
+A failed look is a result too: write what it looked like instead. For step 5, say whether the small ones are brighter or fainter than the large ones.
 
 ### E1 and E2: first run, by script (2026-12-15)
 

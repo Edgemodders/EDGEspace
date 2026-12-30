@@ -15,7 +15,7 @@ import { floorFor, readLevels, arrivalOf } from "../../packs/edgespace/apps/edge
 import { bakeCode, checker, readJson, root, setUp, startBridge } from "./bridge.mjs";
 
 const { exe, game, out } = setUp();
-const bake = await bakeCode(out, ["bake/bake", "bake/install", "bake/sector", "bake/ground", "bake/spot", "bake/write", "bake/look", "model"]);
+const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/install", "bake/sector", "bake/ground", "bake/spot", "bake/write", "bake/look", "model"]);
 const { check, end } = checker();
 const near = (a, b, by = 0.01) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= by);
 const xyz = (v) => [v.X, v.Y, v.Z];
@@ -105,10 +105,18 @@ try {
     check(near(xyz(e.transform.position), from(p.position)) && near(xyz(e.scale), p.scale), `${p.mesh} stands somewhere else`);
     check(nodes[i].forceAutoHideDistance >= 2 * look.radius, `${p.mesh} is hidden from ${nodes[i].forceAutoHideDistance} m`);
   });
-  const ringAt = nodes.findIndex((n) => n.entityTemplate?.DepotPath.$value === `${folder}\\obj_ring.ent`), ring = entryOf(ringAt);
-  check(ringAt >= 0 && near(xyz(ring.transform.position), from([120, -150, 5])), "the ring stands somewhere else");
-  // A quarter turn, counter-clockwise from above.
-  if (ring) check(near([ring.transform.orientation.k, ring.transform.orientation.r], [Math.SQRT1_2, Math.SQRT1_2], 1e-4), "the ring is not turned as the level has it");
+  const pointsAt = nodes.findIndex((n) => n.entityTemplate?.DepotPath.$value === `${folder}\\points_0.ent`), points = entryOf(pointsAt);
+  check(pointsAt >= 0 && near(xyz(points.transform.position), at) && near([points.transform.orientation.k, points.transform.orientation.r], [0, 1], 1e-6), "the points stand somewhere else");
+  // Both objects are in the one cloud, each at its own place: the ring is turned a quarter, so it is long along Y.
+  const cloudMesh = seen.get(`${folder}\\points_0.mesh`), size = Object.assign({}, ...cloudMesh.localMaterialBuffer.materials.flatMap((m) => m.values)).WorldSize;
+  const numbers = bake.textureNumbers({ Data: { RootChunk: seen.get(`${folder}\\points_0_position.xbm`) } }), drawn = seen.get(`${folder}\\points_0.ent`).components.find((c) => c.numInstances).numInstances * 64;
+  const boxes = [[120, -150], [0, 0]].map(([x, y]) => {
+    const inIt = Array.from({ length: drawn }, (_, i) => [0, 1, 2].map((a) => numbers[i * 4 + a] * size)).filter((p) => Math.hypot(p[0] - x, p[1] - y) < 20);
+    return { n: inIt.length, size: [0, 1, 2].map((a) => Math.max(...inIt.map((p) => p[a])) - Math.min(...inIt.map((p) => p[a]))), low: Math.min(...inIt.map((p) => p[2])) };
+  });
+  console.log(`the points: ${boxes.map((b) => `${b.n} in ${b.size.map((v) => v.toFixed(2)).join(" x ")} m from ${b.low.toFixed(2)} up`).join("; ")}, ${drawn} drawn`);
+  check(boxes[0].n + boxes[1].n === drawn && boxes.every((b) => b.n > 500), "points stand where no object is");
+  check(near([boxes[0].low, boxes[1].low], [5, 0], 0.05) && boxes[0].size[1] > 2 * boxes[0].size[0] && near(boxes[1].size, [2, 2, 2], 0.05), "the objects are not turned or sized as the level has them");
   for (const e of entries) check(near(xyz(e.streamingRefPoint), at) && near(xyz(e.secondaryRefPointPosition), at) && e.streamingDistance === baked.range && e.secondaryRefPointDistance === baked.range, `entry ${e.nodeIdx} loads by another rule`);
   const boxAt = (e, min, max) => [min, max].map((c) => c.map((v, i) => v * xyz(e.scale)[i] + xyz(e.transform.position)[i]));
 
@@ -149,7 +157,7 @@ try {
   // Baked again, and another level beside it.
   const again = await bakeOne({ ...level, spot: baked.spot, objects: [] }, []);
   check(near(again.baked.spot, baked.spot), "a second bake moved the level");
-  check(record.files.some((f) => f.endsWith("obj_ring.ent")) && !fs.existsSync(path.join(project, ...record.files.find((f) => f.endsWith("obj_ring.ent")).split("/"))), "the ring's files are still there after a bake without it");
+  check(record.files.some((f) => f.endsWith("points_0.ent")) && !fs.existsSync(path.join(project, ...record.files.find((f) => f.endsWith("points_0.ent")).split("/"))), "the points' files are still there after a bake without objects");
   const other = await bakeOne(bake.newLevel("Check level two"), [{ name: level.name, at: baked.spot, range: baked.range }]);
   check(Math.hypot(...other.baked.spot.map((v, i) => v - baked.spot[i])) >= other.baked.range + baked.range, "two levels would load together");
   const both = await bridge.call("sector.find", { sources: ["project"], project });

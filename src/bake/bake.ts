@@ -4,8 +4,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { slug, type LevelFile, type LevelObject, type Marker, type Vec3 } from "../model";
+import { WARN_CHUNKS, countText } from "../points";
 import type { PictureFile, Pixels } from "../surface";
-import { CLOUD_SOURCES, cloudFiles, cloudPaths, objectPoints } from "./cloud";
+import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
 import { levelGround, solidSize } from "./ground";
 import { levelLook } from "./look";
@@ -46,8 +47,8 @@ export interface Baked {
 
 export const firstArrival = (level: LevelFile): Marker | undefined => level.markers.find((m) => m.kind === "arrival");
 
-/** The object the first version of the bake takes: the first one shown as points, with a model. */
-export const bakedObject = (level: LevelFile): LevelObject | undefined => level.objects.find((o) => o.show === "points" && o.model);
+/** The objects a bake puts in the game: every one with a model. All of them as points, so far. */
+export const bakedObjects = (level: LevelFile): LevelObject[] => level.objects.filter((o) => o.model);
 
 /** What stops a bake before it starts, in words, or nothing. */
 export function bakeStop(level: LevelFile): string | undefined {
@@ -60,14 +61,20 @@ export function bakeStop(level: LevelFile): string | undefined {
 }
 
 const some = (n: number, one: string, many: string): string => (n === 1 ? one : many.replace("#", String(n)));
+const called = (o: LevelObject): string => o.name || o.id;
 
 /** What the level has that this version does not bake, a line each. */
 export function leftOut(level: LevelFile): string[] {
   const out: string[] = [];
-  const baked = bakedObject(level), others = level.objects.filter((o) => o !== baked);
-  if (others.length) out.push(`${some(others.length, `${others[0].name || others[0].id} is`, "# objects are")} not in the game yet: this version takes one object, the first one shown as points.`);
-  if (baked?.motion) out.push(`${baked.name || baked.id} stands still in the game: motion is not baked yet.`);
-  if (baked?.walkable) out.push(`${baked.name || baked.id} is not solid in the game yet: V passes through it.`);
+  const baked = bakedObjects(level), without = level.objects.filter((o) => !o.model);
+  const tell = (list: LevelObject[], is: string, are: string): void => {
+    if (list.length) out.push(some(list.length, `${called(list[0])} ${is}`, `# objects ${are}`));
+  };
+  tell(without, "has no model, so nothing of it is in the game.", "have no model, so nothing of them is in the game.");
+  tell(baked.filter((o) => o.show === "solid"), "shows as points in the game for now, not as a solid.", "show as points in the game for now, not as solids.");
+  tell(baked.filter((o) => o.show === "both"), "shows its points in the game, and not its solid yet.", "show their points in the game, and not their solids yet.");
+  tell(baked.filter((o) => o.motion), "stands still in the game: motion is not baked yet.", "stand still in the game: motion is not baked yet.");
+  tell(baked.filter((o) => o.walkable), "is not solid in the game yet: V passes through it.", "are not solid in the game yet: V passes through them.");
   if (level.boundary.kind !== "none") out.push("The Blackwall at the edges is not in the game yet.");
   if (level.zips.length) out.push(`${some(level.zips.length, "The zip line is", "# zip lines are")} not in the game yet.`);
   const markers = level.markers.filter((m) => m !== firstArrival(level));
@@ -80,6 +87,11 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   const say = input.progress ?? (() => undefined);
   const stop = bakeStop(level);
   if (stop) throw new Error(stop);
+  // Read before anything is made, so a file that is missing is told at once.
+  const objects = bakedObjects(level), models = new Map<string, Uint8Array | undefined>();
+  for (const o of objects) if (!models.has(o.model)) models.set(o.model, input.readModel(o.model));
+  const lost = objects.filter((o) => !models.get(o.model));
+  if (lost.length) throw new Error(`${lost.slice(0, 5).map((o) => `${called(o)}'s model, ${o.model}, is not there.`).join(" ")}${lost.length > 5 ? ` Nor are ${lost.length - 5} more.` : ""} Put ${lost.length === 1 ? "the file back, or take the object out" : "the files back, or take the objects out"}.`);
   if (fs.readdirSync(work).length) throw new Error(`The work folder ${work} is not empty`);
   const archive = path.join(work, "archive"), scratch = path.join(work, "scratch"), build = path.join(work, "build");
   for (const dir of [archive, scratch, build]) fs.mkdirSync(dir);
@@ -109,25 +121,29 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   const half: Vec3 = [ground.box[0] / 2, ground.box[1] / 2, ground.box[2]];
   ground.places.forEach((position, i) => parts.push({ id: `ground_${i}`, kind: "entity", resource: ground.entity, position, yaw: 0, scale: [1, 1, 1], bounds: { min: [-half[0], -half[1], -half[2]], max: [half[0], half[1], 0] } }));
 
-  const object = bakedObject(level);
-  if (object) {
-    const name = object.name || object.id;
-    say(`${name}'s points`);
-    const model = input.readModel(object.model);
-    if (!model) throw new Error(`${name}'s model, ${object.model}, is not there. Put the file back, or take the object out.`);
-    const points = await objectPoints(model, object, level.look, input.decode ?? decodePicture);
-    notes.push(...points.problems.map((p) => `${name}: ${p}`));
-    if (points.capped) notes.push(`${name} has the most points one object may have (${points.count.toLocaleString("en-US")}): its surface asked for more.`);
-    if (points.count) {
-      const templates = { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) };
-      for (const file of cloudFiles(level.id, object.id, points, templates)) await write(file);
-      const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
-      points.positions.forEach((v, i) => {
-        min[i % 3] = Math.min(min[i % 3], v);
-        max[i % 3] = Math.max(max[i % 3], v);
+  if (objects.length) {
+    const packer = new CloudPacker(level.id, { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) });
+    let done = 0;
+    for (const [file, bytes] of models) {
+      const users = objects.filter((o) => o.model === file);
+      const model = await modelSurface(bytes!, input.decode ?? decodePicture).catch((e) => {
+        throw new Error(`${called(users[0])}'s model, ${file}, cannot be read: ${e instanceof Error ? e.message : e}`);
       });
-      parts.push({ id: slug(object.id), kind: "entity", resource: cloudPaths(level.id, object.id, points.count).entity, position: object.position, yaw: object.yaw, scale: [1, 1, 1], bounds: { min, max } });
-    } else notes.push(`${name} has no surface to put points on, so nothing of it is in the game.`);
+      notes.push(...model.problems.map((p) => `${file}: ${p}`));
+      for (const o of users) {
+        say(objects.length === 1 ? `${called(o)}'s points` : `${called(o)}'s points (${++done} of ${objects.length} objects)`);
+        const points = objectPoints(model, o, level.look);
+        if (points.capped) notes.push(`${called(o)} has the most points one object may have (${points.count.toLocaleString("en-US")}): its surface asked for more.`);
+        if (!points.count) notes.push(`${called(o)} has no surface to put points on, so nothing of it is in the game.`);
+        for (const f of packer.add(points, o)) await write(f);
+      }
+      // A large model goes once its objects are made.
+      models.set(file, undefined);
+    }
+    for (const f of packer.end()) await write(f);
+    // Every place is in the points already, so the clouds stand at the level's own middle.
+    packer.clouds.forEach((c, i) => parts.push({ id: `points_${i}`, kind: "entity", resource: c.path, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1], bounds: c.bounds }));
+    if (packer.points) notes.push(`Its ${some(objects.length, "object has", "# objects have")} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
   }
 
   say("the piece of world");

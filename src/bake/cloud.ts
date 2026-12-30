@@ -1,15 +1,16 @@
-// An object's points as the game's own kind of point cloud (docs/design.md, "The bake"): for each
-// chunk of 262,144 points a texture of places, a texture of colours and a mesh that names the two,
-// and one entity that draws them all. Everything here is WolvenKit's JSON, which REDbridge turns
-// into game files.
+// A level's points as the game's own kind of point cloud (docs/design.md, "The bake"): for each chunk
+// of 262,144 points a texture of places, a texture of colours and a mesh that names the two, and an
+// entity for every four chunks that draws them. The objects share the chunks, since a chunk costs
+// the game the same two textures however few points are in it. Everything here is WolvenKit's JSON,
+// which REDbridge turns into game files.
 //
 // The files start as copies of the game's own, read from the author's game when the bake runs and
 // passed in here as templates. None of them is kept in this repo. No VS Code and no files here.
-import { CHUNK_POINTS, MOST_OBJECT_POINTS, chunkCount, hashText, pointCount, rgb } from "../points";
-import { slug, type LevelObject, type Look } from "../model";
+import { CHUNK_POINTS, hashText, pointCount, rgb } from "../points";
+import type { LevelObject, Look, Vec3 } from "../model";
 import { copy, levelFolder, resourcePath, unlike, type GameFile, type GameJson } from "./files";
 import { readGlb } from "../glb";
-import { PointMaker, loadPictures, type PictureFile, type Pixels } from "../surface";
+import { PointMaker, loadPictures, type PictureFile, type Pixels, type SurfacePart } from "../surface";
 
 /** The game's files a cloud starts from. */
 export const CLOUD_SOURCES = {
@@ -27,10 +28,25 @@ const CLOUD_PARTS = ["Cyberparticles04", "Cyberparticles03", "Cyberparticles02",
 const SIDE = 512;
 /** A point in a texture is four 32-bit floats: x, y, z and 1, or red, green, blue and 1. */
 const POINT_BYTES = 16;
-/** The cloud mesh is 64 quads, and the entity draws it this many times: 262,144 points. */
-const INSTANCES = CHUNK_POINTS / 64;
+/** The cloud mesh is 64 quads, one a point, and the entity says how many times it is drawn: 4,096 times for a whole chunk. */
+const QUADS = 64;
 
-/** An object's points in its own space, metres, Z up, at its size in the level; its place and turn are left to what places it. */
+/** A model's surface, read once for all the objects that show it. */
+export interface ModelSurface {
+  parts: SurfacePart[];
+  /** Square metres, at the model's own size. */
+  area: number;
+  /** What the author should know, a line each. */
+  problems: string[];
+}
+
+export async function modelSurface(model: Uint8Array, decode: (file: PictureFile) => Promise<Pixels>): Promise<ModelSurface> {
+  const parts = readGlb(model);
+  const problems = await loadPictures(parts, decode);
+  return { parts, area: parts.reduce((sum, p) => sum + p.area, 0), problems };
+}
+
+/** An object's points in its own space, metres, Z up, at its size in the level; its place and turn come when it is packed. */
 export interface Points {
   count: number;
   /** x, y, z a point. */
@@ -39,54 +55,36 @@ export interface Points {
   colors: Float32Array;
   /** The surface asked for more points than one object may have. */
   capped: boolean;
-  /** What the author should know, a line each. */
-  problems: string[];
 }
 
-/** The points the editor draws for this object, from its model file's bytes. */
-export async function objectPoints(
-  model: Uint8Array,
-  object: Pick<LevelObject, "id" | "scale" | "density" | "color">,
-  look: Pick<Look, "density" | "tint">,
-  decode: (file: PictureFile) => Promise<Pixels>,
-): Promise<Points> {
-  const parts = readGlb(model);
-  const problems = await loadPictures(parts, decode);
-  const area = parts.reduce((sum, p) => sum + p.area, 0);
-  const { count, capped } = pointCount(area * object.scale * object.scale, object.density ?? look.density);
+/** The points the editor draws for this object. */
+export function objectPoints(model: ModelSurface, object: Pick<LevelObject, "id" | "scale" | "density" | "color">, look: Pick<Look, "density" | "tint">): Points {
+  const { count, capped } = pointCount(model.area * object.scale * object.scale, object.density ?? look.density);
   const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
-  const maker = new PointMaker(parts, count, hashText(object.id), rgb(object.color ?? look.tint), positions, colors);
+  const maker = new PointMaker(model.parts, count, hashText(object.id), rgb(object.color ?? look.tint), positions, colors);
   while (maker.round());
   for (let i = 0; i < positions.length; i++) positions[i] *= object.scale;
-  return { count, positions, colors, capped, problems };
+  return { count, positions, colors, capped };
 }
 
-/** Where a cloud's files go in the mod, as the game writes paths. */
-export interface CloudPaths {
-  entity: string;
-  chunks: { mesh: string; position: string; color: string }[];
+/** Where a chunk's files go in the mod, as the game writes paths, and an entity's: both counted from 0. */
+export function chunkPaths(levelId: string, chunk: number): { mesh: string; position: string; color: string } {
+  const base = `${levelFolder(levelId)}\\points_${chunk}`;
+  return { mesh: `${base}.mesh`, position: `${base}_position.xbm`, color: `${base}_color.xbm` };
 }
-
-export function cloudPaths(levelId: string, objectId: string, points: number): CloudPaths {
-  const base = `${levelFolder(levelId)}\\${slug(objectId)}`;
-  return {
-    entity: `${base}.ent`,
-    chunks: Array.from({ length: chunkCount(points) }, (_, i) => ({ mesh: `${base}_${i}.mesh`, position: `${base}_${i}_position.xbm`, color: `${base}_${i}_color.xbm` })),
-  };
-}
+export const cloudPath = (levelId: string, cloud: number): string => `${levelFolder(levelId)}\\points_${cloud}.ent`;
 
 /**
- * One chunk of three-number points as a texture's bytes, each number divided by `per`. The game
- * draws a texture's every point, so the last chunk is filled up from the object's first point on:
- * repeating only its own few would draw them many times over, brighter than the rest.
+ * The first `count` three-number points of a chunk as a texture's bytes, each number divided by
+ * `per`. A chunk that is not full repeats them to its end. The entity draws only as many as there
+ * are (`instances`), so the repeats are not seen but for the last few.
  */
-export function chunkBytes(values: Float32Array, chunk: number, per = 1): Uint8Array {
-  const first = chunk * CHUNK_POINTS, count = values.length / 3;
-  if (!(count > first)) throw new Error(`There is no chunk ${chunk} in ${count} points`);
+export function chunkBytes(values: Float32Array, count: number, per = 1): Uint8Array {
+  if (!(count > 0) || count > CHUNK_POINTS || values.length < count * 3) throw new Error(`A chunk has 1 to ${CHUNK_POINTS} points, not ${count}`);
   const out = new Uint8Array(CHUNK_POINTS * POINT_BYTES);
   const view = new DataView(out.buffer);
   for (let i = 0; i < CHUNK_POINTS; i++) {
-    const from = ((first + i) % count) * 3, to = i * POINT_BYTES;
+    const from = (i % count) * 3, to = i * POINT_BYTES;
     view.setFloat32(to, values[from] / per, true);
     view.setFloat32(to + 4, values[from + 1] / per, true);
     view.setFloat32(to + 8, values[from + 2] / per, true);
@@ -94,6 +92,13 @@ export function chunkBytes(values: Float32Array, chunk: number, per = 1): Uint8A
   }
   return out;
 }
+
+/**
+ * How many times the 64 quads are drawn for a chunk of `count` points. The quads are all alike, so
+ * the material counts them through, 64 an instance. The game's own part-full cloud goes the same
+ * way: 103,942 points, then nothing, and 1,500 instances.
+ */
+export const instances = (count: number): number => Math.ceil(count / QUADS);
 
 function textureBlob(json: GameJson): GameJson {
   return json?.Data?.RootChunk?.renderTextureResource?.renderResourceBlobPC?.Data;
@@ -160,23 +165,30 @@ export function meshJson(template: GameJson, position: string, color: string): G
   return out;
 }
 
+/** A chunk as an entity draws it. */
+export interface Chunk {
+  mesh: string;
+  /** How many points are in it. */
+  points: number;
+}
+
 /**
- * The entity that draws an object's chunks: the game's own, with only its effect spawner and one
+ * The entity that draws up to four chunks: the game's own, with only its effect spawner and one
  * cloud part a chunk left in it, each at the entity's own place and at size 1.
  */
-export function entityJson(template: GameJson, meshes: string[]): GameJson {
-  if (!meshes.length || meshes.length > CLOUD_PARTS.length) throw new Error(`One object has 1 to ${CLOUD_PARTS.length} chunks, not ${meshes.length}`);
+export function entityJson(template: GameJson, chunks: Chunk[]): GameJson {
+  if (!chunks.length || chunks.length > CLOUD_PARTS.length) throw new Error(`One entity has 1 to ${CLOUD_PARTS.length} chunks, not ${chunks.length}`);
   const out = copy(template);
   const root = out?.Data?.RootChunk;
   if (root?.$type !== "entEntityTemplate" || !Array.isArray(root.components)) throw unlike("cloud entity", "not an entity");
   const spawner = root.components.find((c: GameJson) => c?.$type === "entEffectSpawnerComponent");
   if (!spawner) throw unlike("cloud entity", "no effect spawner");
-  const clouds = meshes.map((mesh, i) => {
+  const clouds = chunks.map(({ mesh, points }, i) => {
     const part = root.components.find((c: GameJson) => c?.$type === "entMeshComponent" && c.name?.$value === CLOUD_PARTS[i]);
     if (!part?.mesh?.DepotPath || !part.localTransform?.Position?.x || part.numInstances === undefined) throw unlike("cloud entity", `no ${CLOUD_PARTS[i]}`);
     part.mesh.DepotPath = resourcePath(mesh);
     part.meshAppearance.$value = "default";
-    part.numInstances = INSTANCES;
+    part.numInstances = instances(points);
     part.visualScale = { $type: "Vector3", X: 1, Y: 1, Z: 1 };
     // The game's clouds hang on a part that is left out here: ours stand on the entity itself.
     part.parentTransform = null;
@@ -185,7 +197,7 @@ export function entityJson(template: GameJson, meshes: string[]): GameJson {
     return part;
   });
   root.components = [spawner, ...clouds];
-  root.resolvedDependencies = meshes.map((mesh) => ({ DepotPath: resourcePath(mesh), Flags: "Soft" }));
+  root.resolvedDependencies = chunks.map(({ mesh }) => ({ DepotPath: resourcePath(mesh), Flags: "Soft" }));
   return out;
 }
 
@@ -195,17 +207,81 @@ export interface CloudTemplates {
   entity: GameJson;
 }
 
-/** All the files of an object's cloud; none for an object without points. */
-export function cloudFiles(levelId: string, objectId: string, points: Points, templates: CloudTemplates): GameFile[] {
-  if (points.count > MOST_OBJECT_POINTS) throw new Error(`One object has at most ${MOST_OBJECT_POINTS} points, not ${points.count}`);
-  if (!points.count) return [];
-  const paths = cloudPaths(levelId, objectId, points.count);
-  const files: GameFile[] = [], per = worldSize(templates.mesh);
-  paths.chunks.forEach((c, i) => {
-    files.push({ path: c.position, json: () => textureJson(templates.texture, chunkBytes(points.positions, i, per)) });
-    files.push({ path: c.color, json: () => textureJson(templates.texture, chunkBytes(points.colors, i)) });
-    files.push({ path: c.mesh, json: () => meshJson(templates.mesh, c.position, c.color) });
-  });
-  files.push({ path: paths.entity, json: () => entityJson(templates.entity, paths.chunks.map((c) => c.mesh)) });
-  return files;
+/** One entity's cloud: its file, and the box all its points are in, from the level's middle. */
+export interface Cloud {
+  path: string;
+  points: number;
+  bounds: { min: Vec3; max: Vec3 };
+}
+
+/**
+ * Packs the points of a level's objects into chunks, one object after another, each point where it
+ * is in the level. A chunk's files are handed out as soon as it is full, so a large level is never
+ * held whole: write what `add` answers before the next call, since the chunk is used again.
+ */
+export class CloudPacker {
+  /** The entities so far; all of them after `end`. */
+  readonly clouds: Cloud[] = [];
+  /** How many points went in. */
+  points = 0;
+  chunks = 0;
+  private readonly per: number;
+  private readonly positions = new Float32Array(CHUNK_POINTS * 3);
+  private readonly colors = new Float32Array(CHUNK_POINTS * 3);
+  /** Points in the chunk being filled. */
+  private held = 0;
+  private waiting: Chunk[] = [];
+  private min: Vec3 = [Infinity, Infinity, Infinity];
+  private max: Vec3 = [-Infinity, -Infinity, -Infinity];
+
+  constructor(
+    private readonly levelId: string,
+    private readonly templates: CloudTemplates,
+  ) {
+    this.per = worldSize(templates.mesh);
+  }
+
+  /** An object's points, turned `yaw` degrees counter-clockwise and put at its place. */
+  *add(points: Points, place: { position: Vec3; yaw: number }): Generator<GameFile> {
+    const turn = (place.yaw * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn);
+    for (let i = 0; i < points.count * 3; i += 3) {
+      const x = points.positions[i], y = points.positions[i + 1], to = this.held * 3;
+      this.positions[to] = x * cos - y * sin + place.position[0];
+      this.positions[to + 1] = x * sin + y * cos + place.position[1];
+      this.positions[to + 2] = points.positions[i + 2] + place.position[2];
+      for (let a = 0; a < 3; a++) {
+        const v = this.positions[to + a];
+        if (v < this.min[a]) this.min[a] = v;
+        if (v > this.max[a]) this.max[a] = v;
+        this.colors[to + a] = points.colors[i + a];
+      }
+      this.points++;
+      if (++this.held === CHUNK_POINTS) yield* this.chunk();
+    }
+  }
+
+  /** The files of what is left: the last chunk, and the last entity. */
+  *end(): Generator<GameFile> {
+    if (this.held) yield* this.chunk();
+    if (this.waiting.length) yield this.cloud();
+  }
+
+  private *chunk(): Generator<GameFile> {
+    const paths = chunkPaths(this.levelId, this.chunks++), n = this.held;
+    yield { path: paths.position, json: () => textureJson(this.templates.texture, chunkBytes(this.positions, n, this.per)) };
+    yield { path: paths.color, json: () => textureJson(this.templates.texture, chunkBytes(this.colors, n)) };
+    yield { path: paths.mesh, json: () => meshJson(this.templates.mesh, paths.position, paths.color) };
+    this.waiting.push({ mesh: paths.mesh, points: n });
+    this.held = 0;
+    if (this.waiting.length === CLOUD_PARTS.length) yield this.cloud();
+  }
+
+  private cloud(): GameFile {
+    const path = cloudPath(this.levelId, this.clouds.length), chunks = this.waiting;
+    this.clouds.push({ path, points: chunks.reduce((sum, c) => sum + c.points, 0), bounds: { min: this.min, max: this.max } });
+    this.waiting = [];
+    this.min = [Infinity, Infinity, Infinity];
+    this.max = [-Infinity, -Infinity, -Infinity];
+    return { path, json: () => entityJson(this.templates.entity, chunks) };
+  }
 }
