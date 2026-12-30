@@ -124,7 +124,7 @@ export function textureNumbers(json: GameJson): Float32Array {
 }
 
 /** The default look's material of a cloud mesh. The JSON holds each material twice, in the list and in the raw buffer: both, or the one there is. */
-function cloudMaterials(json: GameJson): GameJson[] {
+export function cloudMaterials(json: GameJson): GameJson[] {
   const root = json?.Data?.RootChunk;
   if (root?.$type !== "CMesh") throw unlike("cloud mesh", "not a mesh");
   // The look an entity asks for as "default", its material's name, and that material's place in the list.

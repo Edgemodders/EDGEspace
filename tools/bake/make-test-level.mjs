@@ -6,6 +6,8 @@
 //
 //   first-visit    test B1: one ring of points
 //   many-objects   test B2: small and large objects, turned, raised and far away, in seven chunks
+//   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
+//                  points' material changed (`tries` below)
 //
 // The out folder must not exist: this makes it, and leaves it (files made from the game's are in it,
 // so keep it outside the repo). The level itself is in it too, under level/, for tools/preview.
@@ -15,7 +17,7 @@ import * as path from "node:path";
 import { bakeCode, root, setUp, startBridge } from "./bridge.mjs";
 
 const { exe, game, out } = setUp();
-const bake = await bakeCode(out, ["bake/bake", "model"]);
+const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/write", "model", "points"]);
 const object = (id, name, model, position, scale, density, yaw = 0) => ({ id: `obj_${id}`, name, model: `models/${model}.glb`, position, yaw, scale, show: "points", density, walkable: false });
 // Both stand 5.5 km or more from the nearest landscape of the Cyberspace spike, and out of each
 // other's reach, so all of them can be in the game together. V looks along +Y at the sun, a little
@@ -40,7 +42,84 @@ const levels = {
     level.objects.push(object("floating", "Floating pyramid", "pyramid", [70, -60, 40], 10, 60), object("far", "Great pyramid", "pyramid", [0, 380, 0], 60, 15));
     return level;
   },
+  "far-points": () => {
+    const level = bake.newLevel("Far Points");
+    level.spot = [-10500, -14000, 3000];
+    // A row across V's view, six on each side of the ground's middle line. Each box, 30 m wide, has
+    // exactly one chunk's points, so the chunks and the boxes go in the same order.
+    tries.forEach((_, i) => level.objects.push(object(`try_${i + 1}`, `Try ${i + 1}`, "box", [-247.5 + 45 * i, 200, 0], 15, bake.CHUNK_POINTS / (24 * 15 * 15))));
+    return level;
+  },
 };
+/**
+ * Seen in test B2 (2026-12-30): past about 130 m from V, points rise and stretch into columns, and
+ * past 200 m they all hang about 50 m up. The game's own clouds are 45 m wide at most, so nothing
+ * of the game shows it. One change a box, from left to right: `set` in its material, or `grow`, the
+ * same box made of places so many times smaller on a cloud drawn so many times larger.
+ */
+const vector = (n) => ({ $type: "Vector4", W: n, X: n, Y: n, Z: n });
+const tries = [
+  { what: "as Bake Level makes it" },
+  { what: "UnRevealTime -1", set: { UnRevealTime: -1 } },
+  { what: "UnRevealTime -10", set: { UnRevealTime: -10 } },
+  { what: "no Displace01 and Displace02", set: { Displace01: 0, Displace02: 0 } },
+  { what: "GlobalNoiseScale 0", set: { GlobalNoiseScale: 0 } },
+  { what: "no StretchMul and StretchMax", set: { StretchMul: 0, StretchMax: 0 } },
+  { what: "WarpLocation 0", set: { WarpLocation: vector(0) } },
+  { what: "DissolveGlobalTime 0", set: { DissolveGlobalTime: 0 } },
+  { what: "DissolveGlobalTime 3", set: { DissolveGlobalTime: 3 } },
+  { what: "trans_extent 1000", set: { trans_extent: vector(1000) } },
+  { what: "places 10 times smaller, drawn 10 times larger", grow: 10 },
+  { what: "no displacing, noise or stretching (4, 5 and 6 together)", set: { Displace01: 0, Displace02: 0, GlobalNoiseScale: 0, StretchMul: 0, StretchMax: 0 } },
+];
+/** Puts the tries into the baked files. */
+async function putTries(archive, levelId, work) {
+  const change = async (gamePath, edit) => {
+    const file = bake.onDisk(archive, gamePath), json = path.join(work, "try.json");
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const root = JSON.parse(fs.readFileSync(json, "utf8"));
+    edit(root);
+    fs.writeFileSync(json, JSON.stringify(root));
+    await bridge.call("cr2w.fromJson", { outFile: file, jsonFile: json });
+    // Read back: a value the game's format drops would make a try that tries nothing.
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const back = JSON.parse(fs.readFileSync(json, "utf8"));
+    fs.rmSync(json);
+    return back;
+  };
+  for (const [i, { set, grow }] of tries.entries()) {
+    const { mesh, position } = bake.chunkPaths(levelId, i);
+    if (set) {
+      const back = await change(mesh, (json) => {
+        for (const material of bake.cloudMaterials(json))
+          for (const [name, value] of Object.entries(set)) {
+            material.values = material.values.filter((v) => v[name] === undefined);
+            material.values.push({ $type: value.$type ?? "Float", [name]: value });
+          }
+      });
+      for (const material of bake.cloudMaterials(back))
+        for (const [name, value] of Object.entries(set)) {
+          const got = material.values.find((v) => v[name] !== undefined)?.[name];
+          if ((got?.X ?? got) !== (value.X ?? value)) throw new Error(`${name} of try ${i + 1} is ${JSON.stringify(got)} in the file`);
+        }
+    }
+    if (grow) {
+      let was;
+      const back = await change(position, (json) => {
+        const places = bake.textureNumbers(json);
+        was = places[0];
+        const smaller = places.map((v, at) => (at % 4 === 3 ? v : v / grow));
+        json.Data = bake.textureJson(json, new Uint8Array(smaller.buffer)).Data;
+      });
+      if (Math.abs(bake.textureNumbers(back)[0] * grow - was) > 0.001) throw new Error(`Try ${i + 1}'s places did not change`);
+      const scaled = await change(bake.cloudPath(levelId, i >> 2), (json) => {
+        json.Data.RootChunk.components.filter((c) => c.$type === "entMeshComponent")[i & 3].visualScale = { $type: "Vector3", X: grow, Y: grow, Z: grow };
+      });
+      if (scaled.Data.RootChunk.components.filter((c) => c.$type === "entMeshComponent")[i & 3].visualScale.X !== grow) throw new Error(`Try ${i + 1}'s size did not change`);
+    }
+    console.log(`  ${i + 1}: ${tries[i].what}`);
+  }
+}
 const asked = process.argv.indexOf("--level"), which = asked < 0 ? "first-visit" : process.argv[asked + 1];
 if (!Object.hasOwn(levels, which)) throw new Error(`--level is one of ${Object.keys(levels).join(", ")}`);
 const level = levels[which]();
@@ -58,6 +137,10 @@ try {
   fs.mkdirSync(mods, { recursive: true });
   const baked = await bake.bakeLevel({ level, taken: [], call: bridge.call, work, readModel: (m) => new Uint8Array(fs.readFileSync(path.join(models, path.basename(m)))) });
   if (baked.spot.join() !== level.spot.join()) throw new Error(`The level went to ${baked.spot}`);
+  if (which === "far-points") {
+    if (baked.files.filter((f) => /points_\d+\.mesh$/.test(f)).length !== tries.length) throw new Error("A box is not one chunk");
+    await putTries(baked.archive, level.id, out);
+  }
   const packed = await bridge.call("project.pack", { dir: baked.archive, outDir: path.join(out, "packed"), modName: `edgespace_${level.id}` });
   if (packed.warnings.length) throw new Error(packed.warnings.join("; "));
   fs.copyFileSync(packed.archive, path.join(mods, `edgespace_${level.id}.archive`));

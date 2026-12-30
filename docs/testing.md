@@ -18,7 +18,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-29: 18 files, none missing, two objects in one chunk, each where the level has it |
 | `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
-| `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit` or `many-objects` | No check: makes the level of hand test B1 or B2 as a zip laid out like the game folder (under a minute), and the level itself with its models, for `tools/preview/preview.mjs` |
+| `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit`, `many-objects` or `far-points` | No check: makes the level of hand test B1, B2 or B2-FAR as a zip laid out like the game folder (within two minutes), and the level itself with its models, for `tools/preview/preview.mjs` |
 | `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
 ## Hand tests
@@ -29,7 +29,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
-| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | Not run. In the dev PC's game since 2026-12-30 |
+| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure |
+| B2-FAR | What lifts far points, in the game (the level Far Points) | Not run. Built on 2026-12-30, not in the game |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -158,7 +159,7 @@ A failed look is a result too: write what it looked like instead. For step 2, no
 
 ### B2: a level of many objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). In the dev PC's game since 2026-12-30, not run.
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). In the dev PC's game since 2026-12-30. Run once, not passed (below).
 
 28 objects with 1,377,100 points, in 6 chunks and 2 entities. It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether 6 chunks run smoothly.
 
@@ -180,6 +181,49 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 12. Press F10 and click **Leave**. V stands on the street of the start.
 
 A failed look is a result too: write what it looked like instead. For step 5, say whether the small ones are brighter or fainter than the large ones.
+
+**Run 1, by EDGEweb on 2026-12-30** (REDnode 0.106.3, dev PC; its pictures were looked at here too):
+
+| Steps | Result |
+|---|---|
+| 1, 2, 3, 4, 8, 11, 12 | As expected. 97 frames a second, against 95 and 99 in First Visit. V came back to the spot of the start |
+| 6, 7, 9, 10 | Not as expected, all from one fault. Up to about 130 m from V everything stands right. Farther off, points rise and stretch into tall columns; past about 200 m they all hang in a glare about 50 m up. From the arrival that takes boxes 5 to 11 of each row and the great pyramid. Each turns right as V comes near |
+| 5 | Unsure: no glare and not faint, but the two small boxes are plainly brighter than the large ones. That is the level's own doing: it gives the small ones 200 points a square metre and the large ones 40. A later run needs the same number on both |
+
+Nothing is misplaced in the files. The material does it by distance; test B2-FAR looks for the setting.
+
+### B2-FAR: what lifts far points, in the game
+
+EDGEspace for REDnode 0.1.0 with the level Far Points (`tools/bake/make-test-level.mjs --level far-points`). Built on 2026-12-30, not in the game.
+
+Twelve boxes alike, 30 m wide, stand side by side 400 m ahead of V: six on each side of the bright line down the middle of the ground. Each has one setting of the points' material changed. A box that stands whole from there shows the way to mend the fault.
+
+| Box, from the left | What is changed |
+|---|---|
+| 1 | Nothing: as Bake Level makes it |
+| 2, 3 | `UnRevealTime` -1 and -10. The game's own reveal of a cloud takes this from 1 to 0, so it is the first suspect |
+| 4 | `Displace01` and `Displace02` 0 |
+| 5 | `GlobalNoiseScale` 0 |
+| 6 | `StretchMul` and `StretchMax` 0 |
+| 7 | `WarpLocation` 0 |
+| 8, 9 | `DissolveGlobalTime` 0 and 3 |
+| 10 | `trans_extent` 1000 |
+| 11 | Places 10 times smaller, on a cloud drawn 10 times larger |
+| 12 | 4, 5 and 6 together |
+
+Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The other two levels can stay in. No permission switch.
+
+Before: as B2's.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `Far Points`.
+2. Click **Enter** beside `Far Points`. V stands in the level within about 15 seconds.
+3. Look ahead, without moving, and take a picture. For each of the twelve places, from left to right, write one of: a whole box on the ground, lifted (columns or glare), nothing there, or something else.
+4. Press F10, walk 200 m ahead along the bright line, and take a picture. Write the same for each place.
+5. Walk on until the row is about 60 m ahead. Look: do all twelve stand on the ground as whole boxes of the same size and brightness? Write which does not, and how it differs.
+6. Write the frame rate at the arrival, beside First Visit's 95 to 99.
+7. Press F10 and click **Leave**. V stands on the street of the start.
+
+No box has to look right for this test to be of use: which ones do is the result.
 
 ### E1 and E2: first run, by script (2026-12-15)
 
