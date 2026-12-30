@@ -20,6 +20,19 @@ export interface BakeRecord {
   arrival: Pick<Marker, "id" | "name" | "position" | "yaw">;
   /** The files it wrote, from the project's folder, with `/`. */
   files: string[];
+  /** What the author should know, a line each, and when it was baked. Bakes before 2026-12-30 kept neither. */
+  notes?: string[];
+  baked?: string;
+}
+
+/** What Show What to Know says of a bake, a line each. `when` is the author's own way to write a time. */
+export function bakeWords(record: BakeRecord, project: string, when: (date: Date) => string): string[] {
+  const date = record.baked ? new Date(record.baked) : undefined;
+  return [
+    `${record.name}, baked into ${project}${date && !Number.isNaN(date.getTime()) ? ` on ${when(date)}` : ""}: ${record.files.length} files, at ${record.spot.join(", ")} in the game's world. That place is kept in the level's file, as its spot.`,
+    ...(record.notes ?? ["This version of EDGEspace did not make this bake. Bake the level again to see what to know about it."]).map((n) => `  - ${n}`),
+    "  - The mod needs ArchiveXL. It is in the game once the project is packed and installed.",
+  ];
 }
 
 export const recordFile = (levelFile: string): string => path.join(path.dirname(levelFile), `${fileIdOf(levelFile)}.bake.json`);
@@ -33,7 +46,8 @@ export function readRecord(levelFile: string): BakeRecord | undefined {
   try {
     const r = JSON.parse(fs.readFileSync(recordFile(levelFile), "utf8")) as Partial<BakeRecord>;
     if (r.tool !== "EDGEspace" || r.format !== 1 || !Array.isArray(r.files)) return undefined;
-    return { ...(r as BakeRecord), files: r.files.filter((f) => typeof f === "string" && ours(f)) };
+    const { notes, ...rest } = r as BakeRecord;
+    return { ...rest, files: r.files.filter((f) => typeof f === "string" && ours(f)), ...(Array.isArray(notes) ? { notes: notes.filter((n) => typeof n === "string") } : {}) };
   } catch {
     return undefined;
   }
@@ -70,7 +84,7 @@ export function installBake(projectDir: string, levelFile: string, level: { id: 
   const taken = files.find((f) => !before.includes(f) && fs.existsSync(full(projectDir, f)));
   if (taken) throw new Error(`The project has a file at ${taken} that this level's bake did not write. Another level may have the same id. Move the file away, or give this level another name and id, then bake again.`);
   const { id, name, position, yaw } = baked.arrival;
-  const record: BakeRecord = { tool: "EDGEspace", format: 1, level: level.id, name: level.name, spot: baked.spot, range: baked.range, arrival: { id, name, position, yaw }, files };
+  const record: BakeRecord = { tool: "EDGEspace", format: 1, level: level.id, name: level.name, spot: baked.spot, range: baked.range, arrival: { id, name, position, yaw }, files, notes: baked.notes, baked: new Date().toISOString() };
   const save = (r: BakeRecord): void => fs.writeFileSync(recordFile(levelFile), JSON.stringify(r, null, 2) + "\n");
   // Old and new until all is in place, so a bake cut short leaves no file without a name in the record.
   save({ ...record, files: [...new Set([...before, ...files])] });

@@ -261,6 +261,11 @@
         "icon": "$(package)"
       },
       {
+        "command": "edgespace.project.whatToKnow",
+        "title": "Show What to Know",
+        "category": "EDGEspace"
+      },
+      {
         "command": "edgespace.project.remove",
         "title": "Remove from Project...",
         "category": "EDGEspace",
@@ -612,14 +617,19 @@
           "group": "navigation@1"
         },
         {
-          "command": "edgespace.library.add",
+          "command": "edgespace.project.whatToKnow",
           "when": "view == edgespace.project && viewItem == edgespace.project.level",
           "group": "navigation@2"
         },
         {
-          "command": "edgespace.library.copyToDesk",
+          "command": "edgespace.library.add",
           "when": "view == edgespace.project && viewItem == edgespace.project.level",
           "group": "navigation@3"
+        },
+        {
+          "command": "edgespace.library.copyToDesk",
+          "when": "view == edgespace.project && viewItem == edgespace.project.level",
+          "group": "navigation@4"
         },
         {
           "command": "edgespace.project.remove",
@@ -718,6 +728,10 @@
         },
         {
           "command": "edgespace.project.bake",
+          "when": "false"
+        },
+        {
+          "command": "edgespace.project.whatToKnow",
           "when": "false"
         },
         {

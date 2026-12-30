@@ -6,7 +6,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { bakeLevel, bakeStop } from "./bake/bake";
-import { installBake, readRecord, type BakeRecord } from "./bake/install";
+import { bakeWords, installBake, readRecord, type BakeRecord } from "./bake/install";
 import { loadRange } from "./bake/spot";
 import type { BridgeCall } from "./bake/write";
 import { readLevelFile } from "./levelFiles";
@@ -57,6 +57,11 @@ async function keepSpot(file: string, spot: Vec3): Promise<void> {
 export function registerBake(context: vscode.ExtensionContext, project: ProjectView): void {
   let output: vscode.OutputChannel | undefined;
   let baking = false;
+  const channel = (): vscode.OutputChannel => {
+    if (!output) context.subscriptions.push((output = vscode.window.createOutputChannel("EDGEspace")));
+    return output;
+  };
+  const told = (record: BakeRecord, dir: string): string[] => bakeWords(record, projectName(dir), (d) => d.toLocaleString());
 
   async function bake(arg: unknown, confirmed: boolean): Promise<BakeRecord | undefined> {
     const entry = ProjectView.levelOf(arg), dir = project.where();
@@ -76,7 +81,7 @@ export function registerBake(context: vscode.ExtensionContext, project: ProjectV
     }
     const taken = others.filter((l) => l.level!.spot).map((l) => ({ name: l.level!.name, at: l.level!.spot!, range: loadRange(l.level!) }));
 
-    const { record, notes } = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Baking ${level.name}` }, async (progress) => {
+    const record = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Baking ${level.name}` }, async (progress) => {
       progress.report({ message: "waiting for REDbridge" });
       const call = await redbridge();
       const work = fs.mkdtempSync(path.join(os.tmpdir(), "edgespace-bake-"));
@@ -90,7 +95,7 @@ export function registerBake(context: vscode.ExtensionContext, project: ProjectV
           progress: (message) => progress.report({ message }),
         });
         await keepSpot(file, baked.spot);
-        return { record: installBake(dir, file, level, baked), notes: baked.notes };
+        return installBake(dir, file, level, baked);
       } finally {
         // Made just above, for this bake alone.
         fs.rmSync(work, { recursive: true, force: true });
@@ -98,16 +103,33 @@ export function registerBake(context: vscode.ExtensionContext, project: ProjectV
     });
     project.refresh();
 
-    if (!output) context.subscriptions.push((output = vscode.window.createOutputChannel("EDGEspace")));
-    output.appendLine(`${level.name}, baked into ${projectName(dir)} on ${new Date().toLocaleString()}: ${record.files.length} files, at ${record.spot.join(", ")} in the game's world. That place is kept in the level's file, as its spot.`);
-    for (const n of notes) output.appendLine(`  - ${n}`);
-    output.appendLine("  - The mod needs ArchiveXL. It is in the game once the project is packed and installed.");
+    const words = channel();
+    for (const line of told(record, dir)) words.appendLine(line);
     const show = "Show What to Know";
     void vscode.window.showInformationMessage(`${level.name} is baked into ${projectName(dir)}. Pack and install the project to have it in the game.`, show).then((c) => {
-      if (c === show) output?.show(true);
+      if (c === show) words.show(true);
     });
     return record;
   }
+
+  // What the last bake said, at any time: the bake's own message closes by itself. Answers the lines, for scripts.
+  context.subscriptions.push(
+    vscode.commands.registerCommand("edgespace.project.whatToKnow", (arg?: unknown) => {
+      const entry = ProjectView.levelOf(arg), dir = project.where();
+      if (!entry || !dir) return undefined;
+      const record = readRecord(entry.file);
+      if (!record) {
+        void vscode.window.showInformationMessage("This level is not baked yet. Bake Level makes its game files, and then there is something to know.");
+        return undefined;
+      }
+      const words = channel(), lines = told(record, dir);
+      // This level's alone: the panel may hold other bakes.
+      words.clear();
+      for (const line of lines) words.appendLine(line);
+      words.show(true);
+      return lines;
+    }),
+  );
 
   // confirmed: for scripts, to skip the question.
   context.subscriptions.push(

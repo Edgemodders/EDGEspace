@@ -26,6 +26,11 @@ exports.run = async () => {
     check(first?.files.some((f) => f.endsWith("/points_0.ent")), "the ring's points are not in it");
     check(JSON.stringify(level().spot) === JSON.stringify(first?.spot), "the spot is not in the level's file");
 
+    // What to know, from the bake's record.
+    const words = await vscode.commands.executeCommand("edgespace.project.whatToKnow", row);
+    check(words?.some((w) => /object has .+ points/.test(w)) && words.some((w) => /ArchiveXL/.test(w)), `what to know is ${JSON.stringify(words)}`);
+    did.push(`what to know: ${words?.length} lines`);
+
     // With the editor open and a change not saved: the bake saves it, and its spot is written through the document.
     await vscode.commands.executeCommand("vscode.openWith", vscode.Uri.file(file), "edgespace.editor");
     const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath.toLowerCase() === file.toLowerCase());
@@ -39,6 +44,14 @@ exports.run = async () => {
     check(!doc.isDirty && level().sun.shown === false, "the change is not in the saved level");
     check(JSON.stringify(level().spot) === JSON.stringify(spot) && JSON.stringify(second?.spot) === JSON.stringify(spot), "the level moved");
     check(!fs.existsSync(at("source/archive/mod/edgespace/ring/sun.mesh")), "the sun's file is still there");
+
+    // The ring's model placed twice more from one view: beside each other, not on each other.
+    const model = level().objects[0].model, was = level().objects.length;
+    for (let i = 0; i < 2; i++) await vscode.commands.executeCommand("edgespace.models.place", { kind: "modelFile", model });
+    const placed = JSON.parse(doc.getText()).objects.slice(was).map((o) => o.position);
+    check(placed.length === 2 && Math.hypot(placed[0][0] - placed[1][0], placed[0][1] - placed[1][1]) > 1, `two models placed from one view stand at ${JSON.stringify(placed)}`);
+    did.push(`two models placed from one view: at ${placed.map((p) => p.join(", ")).join(" and ")}`);
+    await doc.save();
 
     // A second level with the same id is refused.
     const twin = path.join(path.dirname(path.dirname(file)), "twin", "twin.edgespace.json");

@@ -313,7 +313,8 @@ Pure modules have no `vscode` import and are unit tested.
 | `src/bake/bake.ts` | The whole bake, into a folder of its own, and what it leaves out |
 | `src/bake/install.ts` | Those files into the project and out again, by the record beside the level |
 | `src/bake/write.ts`, `src/bake/files.ts` | Writing the files through REDbridge; what a file and a piece are |
-| `src/bakeCommand.ts` | Bake Level: its questions, REDcode's REDbridge, and what it says |
+| `src/bakeCommand.ts` | Bake Level: its questions, REDcode's REDbridge, and what it says; Show What to Know, from the bake's record |
+| `src/placing.ts` | Where a new model goes: the middle of the view, or beside what stands there |
 | `src/webview/props.ts` | The Properties form |
 | `src/webview/style.ts` | Both pages' styles |
 | `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |

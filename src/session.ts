@@ -10,6 +10,8 @@ import {
 import { forgetView, rememberView, viewOf } from "./viewState";
 import { KnownLevel, keepModel, levelsBeside, linkTargetName } from "./levelFiles";
 import { deskItems } from "./desk";
+import { readGlb } from "./glb";
+import { STAND_IN, freePlace, modelBox, objectBox, type Box } from "./placing";
 
 /** Each level's view in the editor, kept on this PC (viewState.ts). Never in the level file. */
 const VIEWS_KEY = "edgespace.views";
@@ -59,6 +61,8 @@ export class LevelSession {
   counts: Counts = { total: 0, objects: {} };
   private ready = false;
   private readonly sentModels = new Map<string, string>();
+  /** Each model file's box, read when a model is placed, and again when the file changes. */
+  private readonly boxes = new Map<string, { stamp: string; box: Box }>();
   private skyPicture: { stamp: string; url: string } | undefined;
   private knownAt = 0;
   private knownLevels: KnownLevel[] = [];
@@ -253,11 +257,27 @@ export class LevelSession {
 
   // ---- adding
 
-  /** A new object for a model of the level's, at the middle of the view, on the ground. */
+  private boxOf(model: string): Box {
+    if (!model) return STAND_IN;
+    try {
+      const full = this.resolve(model), st = fs.statSync(full), stamp = `${full}|${st.mtimeMs}|${st.size}`;
+      const known = this.boxes.get(model);
+      if (known?.stamp === stamp) return known.box;
+      const box = modelBox(readGlb(new Uint8Array(fs.readFileSync(full))));
+      this.boxes.set(model, { stamp, box });
+      return box;
+    } catch {
+      // A file that is missing or cannot be read: the page draws a stand-in for it, and says why.
+      return STAND_IN;
+    }
+  }
+
+  /** A new object for a model of the level's, at the middle of the view, on the ground, beside whatever stands there. */
   async placeModel(model: string): Promise<string | undefined> {
     let id = "";
     const ok = await this.update((level) => {
-      const r = addObject(level, model, [this.centre[0], this.centre[1], 0]);
+      const others = level.objects.map((o) => objectBox(this.boxOf(o.model), o));
+      const r = addObject(level, model, freePlace(this.boxOf(model), [this.centre[0], this.centre[1], 0], others, this.ahead));
       id = r.id;
       return r.level;
     });

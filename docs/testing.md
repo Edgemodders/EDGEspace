@@ -17,7 +17,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Packs three test objects, turned and placed, into the game's own cloud files and reads them back point for point (about 30 to 40 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-29: 1,066,716 points in 5 chunks and 2 entities |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-29: 18 files, none missing, two objects in one chunk, each where the level has it |
-| `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level** inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
+| `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level**, Show What to Know and placing a model twice, inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
 | `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit`, `many-objects` or `far-points` | No check: makes the level of hand test B1, B2 or B2-FAR as a zip laid out like the game folder (within two minutes), and the level itself with its models, for `tools/preview/preview.mjs` |
 | `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
@@ -28,6 +28,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
+| E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | Not run by hand. Ran inside a scratch VS Code on 2026-12-30 (`check-command.mjs`) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure. Mended the same day (B2-FAR); run 2 waits for the mended level to go into the game |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
@@ -120,6 +121,18 @@ Needs: Cyberpunk 2077 on the PC, and the REDcode extension installed, with its g
 Run by script on 2026-12-26 in a scratch VS Code 1.151.1 (`tools/bake/check-command.mjs`, with the real game's files and a stand-in for REDcode): a level baked, baked again with its editor open and a change not saved, a second level with the same id refused, and the level taken out of the project with its baked files. All passed. The questions and messages themselves were not looked at: the script answers them.
 
 Run by EDGEweb's session on 2026-12-30, on 2d1d4f4 in EDGEkit, beside REDcode 3fc4c0a and REDbridge 0.25.0, because the bake was rewritten for many objects (2aa1710). All 8 steps as expected. The first bake took 3.0 s and made 17 files; step 5's Output said `Its object has 96,000 points, 1 chunk of 262,144`. One extra: with a second `box.glb` 25 m from the first, the next bake said `Its 2 objects have 192,000 points, 1 chunk of 262,144`, under the same file names. Two things seen, no fault: the message of step 4 closes by itself after some seconds, and **Show What to Know** goes with it; and two models added from the same view lie on top of each other until one is moved.
+
+### E4: Show What to Know, and models side by side
+
+Needs: as E3's. The game need not run, and nothing is put in it. A scratch Desk and a scratch project.
+
+1. In the Desk view, click **New Level** and make `Side by Side`. In the Models view, click **Add a Model File...** and pick `box.glb` from this repo's `test/fixtures/models`.
+2. Click `box.glb` in the list three times, without moving the view. Look: do three boxes stand beside each other, a metre apart, none inside another?
+3. Select the first box and set **Scale** to `20` in Properties. Click `box.glb` in the list once more. The new box stands inside the big one, at the middle of the view or beside the small ones: something far larger than a model is not stepped out of.
+4. Save. Open the scratch project's folder and choose **Add to Project** on `Side by Side`. In the Project view, right-click it and choose **Show What to Know**. A message says that the level is not baked yet.
+5. Click **Bake Level** on its row, and wait until the message about it has closed by itself.
+6. Right-click the level and choose **Show What to Know**. The Output panel opens at EDGEspace with this bake: when it was, the files' count, the place in the world, `Its 4 objects have ... points`, and that the mod needs ArchiveXL.
+7. Run **Developer: Reload Window**, then choose **Show What to Know** again. The same lines show.
 
 ### B1: the first visit to a level, in the game
 

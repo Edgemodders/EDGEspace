@@ -7,7 +7,7 @@ import { bakeLevel, bakeStop, leftOut } from "../src/bake/bake";
 import { CLOUD_SOURCES, textureNumbers } from "../src/bake/cloud";
 import type { GameJson } from "../src/bake/files";
 import { levelGround, solidEntity, solidMesh, solidSize } from "../src/bake/ground";
-import { installBake, readRecord, recordFile, removeBake } from "../src/bake/install";
+import { bakeWords, installBake, readRecord, recordFile, removeBake } from "../src/bake/install";
 import { LOOK_SOURCES } from "../src/bake/look";
 import { AREA_SOURCE, levelBlock, levelScene, levelSector, outlineBox } from "../src/bake/sector";
 import { chooseSpot, loadRange } from "../src/bake/spot";
@@ -252,6 +252,13 @@ test("a bake goes into the project whole, and only its own files are ever replac
     assert.ok(record.files.includes("source/archive/mod/edgespace/test_level/level.streamingblock"));
     assert.match(fs.readFileSync(at("source/resources/archive/pc/mod/edgespace_test_level.archive.xl"), "utf8"), /blocks:\n {4}- mod\\edgespace\\test_level\\level\.streamingblock\n/);
     assert.deepEqual(readRecord(levelFile), record);
+    // What to know is kept with it, so it can be shown when the bake's message is gone.
+    const words = bakeWords(readRecord(levelFile)!, "My Mod", () => "Monday");
+    assert.match(words[0], /^.+, baked into My Mod on Monday: \d+ files, at .+ in the game's world\./);
+    assert.deepEqual(words.slice(1, -1), first.notes.map((n) => `  - ${n}`));
+    assert.ok(first.notes.length > 0 && /ArchiveXL/.test(words.at(-1)!));
+    const { notes, baked: when, ...older } = record;
+    assert.match(bakeWords(older, "My Mod", () => "Monday").join("\n"), /baked into My Mod: [^]*Bake the level again/);
     // The record is no level, so the Project view does not list it.
     assert.equal(projectLevels(project).length, 1);
 
