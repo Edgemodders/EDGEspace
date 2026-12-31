@@ -30,7 +30,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | Not run by hand. Ran inside a scratch VS Code on 2026-12-30 (`check-command.mjs`) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
-| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure. Mended the same day (B2-FAR); the mended level is in the game since 2026-12-30, and run 2 is next |
+| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
@@ -172,7 +172,7 @@ A failed look is a result too: write what it looked like instead. For step 2, no
 
 ### B2: a level of many objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). Run once, not passed (below). The mended level is in the dev PC's game since 2026-12-30, 19:22, not run.
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). Passed on 2026-12-30, in two runs (below). The mended level is in the dev PC's game since that day.
 
 29 objects with 1,743,977 points, in 7 chunks and 2 entities (run 1's build had 28, with 1,377,100 points in 6 chunks). It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether that many chunks run smoothly.
 
@@ -205,7 +205,9 @@ A failed look is a result too: write what it looked like instead. For step 5, sa
 
 Nothing is misplaced in the files. The material does it by distance; test B2-FAR found the setting.
 
-**The mend (2026-12-30, not run in the game):** Bake Level sets the material's `UnRevealTime` to -10. The level is built again with it, with the same points a square metre on the boxes step 5 compares, and with a box 2 km away, since a level can be kilometres wide. Run 2 needs steps 1, 2, 5, 6, 7, 9, 10, 11 and 12; steps 3, 4 and 8 have passed.
+**The mend (2026-12-30):** Bake Level sets the material's `UnRevealTime` to -10. The level is built again with it, with the same points a square metre on the boxes step 5 compares, and with a box 2 km away, since a level can be kilometres wide. Run 2 needs steps 1, 2, 5, 6, 7, 9, 10, 11 and 12; steps 3, 4 and 8 have passed.
+
+**Run 2, by EDGEweb on 2026-12-30** (REDnode 0.107.0, dev PC; its pictures were looked at here too): all nine steps as expected. Both rows, the ring and the great pyramid stand whole from the arrival, with no columns and no glare. The box 2 km away shows too, faint, small and whole. From the same distance the small boxes and the first large ones are alike in the size, spacing and brightness of their points. Nothing moved or flickered on a run through the ring and down the avenue. 98 frames a second, against 95 to 99 in First Visit.
 
 ### B2-FAR: what lifts far points, in the game
 
