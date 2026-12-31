@@ -353,7 +353,7 @@ async function onModel(key: string, stamp: string, name: string, data: Uint8Arra
     models.set(key, { stamp, scene: root, parts, area: parts.reduce((s, p) => s + p.area, 0), box });
     modelErrors.delete(key);
     syncObjects();
-    if (wantFrame) frameAll();
+    if (wantFrame) frameFirst();
   } catch (err) {
     if (modelStamps.get(key) !== stamp) return;
     models.delete(key);
@@ -942,6 +942,19 @@ function frameAll(): void {
   frameBox(levelBox());
 }
 
+/** Nothing opens nearer than this, metres from the middle to the edge of the view: a model of a few metres can be made out. */
+const FIRST_LEAST = 30;
+/** The view a level opens in when none is kept: what stands in it and where V comes in, not the whole ground. */
+function frameFirst(): void {
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  for (const o of objs.values()) box.union(new THREE.Box3().copy(o.box).applyMatrix4(o.root.matrixWorld));
+  const arrival = level.markers.find((m) => m.kind === "arrival");
+  if (arrival) box.expandByPoint(new THREE.Vector3(...arrival.position));
+  if (box.isEmpty()) box.expandByPoint(new THREE.Vector3());
+  frameBox(box, FIRST_LEAST);
+}
+
 function boxOf(sel: Selection): { box: THREE.Box3; least: number } | undefined {
   scene.updateMatrixWorld(true);
   if (sel.kind === "object") {
@@ -1182,10 +1195,10 @@ window.addEventListener("message", (e) => {
       syncObjects();
       applyLook();
       if (first && !gotView) {
-        // Nothing kept for this level: show all of it, towards its sun, and again as its models arrive.
+        // Nothing kept for this level: show what stands in it, towards its sun, and again as its models arrive.
         const [x, y] = sunDirection({ azimuth: level.sun.azimuth, elevation: 0 });
         camera.position.copy(orbit.target).add(new THREE.Vector3(-x, -y, 0));
-        frameAll();
+        frameFirst();
         wantFrame = level.objects.some((o) => o.model && !models.has(o.model));
         setTimeout(() => (wantFrame = false), 4000);
       }
