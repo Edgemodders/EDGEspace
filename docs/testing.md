@@ -30,7 +30,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
-| E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | Not run by hand. The page was drawn by `preview.mjs` on 2026-12-30: right for an empty level, one with three small boxes, and points on solids |
+| E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
@@ -151,6 +151,11 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-30.
 4. Set **Shown as** to `Solid`, and turn the view so that a side away from the sun shows. Look: is the box's top brighter than that side?
 5. Click **Frame all**. Look: does the whole ground show, with its red walls?
 6. Save, close the tab and open `Close Up` from the Desk again. The view is the one you left, the whole ground.
+
+**Run by EDGEweb on 2026-12-31** (the build of 2026-12-30, 23:45): all six steps as expected, the looks of steps 1 to 5 too. Two notes, no faults:
+
+- A few dots right on the box's outline are cut in half. They belong to the sides that face away.
+- The first box stands on the arrival, since both are at the middle of the view. A click in its middle picks the Arrival, where F stops at 30 m; a click on its side picks the box, and F goes to 5 m.
 
 ### B1: the first visit to a level, in the game
 
