@@ -30,7 +30,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | Not run by hand. Ran inside a scratch VS Code on 2026-12-30 (`check-command.mjs`) |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
-| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure. Mended the same day (B2-FAR); run 2 waits for the mended level to go into the game |
+| B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Not passed**: run by EDGEweb on 2026-12-30. Seven steps as expected; steps 6, 7, 9 and 10 not: points past about 130 m from V rise and stretch. Step 5 unsure. Mended the same day (B2-FAR); the mended level is in the game since 2026-12-30, and run 2 is next |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
@@ -172,7 +172,7 @@ A failed look is a result too: write what it looked like instead. For step 2, no
 
 ### B2: a level of many objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). In the dev PC's game since 2026-12-30. Run once, not passed (below).
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Many Objects (`tools/bake/make-test-level.mjs --level many-objects`). Run once, not passed (below). The mended level is in the dev PC's game since 2026-12-30, 19:22, not run.
 
 29 objects with 1,743,977 points, in 7 chunks and 2 entities (run 1's build had 28, with 1,377,100 points in 6 chunks). It asks what B1 could not: whether many objects stand where the level has them, turned and sized right; whether small ones look right, now that a chunk draws only the points it has; and whether that many chunks run smoothly.
 
