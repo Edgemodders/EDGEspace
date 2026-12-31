@@ -15,7 +15,7 @@ import { floorFor, readLevels, arrivalOf } from "../../packs/edgespace/apps/edge
 import { bakeCode, checker, readJson, root, setUp, startBridge } from "./bridge.mjs";
 
 const { exe, game, out } = setUp();
-const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/install", "bake/sector", "bake/ground", "bake/spot", "bake/write", "bake/look", "model"]);
+const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/install", "bake/sector", "bake/ground", "bake/spot", "bake/write", "bake/look", "model", "../test/fixtures/cooked"]);
 const { check, end } = checker();
 const near = (a, b, by = 0.01) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= by);
 const xyz = (v) => [v.X, v.Y, v.Z];
@@ -55,7 +55,7 @@ try {
   level.objects.push(
     { id: "obj_ring", name: "Ring", model: "models/ring.glb", position: [120, -150, 5], yaw: 90, scale: 3, show: "points", density: 200, walkable: false },
     { id: "obj_box", name: "Box", model: "models/box.glb", position: [0, 0, 0], yaw: 0, scale: 1, show: "both", walkable: true },
-    { id: "obj_crate", name: "Crate", model: "models/crate.glb", position: [-40, 60, 1], yaw: 45, scale: 2, show: "solid", walkable: false },
+    { id: "obj_crate", name: "Crate", model: "models/crate.glb", position: [-40, 60, 1], yaw: 45, scale: 2, show: "solid", walkable: true },
   );
   const { baked, record } = await bakeOne(level, []);
   check(near(baked.spot, bake.chooseSpot(level, []).spot), "the spot is not the same each time");
@@ -98,7 +98,7 @@ try {
   const entries = sector.nodeData.Data, look = bake.levelLook(level), ground = bake.levelGround(level), at = baked.spot;
   const from = (p) => p.map((v, i) => v + at[i]);
   const nodes = sector.nodes.map((n) => n.Data);
-  check(entries.length === nodes.length && nodes.length === look.pieces.length + ground.places.length + 4, `${entries.length} entries and ${nodes.length} nodes`);
+  check(entries.length === nodes.length && nodes.length === look.pieces.length + ground.places.length + 6, `${entries.length} entries and ${nodes.length} nodes`);
   const entryOf = (i) => entries.find((e) => Number(e.nodeIdx) === i);
   look.pieces.forEach((p, i) => {
     const e = entryOf(i);
@@ -112,6 +112,15 @@ try {
     if (!check(i >= 0, `no solid stands at ${position}`)) continue;
     check(near([e.transform.orientation.k, e.transform.orientation.r], [Math.sin(half), Math.cos(half)], 1e-5) && near(xyz(e.scale), [scale, scale, scale]), `the solid at ${position} is turned or sized another way`);
     check(nodes[i].forceAutoHideDistance >= 2 * look.radius, `the solid at ${position} is hidden from ${nodes[i].forceAutoHideDistance} m`);
+  }
+  // What V walks on: two of the three, each at its object's place and turn, with a shape as large as the object.
+  for (const [position, half, top] of [[[0, 0, 0], 0, 2], [[-40, 60, 1], Math.PI / 8, 4]]) {
+    const i = nodes.findIndex((n, k) => /\\walk_\d+\.ent$/.test(n.entityTemplate?.DepotPath.$value ?? "") && near(xyz(entryOf(k).transform.position), from(position))), e = entryOf(i);
+    if (!check(i >= 0, `V walks on nothing at ${position}`)) continue;
+    check(near([e.transform.orientation.k, e.transform.orientation.r], [Math.sin(half), Math.cos(half)], 1e-5) && near(xyz(e.scale), [1, 1, 1]), `what V walks on at ${position} is turned or sized another way`);
+    const body = seen.get(nodes[i].entityTemplate.DepotPath.$value.replace(/ent$/, "mesh")).parameters.find((p) => p.Data.$type === "meshMeshParamPhysics").Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data;
+    const cooked = bake.readCooked(Buffer.from(body.compiledGeometryBuffer.Bytes, "base64"));
+    check(Math.abs(Math.max(...cooked.corners.map((c) => c[2])) - top) < 0.002 && cooked.triangles.length === 12, `the shape at ${position} is another`);
   }
   const pointsAt = nodes.findIndex((n) => n.entityTemplate?.DepotPath.$value === `${folder}\\points_0.ent`), points = entryOf(pointsAt);
   check(pointsAt >= 0 && near(xyz(points.transform.position), at) && near([points.transform.orientation.k, points.transform.orientation.r], [0, 1], 1e-6), "the points stand somewhere else");

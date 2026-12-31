@@ -1,8 +1,8 @@
-// The unseen ground V stands on: boxes with their tops at the level's 0, under its lines. A mesh
-// that holds one solid box and an entity that carries it, as the spike's ground did: V stood on
-// that one, alone and in a sector of our own (2026-12-14 and 12-18). The game's plain collision
-// node would need no files, and is not used: a box written that way did nothing in EDGEbuilder's
-// test in the game.
+// What is solid and unseen: the ground V stands on, boxes with their tops at the level's 0, under
+// its lines, and the surface of each walkable object (collider.ts). A mesh that holds the shape and
+// an entity that carries it, as the spike's ground did: V stood on that one, alone and in a sector
+// of our own (2026-12-14 and 12-18). The game's plain collision node would need no files, and is not
+// used: a box written that way did nothing in EDGEbuilder's test in the game.
 import type { LevelFile, Vec2, Vec3 } from "../model";
 import { CLOUD_SOURCES } from "./cloud";
 import { cname, copy, levelFolder, resourcePath, unlike, type GameJson, type MadeFrom } from "./files";
@@ -35,7 +35,7 @@ export function levelGround(level: LevelFile): LevelGround {
   for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++) places.push([(x + 0.5) * box[0] - size[0] / 2, (y + 0.5) * box[1] - size[1] / 2, 0]);
   return {
     files: [
-      { path: mesh, from: LOOK_SOURCES.plane, finish: (json) => solidMesh(json, box) },
+      { path: mesh, from: LOOK_SOURCES.plane, finish: (json) => solidMesh(json, { box }) },
       { path: entity, from: CLOUD_SOURCES.entity, finish: (json) => solidEntity(json, mesh) },
     ],
     entity,
@@ -54,25 +54,29 @@ const filter = (preset: string, query: [string, string], simulation: [string, st
   simulationFilter: { $type: "physicsSimulationFilter", mask1: simulation[0], mask2: simulation[1] },
 });
 
-/** A mesh with one solid box as its physics. What the mesh shows is never drawn: the entity hides it. */
-export function solidMesh(template: GameJson, box: Vec3): GameJson {
+/** A box with its top at 0, metres; or a shape made ready for the game's physics (`cookedForm`). */
+export type SolidForm = { box: Vec3 } | { cooked: Uint8Array };
+
+/** A mesh with one solid shape as its physics. What the mesh shows is never drawn: the entity hides it. */
+export function solidMesh(template: GameJson, form: SolidForm): GameJson {
   const out = wear(template, [black()]);
-  // Handle ids clear of the file's own and of the look's (materials.ts).
+  // Handle ids clear of the file's own and of the look's (materials.ts), and the buffer's too; its flags are those the game's own have.
   let id = 1001;
   const handle = (Data: GameJson): GameJson => ({ HandleId: String(id++), Data });
-  const shape = {
-    $type: "physicsColliderBox",
+  const common = {
     filterData: handle(filter("World Static", ["0", "143769604"], ["376836", "5070"])),
-    halfExtents: vector3(box[0] / 2, box[1] / 2, box[2] / 2),
     isImported: 0,
-    isObstacle: 0,
     isQueryShapeOnly: 0,
-    localToBody: transform(-box[2] / 2),
+    localToBody: transform("box" in form ? -form.box[2] / 2 : 0),
     material: cname("metal.physmat"),
     materialApperanceOverrides: [],
     tag: cname("None"),
     volumeModifier: 1,
   };
+  const shape =
+    "box" in form
+      ? { $type: "physicsColliderBox", ...common, halfExtents: vector3(form.box[0] / 2, form.box[1] / 2, form.box[2] / 2), isObstacle: 0 }
+      : { $type: "physicsColliderMesh", ...common, compiledGeometryBuffer: { BufferId: "1000", Flags: 7471104, Bytes: Buffer.from(form.cooked).toString("base64") }, faceMaterials: [], unk1: 0, unk2: [] };
   const body = {
     $type: "physicsSystemBody",
     collisionShapes: [handle(shape)],

@@ -8,7 +8,8 @@ import { WARN_CHUNKS, countText } from "../points";
 import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
-import { levelGround, solidSize } from "./ground";
+import { cookedForm, formOf, isInside, type Form } from "./collider";
+import { levelGround, solidEntity, solidMesh, solidSize } from "./ground";
 import { GLOW_EV, LOOK_SOURCES, levelLook } from "./look";
 import { picture, wear } from "./materials";
 import { decodePicture, encodePng } from "./pictures";
@@ -63,6 +64,16 @@ export function bakeStop(level: LevelFile): string | undefined {
   return undefined;
 }
 
+/** The box a form stands in. */
+function boundsOf({ corners }: Form): { min: Vec3; max: Vec3 } {
+  const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  corners.forEach((v, i) => {
+    min[i % 3] = Math.min(min[i % 3], v);
+    max[i % 3] = Math.max(max[i % 3], v);
+  });
+  return { min, max };
+}
+
 const some = (n: number, one: string, many: string): string => (n === 1 ? one : many.replace("#", String(n)));
 const called = (o: LevelObject): string => o.name || o.id;
 
@@ -75,7 +86,6 @@ export function leftOut(level: LevelFile): string[] {
   };
   tell(without, "has no model, so nothing of it is in the game.", "have no model, so nothing of them is in the game.");
   tell(baked.filter((o) => o.motion), "stands still in the game: motion is not baked yet.", "stand still in the game: motion is not baked yet.");
-  tell(baked.filter((o) => o.walkable), "does not hold V in the game yet: V passes through it.", "do not hold V in the game yet: V passes through them.");
   if (level.boundary.kind !== "none") out.push("The Blackwall at the edges is not in the game yet.");
   if (level.zips.length) out.push(`${some(level.zips.length, "The zip line is", "# zip lines are")} not in the game yet.`);
   const markers = level.markers.filter((m) => m !== firstArrival(level));
@@ -133,7 +143,7 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
 
   if (objects.length) {
     const packer = new CloudPacker(level.id, { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) });
-    let done = 0, solids = 0, solid = 0;
+    let done = 0, solids = 0, solid = 0, walked = 0, held = 0;
     const dotted = objects.filter((o) => o.show !== "solid").length;
     for (const [file, bytes] of models) {
       const users = objects.filter((o) => o.model === file);
@@ -141,6 +151,30 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
         throw new Error(`${called(users[0])}'s model, ${file}, cannot be read: ${e instanceof Error ? e.message : e}`);
       });
       notes.push(...model.problems.map((p) => `${file}: ${p}`));
+      // One solid shape for all of a size: whether the game's physics follows an object's own size was not tried.
+      const walks = new Map<number, { form: Form; entity: string } | undefined>();
+      for (const o of users.filter((u) => u.walkable)) {
+        if (!walks.has(o.scale)) {
+          say(`what V walks on of ${called(o)}`);
+          const form = formOf(model.parts, o.scale), base = `${levelFolder(level.id)}\\walk_${walked}`;
+          if (form) {
+            walked++;
+            await write({ path: `${base}.mesh`, from: LOOK_SOURCES.plane, finish: (json) => solidMesh(json, { cooked: cookedForm(form) }) });
+            await write({ path: `${base}.ent`, from: CLOUD_SOURCES.entity, finish: (json) => solidEntity(json, `${base}.mesh`) });
+            if (form.off) notes.push(`${called(o)} has too many corners for what V walks on, so that is simpler: up to ${Math.ceil(form.off * 100)} cm off what V sees.`);
+          }
+          walks.set(o.scale, form && { form, entity: `${base}.ent` });
+        }
+        const walk = walks.get(o.scale);
+        if (!walk) {
+          if (model.area > 0) notes.push(`${called(o)} has too little surface to hold V.`);
+          continue;
+        }
+        parts.push({ id: `walk_${++held}`, kind: "entity", resource: walk.entity, position: o.position, yaw: o.yaw, scale: [1, 1, 1], bounds: boundsOf(walk.form) });
+        // V comes in at the ground's height, whatever the arrival's: half V's own height over it is inside what holds V?
+        const turn = (-o.yaw * Math.PI) / 180, x = arrival.position[0] - o.position[0], y = arrival.position[1] - o.position[1];
+        if (isInside(walk.form, [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn), 0.9 - o.position[2]])) notes.push(`V comes in inside ${called(o)}, which is solid. Move ${arrival.name || "the arrival"} or the object.`);
+      }
       // One mesh for all that look alike: the same model in the same light, and at one size where points lie on it.
       const looks = new Map<string, string>();
       for (const o of users.filter((u) => u.show !== "points")) {
@@ -195,8 +229,8 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   const blockJson = levelBlock(await writer.readFile(built.block), sector, spot, range);
   await write({ path: sector, json: () => sectorJson });
   await write({ path: block, json: () => blockJson });
-  // Nothing but the ground is solid yet, so an arrival up on something would be a fall.
-  if (arrival.position[2] > 0) notes.push(`V comes in on the ground under ${arrival.name || "the arrival"}, not ${arrival.position[2]} m up: only the ground is solid in this version.`);
+  // The app stands V on a floor of its own at the ground's height until the world has loaded.
+  if (arrival.position[2] > 0) notes.push(`V comes in on the ground under ${arrival.name || "the arrival"}, not ${arrival.position[2]} m up: a higher arrival is not in this version.`);
   const info: LevelInfo = {
     format: 1,
     id: level.id,

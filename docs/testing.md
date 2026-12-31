@@ -19,6 +19,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-30: 22 files, none missing, two objects in one chunk and two solids, each where the level has it |
 | `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level**, Show What to Know and placing a model twice, inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
 | `node tools/bake/check-solid.mjs` with the same three arguments | Three models as solids (about 10 s): every triangle in its place and facing the same way, and each picture as it was made. Passed on 2026-12-30: at most 0.02 mm off, the made pictures exact, a packed one off by one step of colour at most |
+| `node tools/bake/check-walkable.mjs` with the same three arguments | What V walks on (a few seconds): the reader is run on ramps of the game's own, then five test models are made into shapes, written into meshes and read back byte for byte. Passed on 2026-12-31 |
 | `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit`, `many-objects`, `solids` or `far-points` | No check: makes the level of hand test B1, B2, B3 or B2-FAR as a zip laid out like the game folder (within two minutes), and the level itself with its models, for `tools/preview/preview.mjs` |
 | `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
@@ -292,6 +293,48 @@ Two more things from its pictures:
 The crate of step 3, by side, beside the editor's numbers below: on V's right 239,155,0; facing V 65,19,3; at the back 13,66,116; on V's left 12,45,24. The line of step 13: at EV 0.01 the crate is all but black and at 0.1 dim; from about 0.25 the lit side is at its full colour, and none has a halo. 0.5 stays, since the shaded sides gain from it.
 
 What the editor shows for the crate of step 3, by side (red, green, blue, 0 to 255): on V's right 214,120,17; facing V 75,13,9; at the back 14,52,97; on V's left 13,60,24. The letter F: 227,181,178 on V's right, 84,84,84 facing V.
+
+### B4: walkable objects, in the game
+
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Walkable Objects (`tools/bake/make-test-level.mjs --level walkable`). Built on 2026-12-31. Not run yet.
+
+14 objects. It asks whether V stands on an object and is stopped by one, on slopes and stairs, on solids and on points, and whether an object that is not walkable still lets V through.
+
+Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. No permission switch.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level**, and do not load an autosave the game made there once the level is out of the game. If anything goes wrong, load your own save.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `Walkable Objects`.
+2. Click **Enter** beside `Walkable Objects`. V stands in the level within about 15 seconds. Close the overlay with F10.
+3. Look ahead. Look: do three ways up stand side by side about 12 m away, each to a platform 2 m high: a ramp (left), stairs (middle) and a ramp of points (right)?
+4. Walk up the left ramp onto its platform, and stand still there for 10 seconds. Look: does V walk up without a jump, and stand on the platform, neither sunk into it nor floating?
+5. Walk on over the platform's far edge. V drops 2 m and lands on the ground.
+6. Walk up the stairs in the middle, without jumping, onto their platform. Look: does V go up without getting stuck?
+7. Walk up the ramp of points on the right, onto its platform. Look: do the points hold V, as the left ramp did?
+8. Two crates stand farther right. Walk into the left one. It stops V.
+9. Jump or climb onto that crate. V stands on it.
+10. Walk into the right crate. V passes through it.
+11. A ramp turned an eighth stands to the left of the first. Walk to its low end, the one nearest the arrival, and up it. V goes up.
+12. Walk through the middle of the great ring ahead. Nothing stops V.
+13. Walk into the ring's body, 8 m right of its middle. V is stopped by it or climbs on it, and does not pass through.
+14. The great ramp stands ahead to the right, 20 m wide and 10 m high at its far end. Run up it, crouch, slide and jump on it, then come back down. **Do not go over its far edge**: the fall is 10 m. Look: does V stay on it the whole time?
+15. Only if step 4, 6, 8 or 14 failed: three spares stand to the left of the turned ramp, two ramps and a crate. Walk up each ramp and into the crate. Write for each whether it holds V.
+16. Look: does the game run as smoothly here as in Solid Objects? Write the frame rate if you can see it.
+17. Press F10 and click **Leave**. V stands on the street of the start.
+
+Where things are, from the level's middle (the arrival is at 0, -200; the level's middle is at -14000, -10500, 3000 in the world):
+
+| What | Its middle, x and y | Height |
+|---|---|---|
+| Ramp, stairs, ramp of points | -8, 0 and 8; from y -188 (the stairs from -183) to -180 | 0 to 2 |
+| Their platforms | -8, 0 and 8; y -178 | 2 |
+| Crate that stops V, crate V passes through | 16 and 20; y -186 | 2 |
+| Turned ramp | -20, -180; its low end is at -17, -183 | 0 to 2 |
+| Great ring | 0, -140 | |
+| Great ramp | 45, -150; from y -170 to -130 | 0 to 10 |
+| Spares 1, 2 and 3 | -32, -40 and -48; y -184 | 2 |
+
+The spares: 1 is the ramp with its entity's `simulationType` Static, 2 with its `filterDataSource` Collider, and 3 is a crate with a plain box as its shape, as the ground's.
 
 ### B2-FAR: what lifts far points, in the game
 

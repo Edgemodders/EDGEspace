@@ -601,7 +601,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 |---|---|---|
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
-| B4 | Walkable objects | Not started |
+| B4 | Walkable objects | Built on 2026-12-31. Its test ([Tests](testing.html)) waits for the level to be put in the game |
 | B5 | The Blackwall, as a cloud of our own at the edges | Not started |
 
 ### B3, solid objects: built
@@ -621,5 +621,30 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | Not in it | A model's own glow, shine and see-through parts; shadows of one object on another; a light on V |
 
 Checked on 2026-12-30 with the real game files (`check-solid.mjs`, `check-level.mjs`): every triangle within 0.02 mm of its place and facing the right way, every picture as it was made.
+
+### B4, walkable objects: built
+
+An object with **Walkable** on holds V up and stops V, whatever it is shown as: a ramp of points holds V as a solid one does. What V meets is the model's own surface, triangle by triangle, so slopes, stairs and openings are as they look.
+
+| Part | How it is |
+|---|---|
+| How it is placed | As the level's ground is, which has held V since the first test: an unseen entity with a mesh whose physics has one shape. The ground's shape is a box; an object's is its surface |
+| The shape | The kind the game gives its own ramps and stairs, `physicsColliderMesh`: triangles made ready for PhysX, the game's physics engine, with a tree of boxes over them. The layout was worked out from 79 of the game's own shapes. The maker (`src/bake/collider.ts`) and the reader that checks it are our own |
+| Its size | One shape for each model and size. Whether the physics follows an entity's own scale was not tried |
+| Edges | Edges that stick out by more than 5 degrees are marked, as in the game's own, so V does not catch on those inside a flat face |
+| One side or both | A surface holds V from its front; from both sides when the model's material is two-sided |
+| A detailed model | Up to 65,535 corners, all that the shape's numbers can name. A model with more gets a simpler shape, and the bake says how far that is from what V sees |
+| How steep | Not set by the level: V's own limits are the game's |
+| The arrival | V still comes in at the ground's height. A bake says so when that is inside something solid, or when the arrival is higher |
+| Not in it | People walking about: nothing tells the game's characters where they can go. An object that moves |
+
+Checked on 2026-12-31, outside the game:
+
+- The reader follows all 79 of the game's shapes to the last byte: every triangle inside every box over it, and in the tree once.
+- PhysX itself (its open version, 5.12, in a scratch folder) loads our shapes and three of the game's. Of 14,300 rays sent at ours, each hit or missed as a plain count over all triangles says.
+- PhysX's own walking figure, sent through the test level's baked files, goes up the ramps and stairs, stands on the platforms, is stopped by a crate and passes through one that is not walkable.
+- `check-walkable.mjs` and `check-level.mjs`: the shapes come back through REDbridge byte for byte, each at its object's place and turn.
+
+How the game's V moves on them is for the test in the game.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

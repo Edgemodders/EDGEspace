@@ -1,5 +1,5 @@
-// Makes the small GLB models the tests and the preview use: a box, a pyramid and a ring with vertex
-// colours, and two crates with a picture, each about 2 m across, standing on the ground (glTF's Y is
+// Makes the small GLB models the tests and the preview use: a box, a pyramid, a ring, a ramp and
+// stairs with vertex colours, and two crates with a picture, each about 2 m across, standing on the ground (glTF's Y is
 // up). They are our own data, made by this script and committed in test/fixtures/models/.
 //
 //   node tools/preview/make-models.mjs
@@ -175,6 +175,32 @@ function writePictured(name, positions, normals, uvs, indices, png) {
     [b[3], b[0], tip],
     [b[3], b[2], b[1], b[0]],
   ], 2, [1.0, 0.9, 0.1], [1.0, 0.2, 0.2]));
+}
+
+// Two to walk on, green at the foot and yellow at the top, closed all round. A ramp 2 m wide that
+// rises 1 m over 4 m, away from you (glTF's -Z), and stairs of ten steps, each 0.2 m high and 0.3 m
+// deep: 2 m up over 3 m.
+{
+  const p = (x, y, z) => [x, y, z], colors = [[0.2, 0.9, 0.4], [1.0, 0.9, 0.2]];
+  writeGlb("ramp", ...faces([
+    [p(-1, 0, 2), p(1, 0, 2), p(1, 1, -2), p(-1, 1, -2)],
+    [p(1, 0, -2), p(-1, 0, -2), p(-1, 1, -2), p(1, 1, -2)],
+    [p(1, 0, 2), p(1, 0, -2), p(1, 1, -2)],
+    [p(-1, 0, -2), p(-1, 0, 2), p(-1, 1, -2)],
+    [p(-1, 0, -2), p(1, 0, -2), p(1, 0, 2), p(-1, 0, 2)],
+  ], 1, ...colors));
+  const steps = 10, rise = 0.2, deep = 0.3, front = (steps * deep) / 2, list = [];
+  for (let i = 0; i < steps; i++) {
+    const y = i * rise, z = front - i * deep;
+    list.push([p(-1, y, z), p(1, y, z), p(1, y + rise, z), p(-1, y + rise, z)], [p(-1, y + rise, z), p(1, y + rise, z), p(1, y + rise, z - deep), p(-1, y + rise, z - deep)]);
+    // Each side in pieces that meet corner to corner.
+    for (let j = 0; j <= i; j++) {
+      const a = j * rise, b = a + rise;
+      list.push([p(1, a, z), p(1, a, z - deep), p(1, b, z - deep), p(1, b, z)], [p(-1, a, z - deep), p(-1, a, z), p(-1, b, z), p(-1, b, z - deep)]);
+    }
+    list.push([p(1, y, -front), p(-1, y, -front), p(-1, y + rise, -front), p(1, y + rise, -front)], [p(-1, 0, z - deep), p(1, 0, z - deep), p(1, 0, z), p(-1, 0, z)]);
+  }
+  writeGlb("stairs", ...faces(list, steps * rise, ...colors));
 }
 
 // A ring standing upright, 2.5 m across, green to blue round it.

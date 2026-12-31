@@ -15,6 +15,7 @@ import { readGlb } from "../src/glb";
 import { duplicateDeskLevel, newDeskLevel } from "../src/desk";
 import { newLevel, parseLevel, serialize, type LevelFile, type Vec3 } from "../src/model";
 import { addToProject, projectLevels } from "../src/projectFiles";
+import { readCooked } from "./fixtures/cooked";
 import * as clouds from "./fixtures/clouds";
 
 // Stand-ins for the game's files, written by hand with only what the bake looks at. tools/bake/
@@ -141,7 +142,7 @@ test("the ground V stands on: solid past the lines, with its top at 0, in boxes 
   assert.ok(Math.abs(Math.min(...g.places.map((p) => p[1])) - g.box[1] / 2 + size[1] / 2) < 1e-6);
   assert.ok(g.places.every((p) => p[0] === 0 && p[2] === 0));
 
-  const mesh = solidMesh(meshOf(1), [2800, 3000, 4]).Data.RootChunk;
+  const mesh = solidMesh(meshOf(1), { box: [2800, 3000, 4] }).Data.RootChunk;
   const shape = mesh.parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data;
   assert.deepEqual(shape.halfExtents, { $type: "Vector3", X: 1400, Y: 1500, Z: 2 });
   assert.equal(shape.localToBody.position.Z, -2);
@@ -206,7 +207,7 @@ test("what stops a bake, and what it leaves out, in words", () => {
     l.markers.push({ id: "m2", kind: "exit", name: "Out", position: [0, 0, 0], yaw: 0 });
     l.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }];
   })).join("\n");
-  for (const words of [/^Later has no model/m, /^Ring stands still/m, /^2 objects do not hold V/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
+  for (const words of [/^Later has no model/m, /^Ring stands still/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
 });
 
 /** A REDbridge of the test's own: game files are the stand-ins, and a file on disk is its JSON. */
@@ -292,7 +293,7 @@ test("a bake goes into the project whole, and only its own files are ever replac
   }
 });
 
-test("the app is told the level's place and where V comes in: on the ground, since nothing else is solid yet", async () => {
+test("the app is told the level's place and where V comes in: on the ground, however high its arrival is", async () => {
   const root = temp();
   try {
     const l = level((x) => Object.assign(x.markers[0], { name: "Roof", position: [5, -6, 7], yaw: 90 })), b = await baked(l, root, 1);
@@ -360,6 +361,40 @@ test("every object with a model is baked, together, each model read once", async
     await assert.rejects(baked(l, root, 2, undefined, (m) => (m.includes("box") ? undefined : new Uint8Array(3))), /^Error: B's model, models\/box\.glb, is not there\. Put the file back, or take the object out\.$/);
     await assert.rejects(baked(l, root, 3), /A's model.* B's model.* C's model.*Put the files back/);
     await assert.rejects(baked(l, root, 4, undefined, () => new Uint8Array(3)), /A's model, models\/ring\.glb, cannot be read/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("what V walks on: one shape for each model and size, unseen, where the object stands and turned as it is", async () => {
+  const root = temp();
+  try {
+    const o = { model: "models/box.glb", scale: 1, density: 20, walkable: true, show: "solid" as const };
+    const l = level((x) => {
+      x.markers[0].position = [0, 200, 0];
+      x.objects = [
+        { ...o, id: "obj_a", name: "A", position: [0, 0, 0], yaw: 0 },
+        { ...o, id: "obj_b", name: "B", position: [10, 0, 3], yaw: 90, show: "points" },
+        { ...o, id: "obj_c", name: "C", position: [0, 200, 0], yaw: 45, scale: 4 },
+        { ...o, id: "obj_d", name: "D", position: [30, 0, 0], yaw: 0, walkable: false },
+      ];
+    });
+    const b = await baked(l, root, 1, undefined, (m) => new Uint8Array(fs.readFileSync(path.join("test", "fixtures", m))));
+    assert.deepEqual(b.files.filter((f) => f.includes("walk_")).map((f) => f.split("\\").pop()), ["walk_0.mesh", "walk_0.ent", "walk_1.mesh", "walk_1.ent"]);
+    const of = (name: string): GameJson => JSON.parse(fs.readFileSync(path.join(b.archive, "mod", "edgespace", "test_level", name), "utf8")).Data.RootChunk;
+    const shapes = ["walk_0", "walk_1"].map((n) => of(`${n}.mesh`).parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data);
+    // Each at its own size; the entity is never drawn, and never scaled.
+    assert.deepEqual(shapes.map((s) => [s.$type, Math.max(...readCooked(Buffer.from(s.compiledGeometryBuffer.Bytes, "base64")).corners.flat())]), [["physicsColliderMesh", 2], ["physicsColliderMesh", 8]]);
+    assert.deepEqual([of("walk_1.ent").components[0].mesh.DepotPath.$value, of("walk_1.ent").components[0].chunkMask], ["mod\\edgespace\\test_level\\walk_1.mesh", "0"]);
+    const sector = of("level.streamingsector");
+    const stand = sector.nodes.flatMap((n: GameJson, i: number) => {
+      const name = /walk_\d\.ent$/.exec(n.Data.resource?.DepotPath.$value)?.[0], e = sector.nodeData.Data[i];
+      return name ? [[name, e.transform.position.map((v: number, a: number) => v - b.spot[a])]] : [];
+    });
+    assert.deepEqual(stand, [["walk_0.ent", [0, 0, 0]], ["walk_0.ent", [10, 0, 3]], ["walk_1.ent", [0, 200, 0]]]);
+    // C, 8 m wide, stands on the arrival.
+    assert.match(b.notes.join("\n"), /^V comes in inside C, which is solid\. Move Arrival or the object\.$/m);
+    assert.doesNotMatch(b.notes.join("\n"), /inside [ABD]/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

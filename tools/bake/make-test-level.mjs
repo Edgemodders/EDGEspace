@@ -8,6 +8,8 @@
 //   many-objects   test B2: small and large objects, turned, raised and far away (one 2 km off)
 //   solids         test B3: solid objects, with and without points on them, near, large and far, and
 //                  a row of crates that try other brightnesses (`looks` below)
+//   walkable       test B4: ramps, stairs and platforms V walks on, solid and as points, one crate
+//                  that V passes through, and three spares that try another way (`holds` below)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
 //
@@ -19,7 +21,7 @@ import * as path from "node:path";
 import { bakeCode, root, setUp, startBridge } from "./bridge.mjs";
 
 const { exe, game, out } = setUp();
-const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/write", "model", "points"]);
+const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/files", "bake/ground", "bake/write", "model", "points"]);
 const object = (id, name, model, position, scale, density, yaw = 0) => ({ id: `obj_${id}`, name, model: `models/${model}.glb`, position, yaw, scale, show: "points", density, walkable: false });
 // Both stand 5.5 km or more from the nearest landscape of the Cyberspace spike, and out of each
 // other's reach, so all of them can be in the game together. V looks along +Y at the sun, a little
@@ -77,7 +79,76 @@ const levels = {
     looks.forEach((_, i) => level.objects.push(as("solid", `look_${i + 1}`, `Look ${i + 1}`, `look_${i + 1}`, [-16, -208 + 4 * i, 0], 1, 100, 90)));
     return level;
   },
+  "walkable": () => {
+    const level = bake.newLevel("Walkable Objects");
+    level.spot = [-14000, -10500, 3000];
+    level.sun.azimuth = 80;
+    const as = (show, walkable, ...rest) => ({ ...object(...rest), show, walkable });
+    level.objects.push(
+      // Three ways up, 8 m apart, each to a platform 4 m wide and 2 m up that is a box sunk to half its height.
+      as("solid", true, "ramp", "Ramp", "ramp", [-8, -184, 0], 2, 100), as("solid", true, "ramp_top", "Ramp's platform", "crate", [-8, -178, -2], 2, 100),
+      as("solid", true, "stairs", "Stairs", "stairs", [0, -181.5, 0], 1, 100), as("solid", true, "stairs_top", "Stairs' platform", "crate", [0, -178, -2], 2, 100),
+      as("points", true, "dots", "Ramp of points", "ramp", [8, -184, 0], 2, 150), as("both", true, "dots_top", "Platform with points", "box", [8, -178, -2], 2, 100),
+      // Side by side: one that stops V, one V passes through.
+      as("solid", true, "wall", "Solid crate", "crate", [16, -186, 0], 1, 100), as("solid", false, "ghost", "Empty crate", "crate", [20, -186, 0], 1, 100),
+      // Turned an eighth, so its way up runs to the left and ahead.
+      as("solid", true, "turned", "Turned ramp", "ramp", [-20, -180, 0], 2, 100, 45),
+      // A round gate sunk until its foot is under the ground: V walks through it, and not through its sides.
+      as("both", true, "gate", "Gate", "ring", [0, -140, -6], 12, 60),
+      // Large: 20 m wide, 40 m long and 10 m up.
+      as("solid", true, "hill", "Great ramp", "ramp", [45, -150, 0], 10, 100),
+    );
+    holds.forEach((h, i) => level.objects.push(as("solid", true, `hold_${i + 1}`, `Spare ${i + 1}`, `hold_${i + 1}_${h.box ? "crate" : "ramp"}`, [-32 - 8 * i, -184, 0], h.box ? 1 : 2, 100)));
+    return level;
+  },
 };
+/**
+ * Spares for test B4, on V's left: should V fall through Bake Level's ramps, these say what is at
+ * fault. Two are the same ramp with one setting of its entity changed; the third is a plain box, as
+ * the ground's, which has held V since 2026-12-14.
+ */
+const holds = [
+  { what: "a ramp whose entity is Static", set: { simulationType: "Static" } },
+  { what: "a ramp whose entity takes its filter from the shape", set: { filterDataSource: "Collider" } },
+  { what: "a plain box as its shape", box: [2, 2, 2] },
+];
+/** Puts the spares into the baked files. Each has a model file of its own, so a shape and an entity of its own: the last ones. */
+async function putHolds(baked, work) {
+  const count = baked.files.filter((f) => /walk_\d+\.ent$/.test(f)).length, json = path.join(work, "hold.json");
+  const change = async (gamePath, edit) => {
+    const file = bake.onDisk(baked.archive, gamePath);
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const next = edit(JSON.parse(fs.readFileSync(json, "utf8")));
+    fs.writeFileSync(json, JSON.stringify(next));
+    await bridge.call("cr2w.fromJson", { outFile: file, jsonFile: json });
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const back = JSON.parse(fs.readFileSync(json, "utf8")).Data.RootChunk;
+    fs.rmSync(json);
+    return back;
+  };
+  for (const [i, { what, set, box }] of holds.entries()) {
+    const base = `${bake.levelFolder(level.id)}\\walk_${count - holds.length + i}`;
+    if (set) {
+      const parts = (root) => [root.components[0], root.compiledData.Data.Chunks[1]];
+      const back = await change(`${base}.ent`, (root) => {
+        for (const part of parts(root.Data.RootChunk)) Object.assign(part, set);
+        return root;
+      });
+      for (const part of parts(back)) for (const [name, value] of Object.entries(set)) if (part[name] !== value) throw new Error(`${name} of spare ${i + 1} is ${JSON.stringify(part[name])} in the file`);
+    } else {
+      const shapeOf = (root) => root.parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data;
+      const back = await change(`${base}.mesh`, (root) => {
+        const next = bake.solidMesh(root, { box });
+        // The ground's box hangs under its place; the crate stands on it.
+        shapeOf(next.Data.RootChunk).localToBody.position.Z = box[2] / 2;
+        return next;
+      });
+      const shape = shapeOf(back);
+      if (shape.$type !== "physicsColliderBox" || shape.halfExtents.X !== box[0] / 2 || shape.localToBody.position.Z !== box[2] / 2) throw new Error(`Spare ${i + 1} is not a box in the file`);
+    }
+    console.log(`  spare ${i + 1}: ${what}`);
+  }
+}
 /**
  * The same crate darker and brighter than Bake Level makes it (EV 0.5), from the left as V looks at
  * them. Run 1 (2026-12-31) tried materials here, all at EV 3: `television_ad`, Bake Level's now,
@@ -194,11 +265,11 @@ const asked = process.argv.indexOf("--level"), which = asked < 0 ? "first-visit"
 if (!Object.hasOwn(levels, which)) throw new Error(`--level is one of ${Object.keys(levels).join(", ")}`);
 const level = levels[which]();
 level.ground.size = [1600, 1600];
-if (which !== "solids") level.sun.azimuth = 20;
+if (which !== "solids" && which !== "walkable") level.sun.azimuth = 20;
 level.markers[0].position = [0, -200, 0];
 const models = path.join(root, "test", "fixtures", "models");
 fs.cpSync(models, path.join(out, "level", "models"), { recursive: true });
-const modelFile = (m) => path.join(models, path.basename(m).replace(/^look_\d+/, "crate"));
+const modelFile = (m) => path.join(models, path.basename(m).replace(/^look_\d+/, "crate").replace(/^hold_\d+_/, ""));
 for (const o of level.objects) if (!fs.existsSync(path.join(out, "level", o.model))) fs.copyFileSync(modelFile(o.model), path.join(out, "level", o.model));
 fs.writeFileSync(path.join(out, "level", `${level.id}.edgespace.json`), bake.serialize(level));
 
@@ -214,6 +285,7 @@ try {
     await putTries(baked.archive, level.id, out);
   }
   if (which === "solids") await putLooks(baked, out);
+  if (which === "walkable") await putHolds(baked, out);
   const packed = await bridge.call("project.pack", { dir: baked.archive, outDir: path.join(out, "packed"), modName: `edgespace_${level.id}` });
   if (packed.warnings.length) throw new Error(packed.warnings.join("; "));
   fs.copyFileSync(packed.archive, path.join(mods, `edgespace_${level.id}.archive`));
