@@ -601,7 +601,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 |---|---|---|
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
-| B4 | Walkable objects | Built on 2026-12-31. Its test ([Tests](testing.html)) waits for the level to be put in the game |
+| B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
 | B5 | The Blackwall, as a cloud of our own at the edges | Not started |
 
 ### B3, solid objects: built
@@ -645,6 +645,6 @@ Checked on 2026-12-31, outside the game:
 - PhysX's own walking figure, sent through the test level's baked files, goes up the ramps and stairs, stands on the platforms, is stopped by a crate and passes through one that is not walkable.
 - `check-walkable.mjs` and `check-level.mjs`: the shapes come back through REDbridge byte for byte, each at its object's place and turn.
 
-How the game's V moves on them is for the test in the game.
+The game's V does the same (test B4, 2026-12-31), and also slides, crouches, jumps and climbs on them.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

@@ -296,7 +296,7 @@ What the editor shows for the crate of step 3, by side (red, green, blue, 0 to 2
 
 ### B4: walkable objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Walkable Objects (`tools/bake/make-test-level.mjs --level walkable`). Built on 2026-12-31. Not run yet.
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Walkable Objects (`tools/bake/make-test-level.mjs --level walkable`). Built on 2026-12-31. Passed the same day.
 
 14 objects. It asks whether V stands on an object and is stopped by one, on slopes and stairs, on solids and on points, and whether an object that is not walkable still lets V through.
 
@@ -335,6 +335,20 @@ Where things are, from the level's middle (the arrival is at 0, -200; the level'
 | Spares 1, 2 and 3 | -32, -40 and -48; y -184 | 2 |
 
 The spares: 1 is the ramp with its entity's `simulationType` Static, 2 with its `filterDataSource` Collider, and 3 is a crate with a plain box as its shape, as the ground's.
+
+**Run by EDGEweb on 2026-12-31** (17:39 to 17:43, game 2.51, REDnode 0.107.2, dev PC): all steps as expected; step 15 was not needed. No new save was made first. EDGEweb walked V with W from a few metres before each thing and read the height of V's eyes, which is 1.65 to 1.70 m above V's feet on flat ground. Its numbers were checked against the level here; its pictures were not seen here.
+
+| Steps | What it saw |
+|---|---|
+| 4, 6, 7 | Up the ramp, the stairs and the ramp of points without a jump, onto platforms 2.00 m up. V neither sinks nor floats, and stands still for 9 s |
+| 5 | Over the platform's far edge, down to the ground |
+| 8, 9 | The left crate stops V 0.5 m before its face. With a jump V climbs it, and stands on it |
+| 10 | V passes through the crate that is not walkable |
+| 11 | Up the turned ramp |
+| 12, 13 | Nothing stops V in the ring's middle; its body does, and V slides 0.6 m to the side |
+| 14 | V runs, slides, crouches and jumps on the great ramp, each time at the right height over the slope |
+| 16 | 37 to 38 frames a second, 38.8 in Solid Objects, with the game behind other windows |
+| 17 | V came back to within 2 cm of the start |
 
 ### B2-FAR: what lifts far points, in the game
 
