@@ -34,7 +34,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
-| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Run twice by EDGEweb on 2026-12-31, not passed.** In both the solids were black: first by their material, then by its brightness. Shapes, places and the rest are right. Run 2 showed the brightness that works, and the level is built again with it; run 3, 11 steps, waits for it to go in the game |
+| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -286,6 +286,10 @@ Two more things from its pictures:
 | 8, 11 | Shapes and points stand whole, but the solids cannot be told from black |
 
 **The second mend (2026-12-31):** this material gives no light at EV 0 and below, which run 1's pictures could not show. At EV 0.5 its colours come close to the editor's: the lit red side 212,0,0 for the editor's 205,40,32, the dark blue side 8,36,72 for 6,39,75. Bake Level uses 0.5 now (`GLOW_EV.solid` in `src/bake/look.ts`). What happens between 0 and 0.5 is not known: the line of step 13 asks it. Run 3 needs the same steps as run 2.
+
+**Run 3, by EDGEweb on 2026-12-31** (REDnode 0.107.2, dev PC, the level with every solid at EV 0.5; its pictures were looked at here too): all eleven steps as expected. The box goes from teal to purple, the F is upright on all four sides, each thing's right side is the bright one, and the tiles show four whole letters a side. The points lie whole on their solids. The tower, the great ring, the great pyramid, the tower at 700 m and the pyramid 2 km away all show their colours.
+
+The crate of step 3, by side, beside the editor's numbers below: on V's right 239,155,0; facing V 65,19,3; at the back 13,66,116; on V's left 12,45,24. The line of step 13: at EV 0.01 the crate is all but black and at 0.1 dim; from about 0.25 the lit side is at its full colour, and none has a halo. 0.5 stays, since the shaded sides gain from it.
 
 What the editor shows for the crate of step 3, by side (red, green, blue, 0 to 255): on V's right 214,120,17; facing V 75,13,9; at the back 14,52,97; on V's left 13,60,24. The letter F: 227,181,178 on V's right, 84,84,84 facing V.
 
