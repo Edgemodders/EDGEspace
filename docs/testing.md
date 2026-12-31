@@ -34,7 +34,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
-| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Run 1 by EDGEweb on 2026-12-31: 11 of 15 steps as expected.** Steps 4, 5, 6 and 9 failed: the solids were black. Mended the same day; run 2 waits for the mended level to go in the game |
+| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Run 1 by EDGEweb on 2026-12-31: 11 of 15 steps as expected.** Steps 4, 5, 6 and 9 failed: the solids were black. Mended the same day, and the mended level is in the dev PC's game since 13:30; run 2, 11 steps, is next in EDGEweb's test session |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
