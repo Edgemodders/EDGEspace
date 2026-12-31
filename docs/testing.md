@@ -29,7 +29,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E1 | The level editor, and the Level, Models and Properties views (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for the last four steps and the mends). The owner said yes to the looks of steps 3, 6, 22 and 30 |
 | E2 | The Desk, the Project view and the Library (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0: 1fe8942, then bc00836 for step 5) |
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
-| E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | Not run by hand. Ran inside a scratch VS Code on 2026-12-30 (`check-command.mjs`) |
+| E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
@@ -135,6 +135,10 @@ Needs: as E3's. The game need not run, and nothing is put in it. A scratch Desk 
 5. Click **Bake Level** on its row, and wait until the message about it has closed by itself.
 6. Right-click the level and choose **Show What to Know**. The Output panel opens at EDGEspace with this bake: when it was, the files' count, the place in the world, `Its 4 objects have ... points`, and that the mod needs ArchiveXL.
 7. Run **Developer: Reload Window**, then choose **Show What to Know** again. The same lines show.
+
+**Run by EDGEweb on 2026-12-30** (evening, REDbridge 0.25.0): all seven steps as expected. The three boxes stand a metre apart. The level baked in 11 s: 20 files, 386,880 points. The lines and their time were the same after the reload.
+
+One finding, not a fault: a new level opens with the whole ground in view, about 3.5 km wide, so models of a few metres placed in it cannot be seen before zooming in. Open: a view that fits what is in the level, or that goes to a model when it is added.
 
 ### B1: the first visit to a level, in the game
 
