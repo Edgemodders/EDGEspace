@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { slug, type LevelFile, type LevelObject, type Marker, type Vec3 } from "../model";
 import { WARN_CHUNKS, countText } from "../points";
+import { wallPoints, type WallSides } from "../wall";
 import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
@@ -31,6 +32,8 @@ export interface BakeInput {
   call: BridgeCall;
   /** An empty folder made for this bake; the caller removes it. */
   work: string;
+  /** The Blackwall's look on each side, for a test level; else Bake Level's own. */
+  wall?: WallSides;
   decode?: (file: PictureFile) => Promise<Pixels>;
   /** What is being done now, a few words. */
   progress?: (words: string) => void;
@@ -86,7 +89,6 @@ export function leftOut(level: LevelFile): string[] {
   };
   tell(without, "has no model, so nothing of it is in the game.", "have no model, so nothing of them is in the game.");
   tell(baked.filter((o) => o.motion), "stands still in the game: motion is not baked yet.", "stand still in the game: motion is not baked yet.");
-  if (level.boundary.kind !== "none") out.push("The Blackwall at the edges is not in the game yet.");
   if (level.zips.length) out.push(`${some(level.zips.length, "The zip line is", "# zip lines are")} not in the game yet.`);
   const markers = level.markers.filter((m) => m !== firstArrival(level));
   if (markers.length) out.push(`${some(markers.length, `${markers[0].name || markers[0].id} is`, "# markers are")} not in the game yet: V comes in at ${firstArrival(level)?.name || "the first arrival"}.`);
@@ -141,7 +143,7 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   const half: Vec3 = [ground.box[0] / 2, ground.box[1] / 2, ground.box[2]];
   ground.places.forEach((position, i) => parts.push({ id: `ground_${i}`, kind: "entity", resource: ground.entity, position, yaw: 0, scale: [1, 1, 1], bounds: { min: [-half[0], -half[1], -half[2]], max: [half[0], half[1], 0] } }));
 
-  if (objects.length) {
+  if (objects.length || level.boundary.kind === "blackwall") {
     const packer = new CloudPacker(level.id, { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) });
     let done = 0, solids = 0, solid = 0, walked = 0, held = 0;
     const dotted = objects.filter((o) => o.show !== "solid").length;
@@ -206,10 +208,16 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
       // A large model goes once its objects are made.
       models.set(file, undefined);
     }
+    const own = packer.points;
+    if (level.boundary.kind === "blackwall") {
+      say("the Blackwall");
+      for (const f of packer.add(wallPoints(level.ground.size, input.wall), { position: [0, 0, 0], yaw: 0 })) await write(f);
+    }
     for (const f of packer.end()) await write(f);
     // Every place is in the points already, so the clouds stand at the level's own middle.
     packer.clouds.forEach((c, i) => parts.push({ id: `points_${i}`, kind: "entity", resource: c.path, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1], bounds: c.bounds }));
-    if (packer.points) notes.push(`Its ${some(dotted, "object has", "# objects have")} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
+    const who = [...(own ? [some(dotted, "object", "# objects")] : []), ...(packer.points > own ? ["Blackwall"] : [])];
+    if (packer.points) notes.push(`Its ${who.join(" and ")} ${who.length === 1 && (!own || dotted === 1) ? "has" : "have"} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
   }
 
   say("the piece of world");

@@ -350,6 +350,35 @@ The spares: 1 is the ramp with its entity's `simulationType` Static, 2 with its 
 | 16 | 37 to 38 frames a second, 38.8 in Solid Objects, with the game behind other windows |
 | 17 | V came back to within 2 cm of the start |
 
+### B5: the Blackwall, in the game
+
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`). Built on 2026-12-31. Not run yet.
+
+V arrives in the middle of a ground 800 m a side, with a wall of red points 45 m tall along each edge, 400 m away. Each side has another look. It asks whether the wall shows from there, and which look is best.
+
+| Side | Where, from the arrival | Its points |
+|---|---|---|
+| 1 | Ahead | Rows of dots, in the editor's red |
+| 2 | On V's right | Rows of dots, 6 times as bright |
+| 3 | Behind | Columns of uneven height, 6 times as bright |
+| 4 | On V's left | Spread evenly, 6 times as bright |
+
+Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. No permission switch.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level**, and do not load an autosave the game made there once the level is out of the game. If anything goes wrong, load your own save.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `Blackwall`.
+2. Click **Enter** beside `Blackwall`. V stands in the level within about 15 seconds. Close the overlay with F10.
+3. Look ahead, at side 1, and take a picture. Look: does a red wall stand on the ground there, whole, from corner to corner? Write how it looks.
+4. Turn right three times, a quarter each time, and do the same for sides 2, 3 and 4.
+5. Look: which side looks most like a Blackwall from here?
+6. Go to each side's middle, to the crate that stands 20 m before the wall, and take a picture that has the crate and the wall in it. The crate is 4 m tall. Look: does the wall look good from close by too, about 11 times as tall as the crate? Write how the four differ.
+7. Walk through one of the walls, no more than 50 m, and look back. Nothing stops V, and the ground goes on. Look: does the wall look the same from behind?
+8. Look: does the game run as smoothly here as in Solid Objects? Write the frame rate if you can see it.
+9. Press F10 and click **Leave**. V stands on the street of the start.
+
+The level's middle is at -10500, -7000, 3000 in the world. The crates are 380 m from it: side 1's at y 380, side 2's at x 380, side 3's at y -380, side 4's at x -380. No side has to look right for this test to be of use: which ones do is the result.
+
 ### B2-FAR: what lifts far points, in the game
 
 EDGEspace for REDnode 0.1.0 with the level Far Points (`tools/bake/make-test-level.mjs --level far-points`). Built and run on 2026-12-30.

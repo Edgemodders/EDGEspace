@@ -253,7 +253,7 @@ export class CloudPacker {
   }
 
   /** An object's points, turned `yaw` degrees counter-clockwise and put at its place. */
-  *add(points: Points, place: { position: Vec3; yaw: number }): Generator<GameFile> {
+  *add(points: Omit<Points, "capped">, place: { position: Vec3; yaw: number }): Generator<GameFile> {
     const turn = (place.yaw * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn);
     for (let i = 0; i < points.count * 3; i += 3) {
       const x = points.positions[i], y = points.positions[i + 1], to = this.held * 3;

@@ -52,6 +52,8 @@ try {
   const level = bake.newLevel("Check level");
   Object.assign(level.ground, { size: [2600, 1700], color: "#ff8020" });
   level.markers[0].position = [100, -200, 0];
+  // The second level has the Blackwall.
+  level.boundary.kind = "none";
   level.objects.push(
     { id: "obj_ring", name: "Ring", model: "models/ring.glb", position: [120, -150, 5], yaw: 90, scale: 3, show: "points", density: 200, walkable: false },
     { id: "obj_box", name: "Box", model: "models/box.glb", position: [0, 0, 0], yaw: 0, scale: 1, show: "both", walkable: true },
@@ -177,6 +179,23 @@ try {
   check(record.files.some((f) => f.endsWith("points_0.ent")) && !fs.existsSync(path.join(project, ...record.files.find((f) => f.endsWith("points_0.ent")).split("/"))), "the points' files are still there after a bake without objects");
   const other = await bakeOne(bake.newLevel("Check level two"), [{ name: level.name, at: baked.spot, range: baked.range }]);
   check(Math.hypot(...other.baked.spot.map((v, i) => v - baked.spot[i])) >= other.baked.range + baked.range, "two levels would load together");
+  // Its Blackwall: every point on an edge of the ground, as many on each metre of the four.
+  const wall = [0, 0, 0, 0], ground2 = bake.newLevel("Check level two").ground.size;
+  for (const file of other.baked.files.filter((f) => /points_\d+_position\.xbm$/.test(f))) {
+    const read = async (f) => {
+      const outFile = path.join(out, "wall.json");
+      await bridge.call("cr2w.fileToJson", { file: bake.onDisk(archiveDir, f), outFile });
+      return readJson(outFile);
+    };
+    const m = await read(file.replace("_position.xbm", ".mesh")), per = Object.assign({}, ...m.Data.RootChunk.localMaterialBuffer.materials.flatMap((x) => x.values)).WorldSize, p = bake.textureNumbers(await read(file));
+    for (let i = 0; i < p.length; i += 4) {
+      const [x, y, z] = [0, 1, 2].map((a) => p[i + a] * per), side = [y - ground2[1] / 2, x - ground2[0] / 2, y + ground2[1] / 2, x + ground2[0] / 2].findIndex((v) => Math.abs(v) < 0.01);
+      if (side >= 0 && z > -0.01 && z < 45.01) wall[side]++;
+      else wall.off = (wall.off ?? 0) + 1;
+    }
+  }
+  console.log(`the Blackwall: ${wall.join(", ")} points on its sides`);
+  check(!wall.off && wall.every((n) => n > 10000), `${wall.off} points of the Blackwall stand elsewhere`);
   const both = await bridge.call("sector.find", { sources: ["project"], project });
   check(both.total === 2, `${both.total} levels in the project`);
   bake.removeBake(project, levelFile(level.id));

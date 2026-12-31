@@ -10,6 +10,7 @@
 //                  a row of crates that try other brightnesses (`looks` below)
 //   walkable       test B4: ramps, stairs and platforms V walks on, solid and as points, one crate
 //                  that V passes through, and three spares that try another way (`holds` below)
+//   blackwall      test B5: V in the middle of four walls of points, each with another look (`walls` below)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
 //
@@ -79,6 +80,16 @@ const levels = {
     looks.forEach((_, i) => level.objects.push(as("solid", `look_${i + 1}`, `Look ${i + 1}`, `look_${i + 1}`, [-16, -208 + 4 * i, 0], 1, 100, 90)));
     return level;
   },
+  "blackwall": () => {
+    const level = bake.newLevel("Blackwall");
+    level.spot = [-10500, -7000, 3000];
+    // Over the corner between the first two sides, so it stands behind neither.
+    level.sun.azimuth = 45;
+    level.ground.size = [800, 800];
+    // Something of a known size beside each wall, 20 m before its middle.
+    [[0, 380], [380, 0], [0, -380], [-380, 0]].forEach(([x, y], i) => level.objects.push({ ...object(`post_${i + 1}`, `Post ${i + 1}`, "crate", [x, y, 0], 2, 100), show: "solid", walkable: true }));
+    return level;
+  },
   "walkable": () => {
     const level = bake.newLevel("Walkable Objects");
     level.spot = [-14000, -10500, 3000];
@@ -102,6 +113,8 @@ const levels = {
     return level;
   },
 };
+/** The looks of test B5's four sides: ahead of V, then on V's right, behind and on the left. */
+const walls = [{ pattern: "dots", glow: 1 }, { pattern: "dots", glow: 6 }, { pattern: "columns", glow: 6 }, { pattern: "even", glow: 6 }];
 /**
  * Spares for test B4, on V's left: should V fall through Bake Level's ramps, these say what is at
  * fault. Two are the same ramp with one setting of its entity changed; the third is a plain box, as
@@ -264,9 +277,12 @@ async function putTries(archive, levelId, work) {
 const asked = process.argv.indexOf("--level"), which = asked < 0 ? "first-visit" : process.argv[asked + 1];
 if (!Object.hasOwn(levels, which)) throw new Error(`--level is one of ${Object.keys(levels).join(", ")}`);
 const level = levels[which]();
-level.ground.size = [1600, 1600];
-if (which !== "solids" && which !== "walkable") level.sun.azimuth = 20;
-level.markers[0].position = [0, -200, 0];
+if (which !== "blackwall") {
+  level.ground.size = [1600, 1600];
+  level.boundary.kind = "none";
+}
+if (!["solids", "walkable", "blackwall"].includes(which)) level.sun.azimuth = 20;
+level.markers[0].position = which === "blackwall" ? [0, 0, 0] : [0, -200, 0];
 const models = path.join(root, "test", "fixtures", "models");
 fs.cpSync(models, path.join(out, "level", "models"), { recursive: true });
 const modelFile = (m) => path.join(models, path.basename(m).replace(/^look_\d+/, "crate").replace(/^hold_\d+_/, ""));
@@ -278,7 +294,7 @@ try {
   const work = path.join(out, "work"), mods = path.join(out, "mod", "archive", "pc", "mod");
   fs.mkdirSync(work);
   fs.mkdirSync(mods, { recursive: true });
-  const baked = await bake.bakeLevel({ level, taken: [], call: bridge.call, work, readModel: (m) => new Uint8Array(fs.readFileSync(modelFile(m))) });
+  const baked = await bake.bakeLevel({ level, taken: [], call: bridge.call, work, wall: which === "blackwall" ? walls : undefined, readModel: (m) => new Uint8Array(fs.readFileSync(modelFile(m))) });
   if (baked.spot.join() !== level.spot.join()) throw new Error(`The level went to ${baked.spot}`);
   if (which === "far-points") {
     if (baked.files.filter((f) => /points_\d+\.mesh$/.test(f)).length !== tries.length) throw new Error("A box is not one chunk");

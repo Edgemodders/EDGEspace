@@ -72,6 +72,8 @@ const builtBlock = (): GameJson => file({ $type: "worldStreamingBlock", descript
 
 const level = (change: (l: LevelFile) => void = () => undefined): LevelFile => {
   const l = newLevel("Test level");
+  // A wall is chunks of points more to write: only the test of it has one.
+  l.boundary.kind = "none";
   change(l);
   return l;
 };
@@ -200,14 +202,14 @@ test("what stops a bake, and what it leaves out, in words", () => {
   assert.match(bakeStop(level((l) => (l.markers = [])))!, /no arrival/);
   assert.match(bakeStop(level((l) => (l.markers[0].position = [1200, 0, 0])))!, /not on the level's ground/);
   assert.match(bakeStop(level((l) => (l.markers[0].position = [0, 0, -3])))!, /under the level's ground/);
-  assert.deepEqual(leftOut(level((l) => (l.boundary.kind = "none"))), []);
+  assert.deepEqual(leftOut(level((l) => (l.boundary.kind = "blackwall"))), []);
   const o = { id: "o1", name: "Ring", model: "models/ring.glb", position: [0, 0, 0] as Vec3, yaw: 0, scale: 1, show: "points" as const, walkable: true, motion: { kind: "spin" as const, speed: 1, amount: 0 } };
   const told = leftOut(level((l) => {
     l.objects = [{ ...o, id: "o0", name: "Wall", show: "solid", motion: undefined, walkable: false }, o, { ...o, id: "o2", motion: undefined, show: "both" }, { ...o, id: "o3", name: "Later", model: "" }];
     l.markers.push({ id: "m2", kind: "exit", name: "Out", position: [0, 0, 0], yaw: 0 });
     l.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }];
   })).join("\n");
-  for (const words of [/^Later has no model/m, /^Ring stands still/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
+  for (const words of [/^Later has no model/m, /^Ring stands still/m, /zip line is/, /Out is not/]) assert.match(told, words);
 });
 
 /** A REDbridge of the test's own: game files are the stand-ins, and a file on disk is its JSON. */
@@ -243,7 +245,7 @@ async function baked(l: LevelFile, root: string, n: number, fail?: string, readM
 test("a bake goes into the project whole, and only its own files are ever replaced or removed", async () => {
   const root = temp();
   try {
-    const project = path.join(root, "project"), l = level();
+    const project = path.join(root, "project"), l = level((x) => (x.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }]));
     const levelFile = path.join(project, "source", "raw", "edgespace", "test_level", "test_level.edgespace.json");
     fs.mkdirSync(path.dirname(levelFile), { recursive: true });
     fs.writeFileSync(levelFile, serialize(l));
@@ -395,6 +397,23 @@ test("what V walks on: one shape for each model and size, unseen, where the obje
     // C, 8 m wide, stands on the arrival.
     assert.match(b.notes.join("\n"), /^V comes in inside C, which is solid\. Move Arrival or the object\.$/m);
     assert.doesNotMatch(b.notes.join("\n"), /inside [ABD]/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the Blackwall is baked as points on the ground's edges, in a level with nothing else in it too", async () => {
+  const root = temp();
+  try {
+    const l = level((x) => {
+      x.boundary.kind = "blackwall";
+      x.ground.size = [60, 40];
+    });
+    const b = await baked(l, root, 1), of = (name: string): GameJson => JSON.parse(fs.readFileSync(path.join(b.archive, "mod", "edgespace", "test_level", name), "utf8"));
+    assert.deepEqual(b.files.filter((f) => f.includes("points_")).length, 4);
+    const places = textureNumbers(of("points_0_position.xbm")), drawn = of("points_0.ent").Data.RootChunk.components[1].numInstances * 64;
+    for (let i = 0; i < drawn * 4; i += 4) assert.ok(Math.abs(Math.abs(places[i] * 0.25) - 30) < 1e-3 || Math.abs(Math.abs(places[i + 1] * 0.25) - 20) < 1e-3);
+    assert.match(b.notes.join("\n"), /^Its Blackwall has 36,000 points, 1 chunk of 262,144\.$/m);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -602,7 +602,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Not started |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its test ([Tests](testing.html)) tries four looks, and waits for the level to be put in the game |
 
 ### B3, solid objects: built
 
@@ -646,5 +646,21 @@ Checked on 2026-12-31, outside the game:
 - `check-walkable.mjs` and `check-level.mjs`: the shapes come back through REDbridge byte for byte, each at its object's place and turn.
 
 The game's V does the same (test B4, 2026-12-31), and also slides, crouches, jumps and climbs on them.
+
+### B5, the Blackwall: built, its look not chosen
+
+A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along all four edges of its ground (`src/wall.ts`). The points share the level's chunks.
+
+| Part | How it is |
+|---|---|
+| How many points | 4 a square metre, and never more than one object may have (4 chunks, about a million). A ground of 800 m a side has 576,000; from about 1.5 km a side the wall gets thinner as the ground grows. One of 16 km has 0.36 a square metre |
+| Its look | Rows of dots, as in the editor, in the editor's red. Not seen in the game yet. The other two, columns of uneven height and an even spread, and how bright a colour the points can take, are in the test |
+| What it stops | Nothing: V walks through it, as the editor says. The ground goes on for 100 m behind it |
+
+Open:
+
+- After the test, the editor draws the wall that was chosen, from the same points. Until then it draws its own, and does not count the wall's points.
+- Whether the wall should stop V: the owner's to say. It would be four solid boxes, as the ground's.
+- A choice for each side (the owner, 2026-12-14) needs format 2 of the level file. The maker takes a look for each side already.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.
