@@ -1,5 +1,5 @@
 // Makes the small GLB models the tests and the preview use: a box, a pyramid and a ring with vertex
-// colours, and a crate with a picture, each about 2 m across, standing on the ground (glTF's Y is
+// colours, and two crates with a picture, each about 2 m across, standing on the ground (glTF's Y is
 // up). They are our own data, made by this script and committed in test/fixtures/models/.
 //
 //   node tools/preview/make-models.mjs
@@ -144,6 +144,11 @@ function writePictured(name, positions, normals, uvs, indices, png) {
     for (const [u, v] of [[0, 1], [1, 1], [1, 0], [0, 0]]) uvs.push((cx + u) / 4, (cy + v) / 2);
   });
   writePictured("crate", positions, normals, uvs, indices, PNG.sync.write(png));
+
+  // The same crate with one small picture, twice across and twice up each side: four letters a side.
+  const one = new PNG({ width: SIDE, height: SIDE });
+  PNG.bitblt(png, one, SIDE, 0, SIDE, SIDE, 0, 0);
+  writePictured("tiles", positions, normals, sides.flatMap(() => [0, 2, 2, 2, 2, 0, 0, 0]), indices, PNG.sync.write(one));
 }
 
 // A box, 2 x 2 x 2 m, cyan at its foot and magenta at its top.

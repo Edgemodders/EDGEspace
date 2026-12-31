@@ -20,14 +20,14 @@ fs.mkdirSync(work);
 const bridge = startBridge(exe, game);
 try {
   const writer = new bake.BakeWriter(bridge.call, archive, work), sun = { ...bake.newLevel("Any").sun, azimuth: 80 };
-  for (const [name, under] of [["box", 0], ["ring", 0.02], ["crate", 0]]) {
+  for (const [name, under] of [["box", 0], ["ring", 0.02], ["crate", 0], ["tiles", 0]]) {
     const parts = bake.readGlb(new Uint8Array(fs.readFileSync(path.join(root, "test", "fixtures", "models", `${name}.glb`))), true);
     await bake.loadPictures(parts, bake.decodePicture);
     const solid = bake.solidOf(parts, sun, 0, under);
     const pictures = solid.pictures.map((p, i) => ({ path: `mod\\check\\${name}_${i}.xbm`, exact: p.exact, png: () => bake.encodePng(p.pixels) }));
     for (const p of pictures) await writer.writePicture(p);
     const mesh = `mod\\check\\${name}.mesh`;
-    await writer.write({ path: mesh, from: bake.LOOK_SOURCES.plane, glb: () => bake.shapeGlb(solid.shapes), finish: (json) => bake.wear(json, solid.shapes.map((s) => bake.picture(pictures[s.picture].path, 3))) });
+    await writer.write({ path: mesh, from: bake.LOOK_SOURCES.plane, glb: () => bake.shapeGlb(solid.shapes), finish: (json) => bake.wear(json, solid.shapes.map((s) => bake.picture(pictures[s.picture].path, bake.GLOW_EV.solid))) });
 
     // The pictures, as REDbridge reads them back.
     for (const [i, p] of pictures.entries()) {
@@ -66,7 +66,7 @@ try {
     const m = readJson(path.join(out, "mesh.json")).Data.RootChunk;
     m.localMaterialBuffer.materials.forEach((x, i) => {
       const values = Object.assign({}, ...x.values);
-      check(x.baseMaterial.DepotPath.$value === "base\\materials\\proxy_ad.mt" && values.BaseColor.DepotPath.$value === pictures[solid.shapes[i].picture].path && values.EmissiveEV === 3, `${name}'s material ${i} is another`);
+      check(x.baseMaterial.DepotPath.$value === "base\\fx\\shaders\\television_ad.mt" && values.AdTexture.DepotPath.$value === pictures[solid.shapes[i].picture].path && values.EmissiveEV === bake.GLOW_EV.solid && values.TilesWidth === 1 && values.TilesHeight === 1 && values.PlaySpeed === 0 && values.InterlaceLines === 0 && values.BlackLinesIntensity === 0, `${name}'s material ${i} is another`);
     });
     // The places on the picture, straight from the glTF: the reader above keeps them only with a picture.
     const uvs = uvsOf(glb);

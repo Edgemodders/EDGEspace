@@ -34,7 +34,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
-| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | Not run. Built on 2026-12-30, in the dev PC's game since 2026-12-31; next in EDGEweb's test session |
+| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Run 1 by EDGEweb on 2026-12-31: 11 of 15 steps as expected.** Steps 4, 5, 6 and 9 failed: the solids were black. Mended the same day; run 2 waits for the mended level to go in the game |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -234,9 +234,9 @@ Nothing is misplaced in the files. The material does it by distance; test B2-FAR
 
 ### B3: solid objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Solid Objects (`tools/bake/make-test-level.mjs --level solids`). Built on 2026-12-30, in the dev PC's game since 2026-12-31. Not run.
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Solid Objects (`tools/bake/make-test-level.mjs --level solids`). Built on 2026-12-30, mended on 2026-12-31 after run 1. The steps are for the mended level.
 
-23 objects. It asks whether a solid shows at all, in its own colours and with the light the editor draws; whether pictures are the right way round; whether points lie on a solid without being cut; and which brightness suits. Nothing lights an object in a level's darkness, so a solid glows by itself, in a material that was not tried in the game before. A row of eight crates on V's left tries four other brightnesses and four other materials, in case the first choice is wrong.
+20 objects. It asks whether a solid shows at all, in its own colours and with the light the editor draws; whether pictures are the right way round; whether points lie on a solid without being cut; and which brightness suits. Nothing lights an object in a level's darkness, so a solid glows by itself. A row of five crates on V's left tries other brightnesses.
 
 Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. No permission switch.
 
@@ -250,15 +250,33 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 6. Look: are the sides on V's right brighter than the sides facing V, on all five, and is the light on the ring smooth?
 7. Walk round the crate, close by. Look: is it closed, with no side missing or see-through?
 8. Look at the pyramid and the box with points. Look: are the points whole dots, with the solid showing between them?
-9. Behind the row stand two more crates, one turned a quarter and one an eighth. Look: are their bright sides on V's right too?
+9. Behind the row, to the left, stand two more crates, one turned a quarter and one an eighth. Look: are their bright sides on V's right too?
+    - 9b. Behind the row, to the right, stands a crate of tiles. Look: does each of its sides show four letters F, two across and two up, all whole?
 10. Look to the right, about 24 m off. Look: does a plain box 3 m wide hide a smaller box of points behind it, until V walks round it?
 11. Look ahead again. Look: do a tower 24 m wide (left), a ring 30 m across with points on it (middle) and a pyramid 50 m wide with points on it (right) stand whole? And farther off, a tower at 700 m to the left and a pyramid 240 m wide, 2 km away, to the right?
 12. Press F10 and run through the large ring. Look: does everything stay whole and in place, with nothing flickering?
-13. Go back to the arrival and turn left. Eight crates stand in a line, 16 m away, number 1 the farthest to the left. Write for each: does it show, are its colours those of the crate of step 3, and is it brighter or darker? Which one looks best?
+13. Go back to the arrival and turn left. Five crates stand in a line, 16 m away, number 1 the farthest to the left, each brighter than the one before. Look: which one looks best beside the points and the ground's lines, and is it better than the crate of step 3?
 14. Look: does the game run as smoothly here as in Many Objects? Write the frame rate if you can see it.
 15. Press F10 and click **Leave**. V stands on the street of the start.
 
-The line of step 13: 1 to 4 are the crate of step 3 at EV 1, 2, 4 and 5 (step 3's has 3), 5 is `television_ad`, 6 `parallaxscreen`, 7 `signages`, and 8 `metal_base`, which is expected to glow without colour.
+The line of step 13: the crate of step 3 at EV -1, 0.5, 1, 1.5 and 2 (step 3's has 0).
+
+**Run 1, by EDGEweb on 2026-12-31** (dev PC; its pictures were looked at here too). The solids' material was `proxy_ad` at EV 3, and the line of step 13 had eight crates:
+
+| Steps | Result |
+|---|---|
+| 1, 2, 3, 7, 8, 10, 11, 12, 14, 15 | As expected. Shapes, places and turns are right, nothing is see-through, and the solid does not cut its points. Near and far objects stand whole. 94 to 103 frames a second, against 95 to 104 in Many Objects |
+| 4, 5, 6, 9 | Not as expected, all for one reason: the solids are black, the colour of the ground |
+| 13 | Crates 1 to 3 (`proxy_ad` at EV 1, 2 and 4) are black, and 4 (EV 5) shows a faint F. 5 (`television_ad`) shows its colours on every side, with the bright side burnt out. 6 (`parallaxscreen`) is clear on its bright sides and nearly black on the others. 7 (`signages`) is a white glare. 8 (`metal_base`) glows on one side only |
+
+Two more things from its pictures:
+
+- Away from the middle of the screen, near points smear into short streaks with coloured edges. The letters on the crates have the same edges there, so it looks like the game's own lens effect, not the points. Not checked by turning that effect off.
+- The large ring stands on the ground, so the way through it goes through its body. Nothing blocks V yet; it will once objects are walkable (B4).
+
+**The mend (2026-12-31):** the pictures' colours were set beside what the bake had painted on each side. `television_ad` at EV 3 shows about 8 times the painted light, on dark sides and bright ones alike, and 8 is what EV 3 stands for. So at EV 0 a solid should look as the editor draws it. `parallaxscreen` makes bright sides about 3 times brighter and dark ones darker, so it would lose an object's shaded half. Bake Level uses `television_ad` at EV 0 now (`src/bake/materials.ts`). Run 2 needs steps 1, 2, 4, 5, 6, 8, 9, 9b, 11, 13 and 15; steps 8 and 11 because the solids could not be told from black in run 1.
+
+What the editor shows for the crate of step 3, by side (red, green, blue, 0 to 255): on V's right 214,120,17; facing V 75,13,9; at the back 14,52,97; on V's left 13,60,24. The letter F: 227,181,178 on V's right, 84,84,84 facing V.
 
 ### B2-FAR: what lifts far points, in the game
 

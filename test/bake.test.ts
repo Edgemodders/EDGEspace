@@ -351,7 +351,8 @@ test("every object with a model is baked, together, each model read once", async
     const box = sector.nodes.findIndex((n: GameJson) => n.Data.resource?.DepotPath.$value.endsWith("solid_0.mesh")), stands = sector.nodeData.Data[box].transform.position;
     assert.deepEqual(stands, [-300, 50, 2].map((v, i) => v + b.spot[i]));
     const wears = of("solid_0.mesh").localMaterialBuffer.materials[0];
-    assert.equal(wears.values[0].BaseColor.DepotPath.$value, "mod\\edgespace\\test_level\\solid_0_0.xbm");
+    assert.equal(wears.baseMaterial.DepotPath.$value, "base\\fx\\shaders\\television_ad.mt");
+    assert.equal(wears.values[0].AdTexture.DepotPath.$value, "mod\\edgespace\\test_level\\solid_0_0.xbm");
     assert.match(told, /^D has no model/m);
 
     await assert.rejects(baked(l, root, 2, undefined, (m) => (m.includes("box") ? undefined : new Uint8Array(3))), /^Error: B's model, models\/box\.glb, is not there\. Put the file back, or take the object out\.$/);

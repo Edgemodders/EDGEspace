@@ -4,8 +4,15 @@
 import type { Vec3 } from "../model";
 import { cname, copy, resourcePath, unlike, type GameJson } from "./files";
 
-/** The game's far billboards' material: a colour picture, and how bright it glows. It has no colour setting for the glow, so the picture's is all it can have. **Not seen in the game yet** (test B3). */
-const BILLBOARD = "base\\materials\\proxy_ad.mt";
+/**
+ * The game's television adverts' material: it glows in its picture's own colours, evenly from dark
+ * to bright (test B3, 2026-12-31: at EV 3 every side showed about 8 times what was painted on it).
+ * Tried beside it: `proxy_ad` stays black, `parallaxscreen` darkens the dark sides, `signages` is
+ * white all over.
+ */
+const TELEVISION = "base\\fx\\shaders\\television_ad.mt";
+/** A television without what makes it one: the whole picture, still, without lines or shine. */
+const PLAIN_TELEVISION = { TilesWidth: 1, TilesHeight: 1, PlaySpeed: 0, InterlaceLines: 0, BlackLinesIntensity: 0, Roughness: 1 };
 const METAL = "engine\\materials\\metal_base.remt";
 const WHITE = "engine\\textures\\editor\\white.xbm";
 const ref = (path: string): GameJson => ({ DepotPath: resourcePath(path), Flags: "Default" });
@@ -22,7 +29,8 @@ export const glow = ([Red, Green, Blue]: Vec3, ev: number): GameJson =>
   instance([copy(BLACK), { $type: "Color", EmissiveColor: { $type: "Color", Alpha: 255, Blue, Green, Red } }, { $type: "Float", EmissiveEV: ev }, { $type: "rRef:ITexture", Emissive: ref(WHITE) }]);
 
 /** A picture (`.xbm`) that glows in its own colours at a brightness in EV. */
-export const picture = (path: string, ev: number): GameJson => instance([{ $type: "rRef:ITexture", BaseColor: ref(path) }, { $type: "Float", EmissiveEV: ev }], BILLBOARD);
+export const picture = (path: string, ev: number): GameJson =>
+  instance([{ $type: "rRef:ITexture", AdTexture: ref(path) }, ...Object.entries({ EmissiveEV: ev, ...PLAIN_TELEVISION }).map(([name, value]) => ({ $type: "Float", [name]: value }))], TELEVISION);
 
 /**
  * A mesh with these materials and one look, "default": material i on the mesh's piece i. All the
