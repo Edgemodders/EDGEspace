@@ -13,6 +13,7 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LevelFile, LevelObject, MARKER_KINDS, MARKER_NAMES, Marker, MarkerKind, REACH, Selection, Vec3, Zip, ZipEnd, newLevel, zipLength } from "../model";
+import { EVEN_LIGHT, sunLight } from "../light";
 import { WARN_CHUNKS, chunkCount, countText, distanceText, drawnPoints, hashText, pointCount, rgb, sunDiameter, sunDirection } from "../points";
 import { FARTHEST, NEAREST } from "../viewState";
 import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial, wallMaterial } from "./shaders";
@@ -134,9 +135,11 @@ const markersRoot = new THREE.Group();
 const zipsRoot = new THREE.Group();
 scene.add(skyRoot, groundRoot, objectsRoot, zipsRoot, markersRoot);
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0x20242c, 1.0);
-const sunLight = new THREE.DirectionalLight(0xffffff, 2.0);
-scene.add(hemi, sunLight, sunLight.target);
+// The bake paints this light into a solid (light.ts).
+const hemi = new THREE.HemisphereLight(EVEN_LIGHT.above, EVEN_LIGHT.below, 1.0);
+hemi.position.set(0, 0, 1);
+const sunLamp = new THREE.DirectionalLight(0xffffff, 2.0);
+scene.add(hemi, sunLamp, sunLamp.target);
 
 const orbit = new OrbitControls(camera, canvas);
 orbit.minDistance = NEAREST;
@@ -226,9 +229,10 @@ function syncSky(image: string | null): void {
   // The disc is the card's inner quarter; the rest is its halo.
   sun.scale.setScalar(sunDiameter(s.size, SKY_DISTANCE * 0.9) * 4);
   sun.userData.dir = new THREE.Vector3(dir[0], dir[1], dir[2]);
-  sunLight.color.set(s.color).lerp(new THREE.Color(0xffffff), 0.5);
-  sunLight.position.set(dir[0], dir[1], Math.max(0.15, dir[2])).multiplyScalar(1000);
-  sunLight.intensity = s.shown ? 1.2 + s.strength : 1.2;
+  const light = sunLight(s);
+  sunLamp.color.setRGB(...light.color, THREE.LinearSRGBColorSpace);
+  sunLamp.position.set(...light.to).multiplyScalar(1000);
+  sunLamp.intensity = light.strength;
 }
 
 // ---- the ground and the boundary
@@ -988,7 +992,7 @@ function applyLook(): void {
   groundMat.uniforms.fillAlpha.value = cyber ? 0.72 : 0.94;
   groundMat.uniforms.glow.value = cyber ? 1 : 0;
   wallMat.uniforms.glow.value = cyber ? 1 : 0.4;
-  hemi.intensity = cyber ? 0.55 : 1.25;
+  hemi.intensity = cyber ? EVEN_LIGHT.strength : 1.25;
   for (const m of [pointsCyber, pointsPlain]) {
     (m.uniforms.tint.value as THREE.Color).set(level.look.tint);
     m.uniforms.size.value = level.look.pointSize;

@@ -9,9 +9,12 @@ import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
 import { levelGround, solidSize } from "./ground";
-import { levelLook } from "./look";
-import { decodePicture } from "./pictures";
+import { GLOW_EV, LOOK_SOURCES, levelLook } from "./look";
+import { picture, wear } from "./materials";
+import { decodePicture, encodePng } from "./pictures";
 import { AREA_SOURCE, levelBlock, levelScene, levelSector, levelXl, type LevelInfo, type Part } from "./sector";
+import { shapeGlb } from "./shape";
+import { UNDER_POINTS, lightTurn, solidOf } from "./solid";
 import { chooseSpot, type TakenSpot } from "./spot";
 import { BakeWriter, onDisk, type BridgeCall } from "./write";
 
@@ -47,7 +50,7 @@ export interface Baked {
 
 export const firstArrival = (level: LevelFile): Marker | undefined => level.markers.find((m) => m.kind === "arrival");
 
-/** The objects a bake puts in the game: every one with a model. All of them as points, so far. */
+/** The objects a bake puts in the game: every one with a model. */
 export const bakedObjects = (level: LevelFile): LevelObject[] => level.objects.filter((o) => o.model);
 
 /** What stops a bake before it starts, in words, or nothing. */
@@ -71,15 +74,22 @@ export function leftOut(level: LevelFile): string[] {
     if (list.length) out.push(some(list.length, `${called(list[0])} ${is}`, `# objects ${are}`));
   };
   tell(without, "has no model, so nothing of it is in the game.", "have no model, so nothing of them is in the game.");
-  tell(baked.filter((o) => o.show === "solid"), "shows as points in the game for now, not as a solid.", "show as points in the game for now, not as solids.");
-  tell(baked.filter((o) => o.show === "both"), "shows its points in the game, and not its solid yet.", "show their points in the game, and not their solids yet.");
   tell(baked.filter((o) => o.motion), "stands still in the game: motion is not baked yet.", "stand still in the game: motion is not baked yet.");
-  tell(baked.filter((o) => o.walkable), "is not solid in the game yet: V passes through it.", "are not solid in the game yet: V passes through them.");
+  tell(baked.filter((o) => o.walkable), "does not hold V in the game yet: V passes through it.", "do not hold V in the game yet: V passes through them.");
   if (level.boundary.kind !== "none") out.push("The Blackwall at the edges is not in the game yet.");
   if (level.zips.length) out.push(`${some(level.zips.length, "The zip line is", "# zip lines are")} not in the game yet.`);
   const markers = level.markers.filter((m) => m !== firstArrival(level));
   if (markers.length) out.push(`${some(markers.length, `${markers[0].name || markers[0].id} is`, "# markers are")} not in the game yet: V comes in at ${firstArrival(level)?.name || "the first arrival"}.`);
   return out;
+}
+
+/** What `make` gives, or its error in words the author can use. */
+function attempt<T>(make: () => T, words: (why: string) => string): T {
+  try {
+    return make();
+  } catch (e) {
+    throw new Error(words(e instanceof Error ? e.message : String(e)));
+  }
 }
 
 export async function bakeLevel(input: BakeInput): Promise<Baked> {
@@ -123,15 +133,37 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
 
   if (objects.length) {
     const packer = new CloudPacker(level.id, { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) });
-    let done = 0;
+    let done = 0, solids = 0, solid = 0;
+    const dotted = objects.filter((o) => o.show !== "solid").length;
     for (const [file, bytes] of models) {
       const users = objects.filter((o) => o.model === file);
       const model = await modelSurface(bytes!, input.decode ?? decodePicture).catch((e) => {
         throw new Error(`${called(users[0])}'s model, ${file}, cannot be read: ${e instanceof Error ? e.message : e}`);
       });
       notes.push(...model.problems.map((p) => `${file}: ${p}`));
-      for (const o of users) {
-        say(objects.length === 1 ? `${called(o)}'s points` : `${called(o)}'s points (${++done} of ${objects.length} objects)`);
+      // One mesh for all that look alike: the same model in the same light, and at one size where points lie on it.
+      const looks = new Map<string, string>();
+      for (const o of users.filter((u) => u.show !== "points")) {
+        solid++;
+        const turn = lightTurn(o.yaw), under = o.show === "both" ? UNDER_POINTS / o.scale : 0, key = `${turn} ${under}`;
+        let mesh = looks.get(key);
+        if (!mesh && model.area > 0) {
+          say(`${called(o)}'s solid`);
+          const base = `${levelFolder(level.id)}\\solid_${solids++}`, made = attempt(() => solidOf(model.parts, level.sun, turn, under), (why) => `${called(o)}'s model, ${file}, cannot be a solid: ${why}`);
+          const pictures = made.pictures.map((p, i) => ({ path: `${base}_${i}.xbm`, exact: p.exact, png: () => encodePng(p.pixels) }));
+          for (const p of pictures) {
+            files.push(p.path);
+            await writer.writePicture(p);
+          }
+          mesh = `${base}.mesh`;
+          await write({ path: mesh, from: LOOK_SOURCES.plane, glb: () => shapeGlb(made.shapes), finish: (json) => wear(json, made.shapes.map((s) => picture(pictures[s.picture].path, GLOW_EV.solid))) });
+          looks.set(key, mesh);
+        }
+        if (mesh) parts.push({ id: `solid_${solid}`, kind: "mesh", resource: mesh, position: o.position, yaw: o.yaw, scale: [o.scale, o.scale, o.scale] });
+        else if (o.show === "solid") notes.push(`${called(o)} has no surface, so nothing of it is in the game.`);
+      }
+      for (const o of users.filter((u) => u.show !== "solid")) {
+        say(dotted === 1 ? `${called(o)}'s points` : `${called(o)}'s points (${++done} of ${dotted} objects)`);
         const points = objectPoints(model, o, level.look);
         if (points.capped) notes.push(`${called(o)} has the most points one object may have (${points.count.toLocaleString("en-US")}): its surface asked for more.`);
         if (!points.count) notes.push(`${called(o)} has no surface to put points on, so nothing of it is in the game.`);
@@ -143,7 +175,7 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
     for (const f of packer.end()) await write(f);
     // Every place is in the points already, so the clouds stand at the level's own middle.
     packer.clouds.forEach((c, i) => parts.push({ id: `points_${i}`, kind: "entity", resource: c.path, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1], bounds: c.bounds }));
-    if (packer.points) notes.push(`Its ${some(objects.length, "object has", "# objects have")} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
+    if (packer.points) notes.push(`Its ${some(dotted, "object has", "# objects have")} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
   }
 
   say("the piece of world");

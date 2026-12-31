@@ -1,8 +1,13 @@
-// The bake's side of a model's pictures: PNG and JPEG decoded without a browser. The kind is told
+// The bake's side of a model's pictures: PNG and JPEG decoded, and PNG written, without a browser. The kind is told
 // by the file's first bytes, not by what the model calls it. No VS Code here.
 import * as jpeg from "jpeg-js";
 import { PNG } from "pngjs";
 import type { PictureFile, Pixels } from "../surface";
+
+/** Pixels as a PNG file. */
+export function encodePng({ data, width, height }: Pixels): Uint8Array {
+  return new Uint8Array(PNG.sync.write(Object.assign(new PNG({ width, height }), { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength) })));
+}
 
 export async function decodePicture(file: PictureFile): Promise<Pixels> {
   const b = file.bytes;

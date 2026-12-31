@@ -41,7 +41,7 @@ export interface ModelSurface {
 }
 
 export async function modelSurface(model: Uint8Array, decode: (file: PictureFile) => Promise<Pixels>): Promise<ModelSurface> {
-  const parts = readGlb(model);
+  const parts = readGlb(model, true);
   const problems = await loadPictures(parts, decode);
   return { parts, area: parts.reduce((sum, p) => sum + p.area, 0), problems };
 }

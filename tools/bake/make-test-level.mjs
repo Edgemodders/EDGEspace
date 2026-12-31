@@ -6,6 +6,8 @@
 //
 //   first-visit    test B1: one ring of points
 //   many-objects   test B2: small and large objects, turned, raised and far away (one 2 km off)
+//   solids         test B3: solid objects, with and without points on them, near, large and far, and
+//                  a row of crates that try other materials (`looks` below)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
 //
@@ -53,7 +55,77 @@ const levels = {
     tries.forEach((_, i) => level.objects.push(object(`try_${i + 1}`, `Try ${i + 1}`, "box", [-247.5 + 45 * i, 200, 0], 15, bake.CHUNK_POINTS / (24 * 15 * 15))));
     return level;
   },
+  "solids": () => {
+    const level = bake.newLevel("Solid Objects");
+    level.spot = [-10500, -10500, 3000];
+    // From V's right and a little behind what V faces, so a side in the light and one out of it both show.
+    level.sun.azimuth = 80;
+    const as = (show, ...rest) => ({ ...object(...rest), show });
+    level.objects.push(
+      as("solid", "crate", "Crate", "crate", [-8, -186, 0], 1, 100), as("solid", "box", "Box", "box", [-4, -186, 0], 1, 100), as("solid", "ring", "Ring", "ring", [0, -186, 0], 1, 100),
+      as("both", "pyramid", "Pyramid with points", "pyramid", [4, -186, 0], 1, 200), as("both", "dotted", "Box with points", "box", [8, -186, 0], 1, 200),
+      // Turned a quarter and an eighth: the light must stay on the side that faces the sun.
+      as("solid", "quarter", "Quarter crate", "crate", [-8, -178, 0], 1, 100, 90), as("solid", "eighth", "Turned crate", "crate", [-4, -178, 0], 1, 100, 45),
+      // A box of points right behind a solid one.
+      as("solid", "cover", "Cover", "box", [14, -180, 0], 1.5, 100), as("points", "hidden", "Hidden box", "box", [14, -174, 0], 1, 200),
+      as("solid", "tower", "Tower", "box", [-45, -90, 0], 12, 100, 20), as("both", "gate", "Gate", "ring", [0, -90, 0], 12, 60), as("both", "hill", "Hill", "pyramid", [60, -60, 0], 25, 40),
+      as("solid", "distant", "Distant tower", "box", [-150, 500, 0], 40, 5), as("solid", "farthest", "Farthest pyramid", "pyramid", [500, 1700, 0], 120, 5),
+    );
+    // Eight crates on V's left, one behind the other.
+    looks.forEach((_, i) => level.objects.push(as("solid", `look_${i + 1}`, `Look ${i + 1}`, `look_${i + 1}`, [-16, -212 + 4 * i, 0], 1, 100, 90)));
+    return level;
+  },
 };
+/**
+ * The other ways a solid could glow in its picture's colours, on the same crate: brighter and
+ * darker ones of the material Bake Level uses, then other materials of the game's. `{picture}` is
+ * the crate's picture. From the arrival to the right as V looks at them from inside the level.
+ */
+const looks = [
+  { what: "as Bake Level makes it, EV 1", ev: 1 },
+  { what: "EV 2", ev: 2 },
+  { what: "EV 4", ev: 4 },
+  { what: "EV 5", ev: 5 },
+  { what: "television_ad", base: "base\\fx\\shaders\\television_ad.mt", picture: "AdTexture", set: { EmissiveEV: 3, TilesWidth: 1, TilesHeight: 1, PlaySpeed: 0, InterlaceLines: 0, BlackLinesIntensity: 0, Roughness: 1 } },
+  { what: "parallaxscreen", base: "base\\fx\\shaders\\parallaxscreen.mt", picture: "ParalaxTexture", set: { Emissive: 3, ImageScale: 1, LayersSeparation: 0, IntensityPerLayer: { $type: "Vector4", X: 1, Y: 0, Z: 0, W: 0 }, ScanlinesIntensity: 0, Metalness: 0, Roughness: 1 } },
+  { what: "signages", base: "base\\fx\\shaders\\signages.mt", picture: "MainTexture", set: { EmissiveEV: 3, UseVertexColorOrMap: 0, Roughness: 1 } },
+  { what: "metal_base, its picture for both its colour and its glow", base: "engine\\materials\\metal_base.remt", picture: "BaseColor", also: "Emissive", set: { EmissiveEV: 3, EmissiveColor: { $type: "Color", Red: 255, Green: 255, Blue: 255, Alpha: 255 } } },
+];
+/** Puts the looks on their crates. Every crate's mesh is its own, since each names a model file of its own. */
+async function putLooks(baked, work) {
+  const reached = new Set();
+  for (const mesh of baked.files.filter((f) => /solid_\d+\.mesh$/.test(f))) {
+    const file = bake.onDisk(baked.archive, mesh), json = path.join(work, "look.json");
+    const n = Number(/solid_(\d+)\.mesh$/.exec(mesh)[1]) - (baked.files.filter((f) => /solid_\d+\.mesh$/.test(f)).length - looks.length);
+    if (n < 0) continue;
+    const look = looks[n];
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const root = JSON.parse(fs.readFileSync(json, "utf8")), buffer = root.Data.RootChunk.localMaterialBuffer;
+    for (const m of [...buffer.materials, ...buffer.rawData.Data.Files.map((f) => f.RootChunk)]) {
+      const picture = m.values.find((v) => v.BaseColor).BaseColor;
+      if (look.ev) m.values.find((v) => v.EmissiveEV !== undefined).EmissiveEV = look.ev;
+      else {
+        m.baseMaterial.DepotPath.$value = look.base;
+        m.values = [look.picture, look.also].filter(Boolean).map((name) => ({ $type: "rRef:ITexture", [name]: structuredClone(picture) }));
+        for (const [name, value] of Object.entries(look.set)) m.values.push({ $type: value.$type ?? "Float", [name]: value });
+      }
+    }
+    fs.writeFileSync(json, JSON.stringify(root));
+    await bridge.call("cr2w.fromJson", { outFile: file, jsonFile: json });
+    await bridge.call("cr2w.fileToJson", { file, outFile: json });
+    const back = JSON.parse(fs.readFileSync(json, "utf8")).Data.RootChunk.localMaterialBuffer.materials[0];
+    fs.rmSync(json);
+    const want = look.ev ? { EmissiveEV: look.ev } : look.set;
+    for (const [name, value] of Object.entries(want)) {
+      const got = back.values.find((v) => v[name] !== undefined)?.[name];
+      if ((got?.X ?? got?.Red ?? got) !== (value.X ?? value.Red ?? value)) throw new Error(`${name} of look ${n + 1} is ${JSON.stringify(got)} in the file`);
+    }
+    if (look.base && back.baseMaterial.DepotPath.$value !== look.base) throw new Error(`Look ${n + 1} has another material`);
+    reached.add(n);
+    console.log(`  look ${n + 1}: ${look.what}`);
+  }
+  if (reached.size !== looks.length) throw new Error(`${reached.size} looks of ${looks.length}`);
+}
 /**
  * How the fault of test B2's first run was found: past about 130 m from V points rose and stretched
  * into columns, and past 200 m they all hung about 50 m up. The game's own clouds are 45 m wide at
@@ -130,10 +202,12 @@ const asked = process.argv.indexOf("--level"), which = asked < 0 ? "first-visit"
 if (!Object.hasOwn(levels, which)) throw new Error(`--level is one of ${Object.keys(levels).join(", ")}`);
 const level = levels[which]();
 level.ground.size = [1600, 1600];
-level.sun.azimuth = 20;
+if (which !== "solids") level.sun.azimuth = 20;
 level.markers[0].position = [0, -200, 0];
 const models = path.join(root, "test", "fixtures", "models");
 fs.cpSync(models, path.join(out, "level", "models"), { recursive: true });
+const modelFile = (m) => path.join(models, path.basename(m).replace(/^look_\d+/, "crate"));
+for (const o of level.objects) if (!fs.existsSync(path.join(out, "level", o.model))) fs.copyFileSync(modelFile(o.model), path.join(out, "level", o.model));
 fs.writeFileSync(path.join(out, "level", `${level.id}.edgespace.json`), bake.serialize(level));
 
 const bridge = startBridge(exe, game);
@@ -141,12 +215,13 @@ try {
   const work = path.join(out, "work"), mods = path.join(out, "mod", "archive", "pc", "mod");
   fs.mkdirSync(work);
   fs.mkdirSync(mods, { recursive: true });
-  const baked = await bake.bakeLevel({ level, taken: [], call: bridge.call, work, readModel: (m) => new Uint8Array(fs.readFileSync(path.join(models, path.basename(m)))) });
+  const baked = await bake.bakeLevel({ level, taken: [], call: bridge.call, work, readModel: (m) => new Uint8Array(fs.readFileSync(modelFile(m))) });
   if (baked.spot.join() !== level.spot.join()) throw new Error(`The level went to ${baked.spot}`);
   if (which === "far-points") {
     if (baked.files.filter((f) => /points_\d+\.mesh$/.test(f)).length !== tries.length) throw new Error("A box is not one chunk");
     await putTries(baked.archive, level.id, out);
   }
+  if (which === "solids") await putLooks(baked, out);
   const packed = await bridge.call("project.pack", { dir: baked.archive, outDir: path.join(out, "packed"), modName: `edgespace_${level.id}` });
   if (packed.warnings.length) throw new Error(packed.warnings.join("; "));
   fs.copyFileSync(packed.archive, path.join(mods, `edgespace_${level.id}.archive`));

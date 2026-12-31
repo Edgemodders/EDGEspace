@@ -26,6 +26,10 @@ export interface SurfacePart {
   index?: Uint32Array;
   /** Vertex colours, linear, three numbers a corner. */
   colors?: Float32Array;
+  /** Which way each corner faces, three numbers, 1 long: only when they were asked for and the model has them. */
+  normals?: Float32Array;
+  /** Seen from behind too. */
+  twoSided?: boolean;
   /** Where on the picture each corner is, two numbers, from the picture's top left. */
   uvs?: Float32Array;
   /** The material's base colour, linear. Plain white is a material that names none. */

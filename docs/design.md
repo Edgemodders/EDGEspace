@@ -600,8 +600,26 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | Step | What | State |
 |---|---|---|
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
-| B3 | Solid objects: `solid` and `both` | Not started. Until then a solid object shows as points, and the bake says so |
+| B3 | Solid objects: `solid` and `both` | **Built 2026-12-30** (below), not seen in the game: [test B3](testing.html) |
 | B4 | Walkable objects | Not started |
 | B5 | The Blackwall, as a cloud of our own at the edges | Not started |
+
+### B3, solid objects: built
+
+**Nothing lights an object in a level's darkness**, so a solid made of plain material would be black. The bake paints the light the editor shows into the solid's picture, and the picture glows by itself. So the game's solid is the editor's.
+
+| Part | How it is |
+|---|---|
+| The light | An even light from the sky, stronger from above, and the sun's from its own side (`src/light.ts`). The editor gives the same numbers to three.js. The even light now comes from above in the editor too; before, it came from the north |
+| A model with a picture | Keeps it, up to 1,024 pixels a side, with the light put over it. Where several surfaces show one place of the picture, they share its light |
+| A model without one | Gets a picture made of small cells, one for each triangle, that holds its colour and light at each corner. The game's blending between pixels gives every place in between, so vertex colours stay smooth |
+| The material | `base\materials\proxy_ad.mt`, the game's far billboards': a colour picture and how bright it glows. `metal_base` takes no colour from a picture (the spike), so it will not do. **Not seen in the game.** The test's level tries four others beside it |
+| Brightness | EV 3, as the lines and the sky |
+| Points and solid | The solid is 2 cm smaller all round, so it does not cut the points on it. The editor draws its points 2 cm nearer for the same reason |
+| Copies | Objects of one model share a mesh when they have the same light, by their turn to the nearest 15 degrees. With points on it, they need the same size too |
+| Shape | Every triangle once, seen from its front, twice when the model's material is two-sided. Up to about 2 million triangles; past that the bake stops and says so |
+| Not in it | A model's own glow, shine and see-through parts; shadows of one object on another; a light on V |
+
+Checked on 2026-12-30 with the real game files (`check-solid.mjs`, `check-level.mjs`): every triangle within 0.02 mm of its place and facing the right way, every picture as it was made.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

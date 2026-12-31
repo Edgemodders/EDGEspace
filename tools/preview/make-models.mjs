@@ -1,11 +1,12 @@
-// Makes the three small GLB models the tests and the preview use: a box, a pyramid and a ring,
-// each about 2 m across, standing on the ground (glTF's Y is up), with vertex colours. They are
-// our own data, made by this script and committed in test/fixtures/models/.
+// Makes the small GLB models the tests and the preview use: a box, a pyramid and a ring with vertex
+// colours, and a crate with a picture, each about 2 m across, standing on the ground (glTF's Y is
+// up). They are our own data, made by this script and committed in test/fixtures/models/.
 //
 //   node tools/preview/make-models.mjs
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PNG } from "pngjs";
 
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "test", "fixtures", "models");
 
@@ -81,6 +82,68 @@ function faces(list, top, low, high) {
     for (let i = 1; i + 1 < face.length; i++) indices.push(at, at + i, at + i + 1);
   }
   return [positions, normals, colors, indices];
+}
+
+/** The same with a picture (a PNG's bytes) and each corner's place on it, and no vertex colours. */
+function writePictured(name, positions, normals, uvs, indices, png) {
+  const f32 = (a) => Buffer.from(new Float32Array(a).buffer), count = positions.length / 3;
+  const views = [], parts = [f32(positions), f32(normals), f32(uvs), Buffer.from(new Uint16Array(indices).buffer), png];
+  let offset = 0;
+  const bin = Buffer.concat(parts.map((p) => {
+    views.push({ buffer: 0, byteOffset: offset, byteLength: p.length });
+    const b = Buffer.concat([p, Buffer.alloc((4 - (p.length % 4)) % 4)]);
+    offset += b.length;
+    return b;
+  }));
+  const range = (f) => [0, 1, 2].map((a) => f(...positions.filter((_, i) => i % 3 === a)));
+  const gltf = {
+    asset: { version: "2.0", generator: "EDGEspace tools/preview/make-models.mjs" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name }],
+    meshes: [{ name, primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }] }],
+    materials: [{ name: `${name}_material`, pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.8 } }],
+    textures: [{ source: 0 }], images: [{ bufferView: 4, mimeType: "image/png" }],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count, type: "VEC3", min: range(Math.min), max: range(Math.max) }, { bufferView: 1, componentType: 5126, count, type: "VEC3" },
+      { bufferView: 2, componentType: 5126, count, type: "VEC2" }, { bufferView: 3, componentType: 5123, count: indices.length, type: "SCALAR" },
+    ],
+    bufferViews: views, buffers: [{ byteLength: bin.length }],
+  };
+  const text = Buffer.from(JSON.stringify(gltf)), json = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
+  const u32 = (...v) => Buffer.from(new Uint32Array(v).buffer);
+  fs.writeFileSync(path.join(out, `${name}.glb`), Buffer.concat([u32(0x46546c67, 2, 28 + json.length + bin.length, json.length, 0x4e4f534a), json, u32(bin.length, 0x004e4942), bin]));
+  console.log(`${name}.glb: ${count} vertices, ${indices.length / 3} triangles, a picture of ${png.length} bytes`);
+}
+
+// A crate, 2 x 2 x 2 m, with a picture: each side its own colour with a white F on it, upright and
+// readable from outside, so a picture that is turned over or mirrored shows at once.
+{
+  const p = (x, y, z) => [x, y, z];
+  // Each side's corners from its lower left, seen from outside.
+  const sides = [
+    [p(-1, 0, 1), p(1, 0, 1), p(1, 2, 1), p(-1, 2, 1)],
+    [p(1, 0, -1), p(-1, 0, -1), p(-1, 2, -1), p(1, 2, -1)],
+    [p(1, 0, 1), p(1, 0, -1), p(1, 2, -1), p(1, 2, 1)],
+    [p(-1, 0, -1), p(-1, 0, 1), p(-1, 2, 1), p(-1, 2, -1)],
+    [p(-1, 2, 1), p(1, 2, 1), p(1, 2, -1), p(-1, 2, -1)],
+    [p(-1, 0, -1), p(1, 0, -1), p(1, 0, 1), p(-1, 0, 1)],
+  ];
+  const colors = [[230, 60, 50], [40, 130, 230], [240, 170, 30], [60, 190, 90], [150, 80, 220], [120, 120, 120]];
+  const SIDE = 128, png = new PNG({ width: 4 * SIDE, height: 2 * SIDE });
+  png.data.fill(255);
+  const [positions, normals, , indices] = faces(sides, 2, [1, 1, 1], [1, 1, 1]), uvs = [];
+  sides.forEach((_, i) => {
+    const cx = i % 4, cy = Math.floor(i / 4);
+    for (let y = 0; y < SIDE; y++) {
+      for (let x = 0; x < SIDE; x++) {
+        const edge = Math.min(x, y, SIDE - 1 - x, SIDE - 1 - y) < 6;
+        const letter = (x >= 40 && x < 54 && y >= 26 && y < 102) || (x >= 40 && x < 90 && y >= 26 && y < 40) || (x >= 40 && x < 78 && y >= 56 && y < 70);
+        const c = letter ? [255, 255, 255] : edge ? colors[i].map((v) => v >> 1) : colors[i], at = ((cy * SIDE + y) * png.width + cx * SIDE + x) * 4;
+        png.data.set(c, at);
+      }
+    }
+    // glTF counts a picture's rows from the top.
+    for (const [u, v] of [[0, 1], [1, 1], [1, 0], [0, 0]]) uvs.push((cx + u) / 4, (cy + v) / 2);
+  });
+  writePictured("crate", positions, normals, uvs, indices, PNG.sync.write(png));
 }
 
 // A box, 2 x 2 x 2 m, cyan at its foot and magenta at its top.

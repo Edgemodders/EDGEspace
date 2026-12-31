@@ -222,6 +222,9 @@ export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
         // structure glows no brighter than a near one.
         vFade = clamp((px * px) / (minPx * minPx), 0.1, 1.0);
         ${LOG_VERT}
+        // Nearer by its own half and 2 cm: on a solid that shows its points too, they lie on the
+        // surface and would be cut by it. In the game the solid is 2 cm smaller instead (bake/solid.ts).
+        vFragDepth -= min(0.02 + 0.5 * size, 0.5 * gl_Position.w);
       }`,
     fragmentShader: `
       ${LOG_FRAG_PARS}

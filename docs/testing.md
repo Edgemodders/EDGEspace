@@ -12,13 +12,14 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 |---|---|
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
-| `npm test` | 107 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `npm test` | 118 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, a model as a solid, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. `--look x,y,z,tx,ty,tz` takes one more, `look.png`, from a place to a place. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Packs three test objects, turned and placed, into the game's own cloud files and reads them back point for point (about 30 to 40 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-29: 1,066,716 points in 5 chunks and 2 entities |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
-| `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-29: 18 files, none missing, two objects in one chunk, each where the level has it |
+| `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-30: 22 files, none missing, two objects in one chunk and two solids, each where the level has it |
 | `node tools/bake/check-command.mjs --code <Code.exe>` and the same three arguments | **Bake Level**, Show What to Know and placing a model twice, inside a real VS Code (under a minute; a window opens). Run `npm run build` first. Give it a VS Code that a test downloaded, never the one in use: it puts Windows' `vscode://` link handler back when that VS Code took it. Passed on 2026-12-29 |
-| `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit`, `many-objects` or `far-points` | No check: makes the level of hand test B1, B2 or B2-FAR as a zip laid out like the game folder (within two minutes), and the level itself with its models, for `tools/preview/preview.mjs` |
+| `node tools/bake/check-solid.mjs` with the same three arguments | Three models as solids (about 10 s): every triangle in its place and facing the same way, and each picture as it was made. Passed on 2026-12-30: at most 0.02 mm off, the made pictures exact, a packed one off by one step of colour at most |
+| `node tools/bake/make-test-level.mjs` with the same three arguments, and `--level first-visit`, `many-objects`, `solids` or `far-points` | No check: makes the level of hand test B1, B2, B3 or B2-FAR as a zip laid out like the game folder (within two minutes), and the level itself with its models, for `tools/preview/preview.mjs` |
 | `node tools/pack-zip.mjs --draft` | The app pack's zip for a test, in `dist/packs/` |
 
 ## Hand tests
@@ -32,6 +33,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
+| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | Not run. Built on 2026-12-30; it is not in the game yet |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -208,6 +210,34 @@ Nothing is misplaced in the files. The material does it by distance; test B2-FAR
 **The mend (2026-12-30):** Bake Level sets the material's `UnRevealTime` to -10. The level is built again with it, with the same points a square metre on the boxes step 5 compares, and with a box 2 km away, since a level can be kilometres wide. Run 2 needs steps 1, 2, 5, 6, 7, 9, 10, 11 and 12; steps 3, 4 and 8 have passed.
 
 **Run 2, by EDGEweb on 2026-12-30** (REDnode 0.107.0, dev PC; its pictures were looked at here too): all nine steps as expected. Both rows, the ring and the great pyramid stand whole from the arrival, with no columns and no glare. The box 2 km away shows too, faint, small and whole. From the same distance the small boxes and the first large ones are alike in the size, spacing and brightness of their points. Nothing moved or flickered on a run through the ring and down the avenue. 98 frames a second, against 95 to 99 in First Visit.
+
+### B3: solid objects, in the game
+
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Solid Objects (`tools/bake/make-test-level.mjs --level solids`). Built on 2026-12-30. Not run.
+
+23 objects. It asks whether a solid shows at all, in its own colours and with the light the editor draws; whether pictures are the right way round; whether points lie on a solid without being cut; and which brightness suits. Nothing lights an object in a level's darkness, so a solid glows by itself, in a material that was not tried in the game before. A row of eight crates on V's left tries four other brightnesses and four other materials, in case the first choice is wrong.
+
+Needs: the level's zip added in EDGEdeck and deployed **before** the game starts. The app is there from B1. No permission switch.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle, and make a new save there. **Do not save inside the level**, and do not load an autosave the game made there once the level is out of the game. If anything goes wrong, load your own save.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `Solid Objects`.
+2. Click **Enter** beside `Solid Objects`. V stands in the level within about 15 seconds.
+3. Look ahead, about 14 m. Look: does a row of five stand there, from left to right a crate, a box, a ring, a pyramid with points on it and a box with points on it?
+4. Look: is the box a solid with smooth colours, blue-green at its foot and purple at its top, neither black nor a white glare?
+5. Look: is the letter F on every side of the crate upright and the right way round?
+6. Look: are the sides on V's right brighter than the sides facing V, on all five, and is the light on the ring smooth?
+7. Walk round the crate, close by. Look: is it closed, with no side missing or see-through?
+8. Look at the pyramid and the box with points. Look: are the points whole dots, with the solid showing between them?
+9. Behind the row stand two more crates, one turned a quarter and one an eighth. Look: are their bright sides on V's right too?
+10. Look to the right, about 24 m off. Look: does a plain box 3 m wide hide a smaller box of points behind it, until V walks round it?
+11. Look ahead again. Look: do a tower 24 m wide (left), a ring 30 m across with points on it (middle) and a pyramid 50 m wide with points on it (right) stand whole? And farther off, a tower at 700 m to the left and a pyramid 240 m wide, 2 km away, to the right?
+12. Press F10 and run through the large ring. Look: does everything stay whole and in place, with nothing flickering?
+13. Go back to the arrival and turn left. Eight crates stand in a line, 16 m away, number 1 the farthest to the left. Write for each: does it show, are its colours those of the crate of step 3, and is it brighter or darker? Which one looks best?
+14. Look: does the game run as smoothly here as in Many Objects? Write the frame rate if you can see it.
+15. Press F10 and click **Leave**. V stands on the street of the start.
+
+The line of step 13: 1 to 4 are the crate of step 3 at EV 1, 2, 4 and 5 (step 3's has 3), 5 is `television_ad`, 6 `parallaxscreen`, 7 `signages`, and 8 `metal_base`, which is expected to glow without colour.
 
 ### B2-FAR: what lifts far points, in the game
 

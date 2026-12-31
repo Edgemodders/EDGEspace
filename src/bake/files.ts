@@ -24,6 +24,13 @@ export interface MadeFrom {
   finish: (json: GameJson) => GameJson;
 }
 
+/** A picture for the game, made from a PNG's pixels. `exact` keeps every pixel as it is, with no smaller copies for far away; else it is packed as the game's own colour pictures are. */
+export interface PictureOut {
+  path: string;
+  png: () => Uint8Array;
+  exact: boolean;
+}
+
 /** A mesh standing in the level: metres from the level's origin, degrees about Z as the level's (counter-clockwise from above). */
 export interface Piece {
   mesh: string;

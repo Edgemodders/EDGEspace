@@ -4,7 +4,7 @@
 // sample in test/fixtures by default) and its models, as the extension would.
 //
 //   npm run build
-//   node tools/preview/preview.mjs [a level file]
+//   node tools/preview/preview.mjs [a level file] [--look x,y,z,tx,ty,tz]     look: one more picture, from a place to a place
 //   node tools/preview/preview.mjs --check     a few clicks and keys on the sample, and what the page sent for each
 //
 // Pictures, in tools/preview/out/ (not committed):
@@ -20,7 +20,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
 const out = path.join(here, "out");
-const levelFile = path.resolve(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? path.join(repo, "test", "fixtures", "sample.edgespace.json"));
+const levelFile = path.resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--look") ?? path.join(repo, "test", "fixtures", "sample.edgespace.json"));
+const lookAt = process.argv.indexOf("--look"), look = lookAt < 0 ? undefined : process.argv[lookAt + 1].split(",").map(Number);
 const script = path.join(repo, "dist", "webview", "level.js");
 if (!fs.existsSync(script)) throw new Error("dist/webview/level.js is missing: run npm run build first.");
 
@@ -56,6 +57,7 @@ const shots = {
   cyber: { cyber: true, view: { px: -330, py: -620, pz: 190, tx: 60, ty: 120, tz: 60 } },
   plain: { cyber: false, view: { px: -330, py: -620, pz: 190, tx: 60, ty: 120, tz: 60 } },
   high: { cyber: true, view: { px: -size * 0.5, py: -size * 1.15, pz: size * 1.05, tx: 0, ty: -size * 0.05, tz: 0 } },
+  ...(look ? { look: { cyber: true, view: { px: look[0], py: look[1], pz: look[2], tx: look[3], ty: look[4], tz: look[5] } } } : {}),
   // A level nobody has looked at yet: the page chooses the view.
   first: { cyber: true },
 };

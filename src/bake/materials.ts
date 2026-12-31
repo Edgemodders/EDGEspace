@@ -1,15 +1,16 @@
-// The two materials a level's own meshes wear, and giving them to a mesh. Both are the game's
-// plain metal (`metal_base`): black all over, and black with a glow. Its glow takes its colour from
+// The materials a level's own meshes wear, and giving them to a mesh. Two are the game's plain metal (`metal_base`): black all over, and black with a glow. Its glow takes its colour from
 // EmissiveColor only (a picture there gives brightness and no colour: the spike, 2026-12-21), so
-// every colour is a material of its own.
+// every colour is a material of its own. The third, a solid's, glows with its picture's own colours.
 import type { Vec3 } from "../model";
 import { cname, copy, resourcePath, unlike, type GameJson } from "./files";
 
+/** The game's far billboards' material: a colour picture, and how bright it glows. It has no colour setting for the glow, so the picture's is all it can have. **Not seen in the game yet** (test B3). */
+const BILLBOARD = "base\\materials\\proxy_ad.mt";
 const METAL = "engine\\materials\\metal_base.remt";
 const WHITE = "engine\\textures\\editor\\white.xbm";
 const ref = (path: string): GameJson => ({ DepotPath: resourcePath(path), Flags: "Default" });
-const instance = (values: GameJson[]): GameJson => ({
-  $type: "CMaterialInstance", audioTag: cname("None"), baseMaterial: ref(METAL), cookingPlatform: "PLATFORM_None", enableMask: 0, metadata: null, resourceVersion: 4, values,
+const instance = (values: GameJson[], base = METAL): GameJson => ({
+  $type: "CMaterialInstance", audioTag: cname("None"), baseMaterial: ref(base), cookingPlatform: "PLATFORM_None", enableMask: 0, metadata: null, resourceVersion: 4, values,
 });
 const BLACK: GameJson = { $type: "Vector4", BaseColorScale: { $type: "Vector4", W: 0, X: 0, Y: 0, Z: 0 } };
 
@@ -19,6 +20,9 @@ export const black = (): GameJson => instance([copy(BLACK)]);
 /** A glow in a colour (the screen's bytes, 0 to 255) at a brightness in EV: each step doubles it. */
 export const glow = ([Red, Green, Blue]: Vec3, ev: number): GameJson =>
   instance([copy(BLACK), { $type: "Color", EmissiveColor: { $type: "Color", Alpha: 255, Blue, Green, Red } }, { $type: "Float", EmissiveEV: ev }, { $type: "rRef:ITexture", Emissive: ref(WHITE) }]);
+
+/** A picture (`.xbm`) that glows in its own colours at a brightness in EV. */
+export const picture = (path: string, ev: number): GameJson => instance([{ $type: "rRef:ITexture", BaseColor: ref(path) }, { $type: "Float", EmissiveEV: ev }], BILLBOARD);
 
 /**
  * A mesh with these materials and one look, "default": material i on the mesh's piece i. All the

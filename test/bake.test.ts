@@ -206,7 +206,7 @@ test("what stops a bake, and what it leaves out, in words", () => {
     l.markers.push({ id: "m2", kind: "exit", name: "Out", position: [0, 0, 0], yaw: 0 });
     l.zips = [{ id: "z", name: "", from: [0, 0, 0], to: [1, 0, 0], speed: 60, twoWay: true }];
   })).join("\n");
-  for (const words of [/^Wall shows as points in the game for now/m, /^Ring shows its points in the game, and not its solid/m, /^Later has no model/m, /^Ring stands still/m, /^2 objects are not solid/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
+  for (const words of [/^Later has no model/m, /^Ring stands still/m, /^2 objects do not hold V/m, /Blackwall/, /zip line is/, /Out is not/]) assert.match(told, words);
 });
 
 /** A REDbridge of the test's own: game files are the stand-ins, and a file on disk is its JSON. */
@@ -222,6 +222,7 @@ function bridge(calls: string[] = [], fail?: string) {
     if (method === "cr2w.toJson") put(p.outFile, JSON.stringify(game[p.path]()));
     else if (method === "cr2w.fileToJson") put(p.outFile, fs.readFileSync(p.file, "utf8"));
     else if (method === "cr2w.fromJson") put(p.outFile, fs.readFileSync(p.jsonFile, "utf8"));
+    else if (method === "project.import" && p.file.endsWith(".png")) put(path.join(p.archiveDir, `${path.basename(p.file, ".png")}.xbm`), JSON.stringify({ png: fs.readFileSync(p.file, "base64"), texture: p.texture }));
     else if (method === "project.import") put(path.join(p.archiveDir, `${path.basename(p.file, ".glb")}.mesh`), JSON.stringify(meshOf(readGlb(new Uint8Array(fs.readFileSync(p.file))).length)));
     else if (method === "sector.build") {
       const sector = path.join(p.project, "a.streamingsector"), block = path.join(p.project, "a.streamingblock");
@@ -339,18 +340,46 @@ test("every object with a model is baked, together, each model read once", async
     assert.deepEqual(p, b.spot);
     const drawn = of("points_0.ent").components[1].numInstances * 64, places = textureNumbers({ Data: { RootChunk: of("points_0_position.xbm") } });
     const near = (x: number, y: number, by: number) => Array.from({ length: drawn }, (_, i) => i * 4).filter((i) => Math.hypot(places[i] * 0.25 - x, places[i + 1] * 0.25 - y) < by).length;
-    const counts = [near(100, 0, 10), near(-300, 50, 10), near(0, 400, 10)];
+    const counts = [near(100, 0, 10), near(0, 400, 10)];
     assert.ok(counts.every((n) => n > 50), counts.join());
     // Nothing anywhere else.
-    assert.equal(counts[0] + counts[1] + counts[2], drawn);
+    assert.equal(counts[0] + counts[1], drawn);
     const told = b.notes.join("\n");
-    assert.match(told, /^Its 3 objects have [\d,]+ points, 1 chunk of 262,144\.$/m);
-    assert.match(told, /^B shows as points in the game for now/m);
+    assert.match(told, /^Its 2 objects have [\d,]+ points, 1 chunk of 262,144\.$/m);
+    // B is a solid: a mesh and its picture, standing where the level has it.
+    assert.deepEqual(b.files.filter((f) => f.includes("solid_")).map((f) => f.split("\\").pop()), ["solid_0_0.xbm", "solid_0.mesh"]);
+    const box = sector.nodes.findIndex((n: GameJson) => n.Data.resource?.DepotPath.$value.endsWith("solid_0.mesh")), stands = sector.nodeData.Data[box].transform.position;
+    assert.deepEqual(stands, [-300, 50, 2].map((v, i) => v + b.spot[i]));
+    const wears = of("solid_0.mesh").localMaterialBuffer.materials[0];
+    assert.equal(wears.values[0].BaseColor.DepotPath.$value, "mod\\edgespace\\test_level\\solid_0_0.xbm");
     assert.match(told, /^D has no model/m);
 
     await assert.rejects(baked(l, root, 2, undefined, (m) => (m.includes("box") ? undefined : new Uint8Array(3))), /^Error: B's model, models\/box\.glb, is not there\. Put the file back, or take the object out\.$/);
     await assert.rejects(baked(l, root, 3), /A's model.* B's model.* C's model.*Put the files back/);
     await assert.rejects(baked(l, root, 4, undefined, () => new Uint8Array(3)), /A's model, models\/ring\.glb, cannot be read/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("solids that look alike share a mesh; points on a solid give it one of its own", async () => {
+  const root = temp();
+  try {
+    const o = { model: "models/box.glb", scale: 1, density: 20, walkable: false, show: "solid" as const };
+    const l = level((x) => {
+      x.objects = [
+        { ...o, id: "obj_a", name: "A", position: [0, 0, 0], yaw: 0 },
+        { ...o, id: "obj_b", name: "B", position: [10, 0, 0], yaw: 3, scale: 4 },
+        { ...o, id: "obj_c", name: "C", position: [20, 0, 0], yaw: 90 },
+        { ...o, id: "obj_d", name: "D", position: [30, 0, 0], yaw: 0, show: "both", scale: 2 },
+      ];
+    });
+    const b = await baked(l, root, 1, undefined, (m) => new Uint8Array(fs.readFileSync(path.join("test", "fixtures", m))));
+    assert.equal(b.files.filter((f) => /solid_\d+\.mesh$/.test(f)).length, 3);
+    const sector = JSON.parse(fs.readFileSync(path.join(b.archive, "mod", "edgespace", "test_level", "level.streamingsector"), "utf8")).Data.RootChunk;
+    const stand = sector.nodes.flatMap((n: GameJson, i: number) => (/solid_/.test(n.Data.resource?.DepotPath.$value) ? [[n.Data.resource.DepotPath.$value.split("\\").pop(), sector.nodeData.Data[i].transform.position[0] - b.spot[0]]] : []));
+    assert.deepEqual(stand, [["solid_0.mesh", 0], ["solid_0.mesh", 10], ["solid_1.mesh", 20], ["solid_2.mesh", 30]]);
+    assert.match(b.notes.join("\n"), /^Its object has [\d,]+ points/m);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

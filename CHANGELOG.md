@@ -25,7 +25,7 @@ How to keep it (the Edgemodders convention):
 - A book in EDGEspace's top side bar header opens its front page (the docs, until it has a wiki section). It shows in EDGEkit only, from EDGEkit's next release.
 - The books open their page in a tab of the editor's own browser, or in the system browser where the editor has none.
 - The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`.
-- Bake Level, on a level in the Project view: makes the level's game files in the project, with the ground, the floor's lines, the sky, the sun, the darkness and every object, shown as points. The objects share the game's chunks of points, so many small ones cost no more than a large one. It says what it leaves out. It needs REDcode, and the mod needs ArchiveXL. The way in is an app pack, EDGEspace for REDnode.
+- Bake Level, on a level in the Project view: makes the level's game files in the project, with the ground, the floor's lines, the sky, the sun, the darkness and every object, as points, as a solid or both. A solid has the light the editor draws on it. The objects share the game's chunks of points, so many small ones cost no more than a large one. It says what it leaves out. It needs REDcode, and the mod needs ArchiveXL. The way in is an app pack, EDGEspace for REDnode.
 - Show What to Know, on a baked level's right-click menu in the Project view: what the last bake said, at any time after its message has closed.
 - A model added where something already stands goes beside it, to the right as you see it when there is room.
 - The Library view: levels kept in the shared EDGE Library, with Add to Library, Add to Project and Copy to the Desk.

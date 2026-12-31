@@ -54,7 +54,7 @@ interface Gltf {
   accessors?: Accessor[];
   bufferViews?: BufferView[];
   buffers?: { byteLength: number; uri?: string }[];
-  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[]; baseColorTexture?: TextureInfo } }[];
+  materials?: { doubleSided?: boolean; pbrMetallicRoughness?: { baseColorFactor?: number[]; baseColorTexture?: TextureInfo } }[];
   textures?: { source?: number; extensions?: Record<string, { source?: number } | undefined> }[];
   images?: { uri?: string; mimeType?: string; bufferView?: number }[];
 }
@@ -106,9 +106,10 @@ function fromDataUri(uri: string): PictureFile {
 /**
  * The model's surface, a part for each piece with its own material, in the order the file has
  * them. Lines, loose points and pieces without area are left out. Throws, in words for the author,
- * when the file is not a GLB this can read.
+ * when the file is not a GLB this can read. `facing` reads which way each corner faces too, for a
+ * solid; the points have no use for it.
  */
-export function readGlb(file: Uint8Array): SurfacePart[] {
+export function readGlb(file: Uint8Array, facing = false): SurfacePart[] {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
   if (file.byteLength < 20 || view.getUint32(0, true) !== 0x46546c67) throw new Error("it is not a GLB file");
   if (view.getUint32(4, true) !== 2) throw new Error(`it is glTF ${view.getUint32(4, true)}; version 2 is needed`);
@@ -215,10 +216,26 @@ export function readGlb(file: Uint8Array): SurfacePart[] {
       index = Uint32Array.from(out);
     }
     if (index?.some((i) => i >= corners)) throw new Error("a triangle in it names a corner that is not there");
+    // A piece mirrored by its place has its triangles the other way round: turned back, so its outside stays outside.
+    const across = [0, 1, 2].map((c) => [0, 1, 2].map((r) => place[((c + 1) % 3) * 4 + ((r + 1) % 3)] * place[((c + 2) % 3) * 4 + ((r + 2) % 3)] - place[((c + 1) % 3) * 4 + ((r + 2) % 3)] * place[((c + 2) % 3) * 4 + ((r + 1) % 3)]));
+    const mirrored = place[0] * across[0][0] + place[1] * across[0][1] + place[2] * across[0][2] < 0;
+    if (facing && mirrored) {
+      index ??= Uint32Array.from({ length: corners }, (_, i) => i);
+      for (let i = 0; i + 2 < index.length; i += 3) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
+    }
 
     const pbr = gltf.materials?.[prim.material ?? -1]?.pbrMetallicRoughness;
     const factor = pbr?.baseColorFactor ?? [1, 1, 1, 1];
     const part: SurfacePart = { positions, index, base: [factor[0], factor[1], factor[2]] as Vec3, area: 0 };
+    if (facing && gltf.materials?.[prim.material ?? -1]?.doubleSided) part.twoSided = true;
+    if (facing && prim.attributes.NORMAL !== undefined) {
+      const own = numbers(prim.attributes.NORMAL, 3), normals = (part.normals = new Float32Array(local.length));
+      for (let i = 0; i < local.length; i += 3) {
+        // A stretched piece's facings go by the places' cross products, not by the places.
+        const n = [0, 1, 2].map((r) => across[0][r] * own[i] + across[1][r] * own[i + 1] + across[2][r] * own[i + 2]), long = (mirrored ? -1 : 1) * (Math.hypot(...n) || 1);
+        for (let r = 0; r < 3; r++) normals[i + r] = n[r] / long;
+      }
+    }
     const vertex = prim.attributes.COLOR_0;
     if (vertex !== undefined) part.colors = Float32Array.from(numbers(vertex, 3));
     const texture = pbr?.baseColorTexture;

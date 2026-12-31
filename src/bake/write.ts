@@ -2,7 +2,7 @@
 // the caller gives the way to call REDbridge, and a work folder of its own for this run.
 import * as fs from "node:fs";
 import * as path from "node:path";
-import type { GameFile, GameJson, MadeFrom } from "./files";
+import type { GameFile, GameJson, MadeFrom, PictureOut } from "./files";
 
 /** One REDbridge method, by name. */
 export type BridgeCall = (method: string, params: Record<string, unknown>) => Promise<unknown>;
@@ -59,6 +59,20 @@ export class BakeWriter {
     await this.call("cr2w.fromJson", { outFile, jsonFile });
     fs.rmSync(jsonFile);
     return json;
+  }
+
+  /** Writes a picture. REDbridge's importer names it after the PNG, so it is made in the work folder and put in its place. */
+  async writePicture(file: PictureOut): Promise<void> {
+    const name = `picture_${this.n++}`, rawDir = path.join(this.work, "raw"), archiveDir = path.join(this.work, "archive"), png = path.join(rawDir, `${name}.png`);
+    fs.mkdirSync(rawDir, { recursive: true });
+    fs.writeFileSync(png, file.png());
+    const exact = { group: "TEXG_Generic_Color", compression: "TCM_None", rawFormat: "TRF_TrueColor", isGamma: true, hasMipchain: false, isStreamable: false };
+    await this.call("project.import", { file: png, rawDir, archiveDir, texture: file.exact ? exact : "color" });
+    const made = path.join(archiveDir, `${name}.xbm`), to = onDisk(this.archive, file.path);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(made, to);
+    fs.rmSync(made);
+    fs.rmSync(png);
   }
 
   /** A model imported over a copy of one of the game's meshes, in the work folder: never over a mesh that is there from before. */

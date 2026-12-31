@@ -54,7 +54,8 @@ try {
   level.markers[0].position = [100, -200, 0];
   level.objects.push(
     { id: "obj_ring", name: "Ring", model: "models/ring.glb", position: [120, -150, 5], yaw: 90, scale: 3, show: "points", density: 200, walkable: false },
-    { id: "obj_box", name: "Box", model: "models/box.glb", position: [0, 0, 0], yaw: 0, scale: 1, show: "solid", walkable: true },
+    { id: "obj_box", name: "Box", model: "models/box.glb", position: [0, 0, 0], yaw: 0, scale: 1, show: "both", walkable: true },
+    { id: "obj_crate", name: "Crate", model: "models/crate.glb", position: [-40, 60, 1], yaw: 45, scale: 2, show: "solid", walkable: false },
   );
   const { baked, record } = await bakeOne(level, []);
   check(near(baked.spot, bake.chooseSpot(level, []).spot), "the spot is not the same each time");
@@ -97,7 +98,7 @@ try {
   const entries = sector.nodeData.Data, look = bake.levelLook(level), ground = bake.levelGround(level), at = baked.spot;
   const from = (p) => p.map((v, i) => v + at[i]);
   const nodes = sector.nodes.map((n) => n.Data);
-  check(entries.length === nodes.length && nodes.length === look.pieces.length + ground.places.length + 2, `${entries.length} entries and ${nodes.length} nodes`);
+  check(entries.length === nodes.length && nodes.length === look.pieces.length + ground.places.length + 4, `${entries.length} entries and ${nodes.length} nodes`);
   const entryOf = (i) => entries.find((e) => Number(e.nodeIdx) === i);
   look.pieces.forEach((p, i) => {
     const e = entryOf(i);
@@ -105,9 +106,16 @@ try {
     check(near(xyz(e.transform.position), from(p.position)) && near(xyz(e.scale), p.scale), `${p.mesh} stands somewhere else`);
     check(nodes[i].forceAutoHideDistance >= 2 * look.radius, `${p.mesh} is hidden from ${nodes[i].forceAutoHideDistance} m`);
   });
+  // The solids: one with points on it, one turned and larger.
+  for (const [position, half, scale] of [[[0, 0, 0], 0, 1], [[-40, 60, 1], Math.PI / 8, 2]]) {
+    const i = nodes.findIndex((n, k) => /\\solid_\d+\.mesh$/.test(n.mesh?.DepotPath.$value ?? "") && near(xyz(entryOf(k).transform.position), from(position))), e = entryOf(i);
+    if (!check(i >= 0, `no solid stands at ${position}`)) continue;
+    check(near([e.transform.orientation.k, e.transform.orientation.r], [Math.sin(half), Math.cos(half)], 1e-5) && near(xyz(e.scale), [scale, scale, scale]), `the solid at ${position} is turned or sized another way`);
+    check(nodes[i].forceAutoHideDistance >= 2 * look.radius, `the solid at ${position} is hidden from ${nodes[i].forceAutoHideDistance} m`);
+  }
   const pointsAt = nodes.findIndex((n) => n.entityTemplate?.DepotPath.$value === `${folder}\\points_0.ent`), points = entryOf(pointsAt);
   check(pointsAt >= 0 && near(xyz(points.transform.position), at) && near([points.transform.orientation.k, points.transform.orientation.r], [0, 1], 1e-6), "the points stand somewhere else");
-  // Both objects are in the one cloud, each at its own place: the ring is turned a quarter, so it is long along Y.
+  // Both objects with points are in the one cloud, each at its own place: the ring is turned a quarter, so it is long along Y.
   const cloudMesh = seen.get(`${folder}\\points_0.mesh`), size = Object.assign({}, ...cloudMesh.localMaterialBuffer.materials.flatMap((m) => m.values)).WorldSize;
   const numbers = bake.textureNumbers({ Data: { RootChunk: seen.get(`${folder}\\points_0_position.xbm`) } }), drawn = seen.get(`${folder}\\points_0.ent`).components.find((c) => c.numInstances).numInstances * 64;
   const boxes = [[120, -150], [0, 0]].map(([x, y]) => {
