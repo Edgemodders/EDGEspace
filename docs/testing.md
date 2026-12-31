@@ -34,7 +34,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
-| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | Not run. Built on 2026-12-30; it is not in the game yet |
+| B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | Not run. Built on 2026-12-30, in the dev PC's game since 2026-12-31; next in EDGEweb's test session |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -234,7 +234,7 @@ Nothing is misplaced in the files. The material does it by distance; test B2-FAR
 
 ### B3: solid objects, in the game
 
-EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Solid Objects (`tools/bake/make-test-level.mjs --level solids`). Built on 2026-12-30. Not run.
+EDGEspace for REDnode 0.1.0 (the same as B1's) with the level Solid Objects (`tools/bake/make-test-level.mjs --level solids`). Built on 2026-12-30, in the dev PC's game since 2026-12-31. Not run.
 
 23 objects. It asks whether a solid shows at all, in its own colours and with the light the editor draws; whether pictures are the right way round; whether points lie on a solid without being cut; and which brightness suits. Nothing lights an object in a level's darkness, so a solid glows by itself, in a material that was not tried in the game before. A row of eight crates on V's left tries four other brightnesses and four other materials, in case the first choice is wrong.
 
