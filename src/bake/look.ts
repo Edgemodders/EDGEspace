@@ -18,9 +18,11 @@ export const LOOK_SOURCES = {
 
 /**
  * How bright each part glows, in EV (each step doubles it), under the darkness's fixed camera: the
- * spike's own start values. Format 1 has no control for the lines and the sky.
+ * spike's own start values. Format 1 has no control for the lines and the sky. A solid's is another
+ * material's (`picture`), dark at 0 and below; at 0.5 the game shows it about as the editor does
+ * (test B3, run 2).
  */
-export const GLOW_EV = { lines: 3, sky: 3, sun: 8, solid: 0 };
+export const GLOW_EV = { lines: 3, sky: 3, sun: 8, solid: 0.5 };
 
 /** V's eyes over the ground, metres: the sun's height and the horizon are seen from there. */
 const EYE = 1.6;

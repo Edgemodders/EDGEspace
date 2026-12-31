@@ -6,7 +6,7 @@ import { cname, copy, resourcePath, unlike, type GameJson } from "./files";
 
 /**
  * The game's television adverts' material: it glows in its picture's own colours, evenly from dark
- * to bright (test B3, 2026-12-31: at EV 3 every side showed about 8 times what was painted on it).
+ * to bright (test B3, 2026-12-31). At EV 0 and below it gives no light at all.
  * Tried beside it: `proxy_ad` stays black, `parallaxscreen` darkens the dark sides, `signages` is
  * white all over.
  */

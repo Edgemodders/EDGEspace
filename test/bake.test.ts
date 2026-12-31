@@ -352,6 +352,8 @@ test("every object with a model is baked, together, each model read once", async
     assert.deepEqual(stands, [-300, 50, 2].map((v, i) => v + b.spot[i]));
     const wears = of("solid_0.mesh").localMaterialBuffer.materials[0];
     assert.equal(wears.baseMaterial.DepotPath.$value, "base\\fx\\shaders\\television_ad.mt");
+    // This material is black at EV 0 and below (test B3, run 2).
+    assert.ok(wears.values[1].EmissiveEV > 0);
     assert.equal(wears.values[0].AdTexture.DepotPath.$value, "mod\\edgespace\\test_level\\solid_0_0.xbm");
     assert.match(told, /^D has no model/m);
 

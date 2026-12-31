@@ -79,13 +79,14 @@ const levels = {
   },
 };
 /**
- * The same crate darker and brighter than Bake Level makes it (EV 0), from the left as V looks at
- * them. The first run (2026-12-31) tried materials here, all at EV 3: `television_ad` showed every
- * side in its own colour, 8 times too bright (Bake Level's now, at EV 0); `parallaxscreen` darkened
- * the dark sides; `signages` was a white glare; `metal_base` glowed on one side only; and Bake
- * Level's of then, `proxy_ad`, stayed black up to EV 5.
+ * The same crate darker and brighter than Bake Level makes it (EV 0.5), from the left as V looks at
+ * them. Run 1 (2026-12-31) tried materials here, all at EV 3: `television_ad`, Bake Level's now,
+ * showed every side in its own colour, far too bright; `parallaxscreen` darkened the dark sides;
+ * `signages` was a white glare; `metal_base` glowed on one side only; and Bake Level's of then,
+ * `proxy_ad`, stayed black up to EV 5. Run 2 had EV -1, 0.5, 1, 1.5 and 2 here and 0 in the rest of
+ * the level: -1 and 0 were black, 0.5 looked right, and from 1 on the bright side burnt out.
  */
-const looks = [-1, 0.5, 1, 1.5, 2].map((ev) => ({ what: `EV ${ev}`, set: { EmissiveEV: ev } }));
+const looks = [0.01, 0.1, 0.25, 0.4, 0.7].map((ev) => ({ what: `EV ${ev}`, set: { EmissiveEV: ev } }));
 /** Puts the looks on their crates. Every crate's mesh is its own, since each names a model file of its own. */
 async function putLooks(baked, work) {
   const reached = new Set();
@@ -109,7 +110,8 @@ async function putLooks(baked, work) {
     fs.rmSync(json);
     for (const [name, value] of Object.entries(look.set)) {
       const got = back.values.find((v) => v[name] !== undefined)?.[name];
-      if (got !== value) throw new Error(`${name} of look ${n + 1} is ${JSON.stringify(got)} in the file`);
+      // The file keeps a 32-bit float.
+      if (!(Math.abs(got - value) < 1e-6)) throw new Error(`${name} of look ${n + 1} is ${JSON.stringify(got)} in the file`);
     }
     reached.add(n);
     console.log(`  look ${n + 1}: ${look.what}`);

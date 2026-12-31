@@ -600,7 +600,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | Step | What | State |
 |---|---|---|
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
-| B3 | Solid objects: `solid` and `both` | **Built 2026-12-30** (below). In its first run in the game (2026-12-31) the solids were black; the material is changed, and the second run is next: [test B3](testing.html) |
+| B3 | Solid objects: `solid` and `both` | **Built 2026-12-30** (below). In its first two runs in the game (2026-12-31) the solids were black, by their material and then by its brightness; the second run showed what works, and the third is next: [test B3](testing.html) |
 | B4 | Walkable objects | Not started |
 | B5 | The Blackwall, as a cloud of our own at the edges | Not started |
 
@@ -614,7 +614,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | A model with a picture | Keeps it, up to 1,024 pixels a side, with the light put over it. Where several surfaces show one place of the picture, they share its light |
 | A model without one | Gets a picture made of small cells, one for each triangle, that holds its colour and light at each corner. The game's blending between pixels gives every place in between, so vertex colours stay smooth |
 | The material | `base\fx\shaders\television_ad.mt`, the game's television adverts', with its lines and motion off: a colour picture and how bright it glows. In the game it showed every side in its own colour, dark ones too (test B3, run 1). The first choice, `proxy_ad`, stays black there; `parallaxscreen` darkens dark sides; `metal_base` takes no even colour from a picture |
-| Brightness | EV 0, worked out from run 1's pictures: at EV 3 a solid was 8 times too bright. **Not seen in the game yet** |
+| Brightness | EV 0.5, seen on a crate in run 2: close to the editor's colours on bright sides and dark ones. At 0 and below this material is black; from 1 on the bright side burns out |
 | Points and solid | The solid is 2 cm smaller all round, so it does not cut the points on it. The editor draws its points 2 cm nearer for the same reason |
 | Copies | Objects of one model share a mesh when they have the same light, by their turn to the nearest 15 degrees. With points on it, they need the same size too |
 | Shape | Every triangle once, seen from its front, twice when the model's material is two-sided. Up to about 2 million triangles; past that the bake stops and says so |
