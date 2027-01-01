@@ -175,6 +175,8 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-31.
 
 One finding: the second box stood half hidden behind the first. The view looked at the box's middle, so the place on the ground under the middle of the view, where a new model goes, was behind it. Mended the same evening: the view looks at a small model's foot. Checked in the page (`preview.mjs --check`): a new model's place is then exactly where the last one stands, and it steps to the right from there, as the unit tests have it.
 
+**Run again by EDGEweb on 2027-01-01** (d0c916e): all four steps as expected, and the second box stands to the right of the first, both in full view. The Desk's row counts the objects in the saved file, so it says 0 until the level is saved.
+
 ### B1: the first visit to a level, in the game
 
 EDGEspace for REDnode 0.1.0 with the level First Visit (`tools/bake/make-test-level.mjs`).
