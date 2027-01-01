@@ -283,6 +283,9 @@ export class LevelSession {
     });
     if (!ok || !id) return undefined;
     this.select({ kind: "object", id });
+    // The page looks at it when it is too small to make out. It may not have read the model yet, so it gets its box.
+    const placed = this.level.objects.find((o) => o.id === id);
+    if (placed) this.post({ type: "added", box: objectBox(this.boxOf(placed.model), placed) });
     return id;
   }
 

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { STAND_IN, freePlace, modelBox, objectBox, type Box } from "../src/placing";
+import { STAND_IN, canMakeOut, freePlace, modelBox, objectBox, type Box } from "../src/placing";
 import { readGlb } from "../src/glb";
 import type { Vec3 } from "../src/model";
 
@@ -45,4 +45,10 @@ test("a crowd is passed, and what is over it or far wider than it is not in the 
   assert.deepEqual(freePlace(cube, at, [stand(at, 20)], [0, 1]), at);
   // A long wall is stepped away from, not walked along.
   near(freePlace(cube, at, [{ min: [-50, -0.2, 0], max: [50, 0.2, 5] }], [0, 1]), [0, 2.2, 0]);
+});
+
+test("a model of 2 m is a speck from the far side of a level, and not from beside it; a tower is none from there", () => {
+  assert.equal(canMakeOut(1.7, 400, 50, 900), false);
+  assert.equal(canMakeOut(1.7, 20, 50, 900), true);
+  assert.equal(canMakeOut(60, 400, 50, 900), true);
 });

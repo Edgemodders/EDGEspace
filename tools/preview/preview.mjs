@@ -14,7 +14,7 @@
 //   first.png   the view a level opens in the first time
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -147,9 +147,18 @@ const html = `<!doctype html>
       slide("pointerup", 100, 2);
       await wait(600);
       const view = window.previewLog.filter((m) => m.type === "view").pop()?.view;
+      // A model added where it can be seen leaves the view alone; one too small to make out is looked at.
+      const added = {}, far = [300, 250, 0];
+      for (const [name, x, y, r] of [["near", view.tx, view.ty, 2], ["far", ...far.slice(0, 2), 1]]) {
+        const from = window.previewLog.length;
+        post({ type: "added", box: { min: [x - r, y - r, 0], max: [x + r, y + r, 2 * r] } });
+        await wait(600);
+        const v = window.previewLog.slice(from).filter((m) => m.type === "view").pop()?.view;
+        added[name] = v ? { at: [v.tx, v.ty, v.tz].map(Math.round), from: Math.round(Math.hypot(v.px - v.tx, v.py - v.ty, v.pz - v.tz)) } : null;
+      }
       const pre = document.createElement("pre");
       pre.id = "check";
-      pre.textContent = JSON.stringify({ view, turned, errors: window.pageErrors });
+      pre.textContent = JSON.stringify({ view, turned, added, errors: window.pageErrors });
       document.body.appendChild(pre);
     }, 1000);
   }
@@ -224,17 +233,45 @@ const flags = [
 ];
 
 if (process.argv.includes("--check")) {
-  // The page after its clicks and keys, as text; the answers are in its <pre id="check">.
-  // Every simulated second is drawn in software, about 60 frames of it, so the budget is a short one.
-  const quick = flags.map((f) => (f.startsWith("--virtual-time-budget") ? "--virtual-time-budget=4000" : f));
-  const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-  // The two pages side by side, each browser with a profile of its own.
+  // The page after its clicks and keys; the answers are in its <pre id="check">.
+  // In real time, over the browser's own debugging port (this PC only, a port of its own choice): with simulated time
+  // (--virtual-time-budget) the sample level's page never ended on 2026-12-31, with the game running beside it.
+  const live = flags.filter((f) => !f.startsWith("--virtual-time-budget"));
+  // The pages side by side, each browser with a profile of its own.
   const answer = async (query, name) => {
-    const own = quick.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
-    const dom = await new Promise((done, failed) => execFile(browser, [...own, "--dump-dom", `${pathToFileURL(page).href}?${query}`], { encoding: "utf8", timeout: 180000, maxBuffer: 64e6 }, (e, text) => (e ? failed(e) : done(text))));
-    const found = /<pre id="check">([\s\S]*?)<\/pre>/.exec(dom);
-    if (!found) throw new Error(`The page did not finish its checks (${name}) in the time given (--virtual-time-budget).`);
-    return JSON.parse(unescape(found[1]));
+    const own = live.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
+    const child = spawn(browser, [...own, "--remote-debugging-port=0", `${pathToFileURL(page).href}?${query}`], { stdio: ["ignore", "ignore", "pipe"] });
+    const end = Date.now() + 60000, late = () => new Error(`The page did not finish its checks (${name}) in a minute.`);
+    const wait = () => new Promise((r) => setTimeout(r, 200));
+    try {
+      let said = "";
+      child.stderr.on("data", (d) => (said += d));
+      let host;
+      while (!(host = /ws:\/\/([^/\s]+)\//.exec(said)?.[1])) {
+        if (Date.now() > end || child.exitCode !== null) throw late();
+        await wait();
+      }
+      let target;
+      while (!(target = (await (await fetch(`http://${host}/json`)).json()).find((t) => t.type === "page"))) {
+        if (Date.now() > end) throw late();
+        await wait();
+      }
+      const socket = new WebSocket(target.webSocketDebuggerUrl);
+      await new Promise((done, failed) => ((socket.onopen = done), (socket.onerror = () => failed(late()))));
+      const text = () => new Promise((done) => {
+        socket.onmessage = (m) => done(JSON.parse(m.data).result?.result?.value);
+        socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: 'document.getElementById("check")?.textContent', returnByValue: true } }));
+        setTimeout(done, 5000);
+      });
+      for (;;) {
+        const found = await text();
+        if (found) return JSON.parse(found);
+        if (Date.now() > end) throw late();
+        await wait();
+      }
+    } finally {
+      child.kill();
+    }
   };
   const [results, ring, low] = await Promise.all([answer("shot=cyber&check", "check"), answer("shot=ring&turn", "turn"), answer("shot=low&turn", "low")]);
   const expected = {
@@ -253,13 +290,16 @@ if (process.argv.includes("--check")) {
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: sent ${JSON.stringify(results[name])}`}`);
   }
-  for (const [from, { turned, view, errors }] of Object.entries({ "from 45 degrees up": ring, "from low": low })) {
+  for (const [from, { turned, view, added, errors }] of Object.entries({ "from 45 degrees up": ring, "from low": low })) {
     if (errors.length) failed++, console.log(`FAIL errors while turning ${from}: ${errors.join("; ")}`);
     for (const [name, t] of Object.entries(turned)) {
       const ok = t.turned !== null && Math.abs(t.turned - t.pulled) <= 1;
       if (!ok) failed++;
       console.log(`${ok ? "ok  " : "FAIL"} the ring pulled ${name}, ${from}: ${t.pulled} degrees pulled, ${t.turned} turned`);
     }
+    const looked = !added.near && !!added.far && added.far.at.join() === "300,250,1" && added.far.from < 30;
+    if (!looked) failed++;
+    console.log(`${looked ? "ok  " : "FAIL"} the view goes to a model added out of sight, and only then, ${from}: ${JSON.stringify(added)}`);
     const above = !!view && view.tz >= -0.01 && view.tz < 1 && view.pz >= -0.01;
     if (!above) failed++;
     console.log(`${above ? "ok  " : "FAIL"} a long slide down ${from} stops at the ground: ${JSON.stringify(view)}`);

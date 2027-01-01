@@ -10,6 +10,8 @@ export interface Box {
 
 /** What the editor draws for a model that cannot be read. */
 export const STAND_IN: Box = { min: [-1, -1, 0], max: [1, 1, 2] };
+/** Drawn smaller than this, a model just added is a speck, pixels. */
+const SPECK = 40;
 /** Left free between a new object and the one it stands beside, metres. */
 const GAP = 1;
 /** Something this many times wider and deeper than the new model is a place to stand in, not a thing to stand beside. */
@@ -39,6 +41,10 @@ export function objectBox(model: Box, object: Pick<LevelObject, "position" | "ya
   const z = (v: number) => v * object.scale + object.position[2];
   return { min: [Math.min(...xs), Math.min(...ys), z(model.min[2])], max: [Math.max(...xs), Math.max(...ys), z(model.max[2])] };
 }
+
+/** Whether something `radius` metres round, this far from the camera, is more than a speck. `fov`: the view's height, degrees; `height`: the same, pixels. */
+export const canMakeOut = (radius: number, distance: number, fov: number, height: number): boolean =>
+  (radius / (Math.max(distance, 1e-3) * Math.tan((fov * Math.PI) / 360))) * height >= SPECK;
 
 /**
  * The free place for a model nearest `at`: there, or moved to the right, the left, ahead or back as

@@ -17,6 +17,7 @@ import { EVEN_LIGHT, sunLight } from "../light";
 import { WARN_CHUNKS, chunkCount, countText, distanceText, drawnPoints, hashText, pointCount, rgb, sunDiameter, sunDirection } from "../points";
 import { FARTHEST, NEAREST } from "../viewState";
 import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial, wallMaterial } from "./shaders";
+import { canMakeOut } from "../placing";
 import { readGlb } from "../glb";
 import { PointMaker, SurfacePart, loadPictures } from "../surface";
 import { SampleJob, decodePicture, makePoints } from "./sampling";
@@ -944,6 +945,8 @@ function frameAll(): void {
 
 /** Nothing opens nearer than this, metres from the middle to the edge of the view: a model of a few metres can be made out. */
 const FIRST_LEAST = 30;
+/** A model just added is looked at from no nearer than this, so what stands round it is in view too. */
+const ADDED_LEAST = 6;
 /** The view a level opens in when none is kept: what stands in it and where V comes in, not the whole ground. */
 function frameFirst(): void {
   scene.updateMatrixWorld(true);
@@ -1221,6 +1224,13 @@ window.addEventListener("message", (e) => {
     case "focus": {
       const b = boxOf(msg.selection as Selection);
       if (b) frameBox(b.box, b.least);
+      break;
+    }
+    case "added": {
+      const b = new THREE.Box3(new THREE.Vector3(...(msg.box.min as Vec3)), new THREE.Vector3(...(msg.box.max as Vec3)));
+      const at = b.getBoundingSphere(new THREE.Sphere());
+      const seen = at.center.clone().project(camera), inView = Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && Math.abs(seen.z) < 1;
+      if (!inView || !canMakeOut(at.radius, camera.position.distanceTo(at.center), camera.fov, window.innerHeight)) frameBox(b, ADDED_LEAST);
       break;
     }
     case "frameAll":
