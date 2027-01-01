@@ -670,7 +670,7 @@ A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along 
 
 Open:
 
-- The owner's wish (2027-01-01): the small glyphs of the wall change, as if they scramble and unscramble. The clouds' points do not: plain squares that stand still. Read from the game's files that day, not tried: the material a level's solids have, `television_ad.mt`, plays a picture as up to 32 frames (`TilesWidth`, `TilesHeight`, `PlaySpeed`). A wall of small panes with a picture of our own glyphs, another in each frame, would change by itself.
+- The owner's wish (2027-01-01): the small glyphs of the wall change, as if they scramble and unscramble. The clouds' points do not: plain squares that stand still. Read from the game's files that day, not tried: the material a level's solids have, `television_ad.mt`, plays a picture as up to 32 frames (`TilesWidth`, `TilesHeight`, `PlaySpeed`). So a third kind of wall is built for a test level (`src/glyphs.ts`, test B7): small panes with a picture of our own glyphs, each whole for a while and another one in each of the other frames. If it is right in the game, the wall gets it.
 - A choice for each side (the owner, 2026-12-14) needs format 2 of the level file. The maker takes a look for each side already.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

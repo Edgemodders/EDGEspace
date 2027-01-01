@@ -6,7 +6,7 @@ import type { Vec2, Vec3, WallStyle } from "./model";
 /** How tall it is, metres. The editor's is too. */
 export const WALL_HEIGHT = 45;
 /** Its colour, linear, as the editor's. */
-const RED = [1, 0.1, 0.16];
+export const WALL_RED = [1, 0.1, 0.16];
 /** Points a square metre at most, while the whole wall stays within what one object may have. */
 const DENSITY = 4;
 /** One share of the points stands along its foot and its top. */
@@ -31,8 +31,10 @@ const THICK = 4;
 export const WALLS: Record<WallStyle, WallSide> = { columns: { pattern: "columns", glow: 1.5, size: 0.2 }, dots: { pattern: "dots", glow: 3, size: 0.1 } };
 /** How wide the game draws a point, metres, for its `size` (from test B6's pictures). */
 export const drawnWidth = (size: number): number => 2 * size;
-/** The sides in order: +Y, +X, -Y, -X. */
-export type WallSides = [WallSide, WallSide, WallSide, WallSide];
+/** The sides in order: +Y, +X, -Y, -X. One without a look has no points. */
+export type WallSides = (WallSide | undefined)[];
+/** How tall each of so many columns is, a share of the wall's height. */
+export const columnHeights = (columns: number, random: () => number): number[] => Array.from({ length: columns }, () => 0.55 + 0.45 * random());
 /** The same look on all four. */
 export const allSides = (style: WallStyle): WallSides => [WALLS[style], WALLS[style], WALLS[style], WALLS[style]];
 
@@ -68,16 +70,16 @@ export function wallBoxes([sx, sy]: Vec2, most: number): WallBox[] {
 export function wallPoints([sx, sy]: Vec2, sides: WallSides): WallPoints[] {
   const lengths = [sx, sy, sx, sy], random = seeded(hashText(`wall ${sx} ${sy}`));
   // In a column, points stand four times their `size` apart, little more than their width in the game.
-  const wanted = sides.map(({ size }, i) => lengths[i] * WALL_HEIGHT * Math.min(DENSITY, 1 / (4 * size * STEP)));
+  const wanted = sides.map((s, i) => (s ? lengths[i] * WALL_HEIGHT * Math.min(DENSITY, 1 / (4 * s.size * STEP)) : 0));
   const share = Math.min(1, MOST_OBJECT_POINTS / wanted.reduce((a, b) => a + b, 0)), counts = wanted.map((n) => Math.floor(n * share));
-  return [...new Set(sides.map((s) => s.size))].map((size): WallPoints => {
-    const count = counts.reduce((sum, n, i) => sum + (sides[i].size === size ? n : 0), 0);
+  return [...new Set(sides.flatMap((s) => (s ? [s.size] : [])))].map((size): WallPoints => {
+    const count = counts.reduce((sum, n, i) => sum + (sides[i]?.size === size ? n : 0), 0);
     const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
     let at = 0;
     sides.forEach((look, side) => {
-      if (look.size !== size) return;
+      if (look?.size !== size) return;
       const long = lengths[side], n = counts[side], rims = Math.round(n * RIMS), columns = Math.ceil(long / STEP);
-      const tall = Array.from({ length: columns }, () => 0.55 + 0.45 * random()), all = tall.reduce((a, b) => a + b, 0);
+      const tall = columnHeights(columns, random), all = tall.reduce((a, b) => a + b, 0);
       let column = 0, before = 0;
       for (let i = 0; i < n; i++, at += 3) {
         let along = random() * long, up = random() * WALL_HEIGHT;
@@ -99,7 +101,7 @@ export function wallPoints([sx, sy]: Vec2, sides: WallSides): WallPoints[] {
         along = Math.min(long, Math.max(0, along)) - long / 2;
         const [x, y] = [[along, sy / 2], [sx / 2, along], [along, -sy / 2], [-sx / 2, along]][side];
         positions.set([x, y, up], at);
-        for (let a = 0; a < 3; a++) colors[at + a] = RED[a] * look.glow;
+        for (let a = 0; a < 3; a++) colors[at + a] = WALL_RED[a] * look.glow;
       }
     });
     return { size, count, positions, colors };

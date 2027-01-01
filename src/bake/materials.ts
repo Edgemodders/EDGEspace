@@ -28,9 +28,9 @@ export const black = (): GameJson => instance([copy(BLACK)]);
 export const glow = ([Red, Green, Blue]: Vec3, ev: number): GameJson =>
   instance([copy(BLACK), { $type: "Color", EmissiveColor: { $type: "Color", Alpha: 255, Blue, Green, Red } }, { $type: "Float", EmissiveEV: ev }, { $type: "rRef:ITexture", Emissive: ref(WHITE) }]);
 
-/** A picture (`.xbm`) that glows in its own colours at a brightness in EV. */
-export const picture = (path: string, ev: number): GameJson =>
-  instance([{ $type: "rRef:ITexture", AdTexture: ref(path) }, ...Object.entries({ EmissiveEV: ev, ...PLAIN_TELEVISION }).map(([name, value]) => ({ $type: "Float", [name]: value }))], TELEVISION);
+/** A picture (`.xbm`) that glows in its own colours at a brightness in EV. `more`: other numbers of the material. */
+export const picture = (path: string, ev: number, more: Record<string, number> = {}): GameJson =>
+  instance([{ $type: "rRef:ITexture", AdTexture: ref(path) }, ...Object.entries({ EmissiveEV: ev, ...PLAIN_TELEVISION, ...more }).map(([name, value]) => ({ $type: "Float", [name]: value }))], TELEVISION);
 
 /**
  * A mesh with these materials and one look, "default": material i on the mesh's piece i. All the

@@ -36,6 +36,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | Not run yet. Built on 2027-01-01 |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
+| B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the level is not in the game yet, and needs the owner's yes and a start of the game |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
@@ -471,6 +472,33 @@ Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
 Open: steps 3, 4 and 11 to 14. The owner said yes to them on 2027-01-01, to new saves only. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck on 2026-12-31).
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
+
+### B7: a Blackwall whose glyphs scramble, in the game
+
+The level Glyph Wall (`tools/bake/make-test-level.mjs --level glyphs`): B6's level, 800 m a side, with a crate 20 m before each side, and walls of our own small glyphs. Built on 2027-01-01, **not in the game yet**: a new level needs the game closed, a deploy and a start. The owner's wish of that day: the glyphs of the wall change, as if they scramble and unscramble.
+
+How: each glyph is a pane 0.9 m wide. All panes show places of one picture, which the television material plays as 32 frames. In the picture every glyph is whole for 14 to 24 frames and another one in each of the rest, each on its own clock.
+
+| Side | Where, from the arrival | What it tries |
+|---|---|---|
+| 1 | Ahead | Columns of uneven height, 3 m apart, 10 frames a second, EV 1.5 |
+| 2 | On V's right | Columns 1.5 m apart, 5 frames a second, brighter (EV 3), with only the glyph to be seen and no black pane behind it |
+| 3 | Behind | Glyphs everywhere, 1.2 m apart, 10 frames a second, EV 1.5 |
+| 4 | On V's left | The columns of points, style `columns`, each point with a large white F as the material's `Mask`: does a point show it? Nothing there changes by itself, as far as is known |
+
+Needs: the app 0.1.1 and the level's zip, added in EDGEdeck and deployed **before** the game starts. No permission switch.
+
+Before: load a save, V on a street, out of any vehicle and out of combat.
+
+1. Press F10, open **EDGEspace**, and click **Enter** beside `Glyph Wall`. V stands in the level within about 15 seconds.
+2. Look at side 1, ahead, from the arrival. Look: does it read as a wall from 400 m? Take a picture.
+3. Go to 15 m before side 1. Take three pictures, half a second apart. Look: do single glyphs change, each at its own time, and then stay for a moment? Write if all of them change at once, if none does, or if what shows is no glyph at all.
+4. The same at side 2. Look: does the sky show between the strokes of a glyph, or does each stand on a black pane?
+5. The same at side 3.
+6. At side 4, from 5 m: a picture. Look: does each point show an F, or is it a plain square? Which way up is it?
+7. Look: which of sides 1 to 3 looks best, near and from 400 m? Too bright, too dark, too fast, too slow?
+8. Walk into each side. V is stopped there.
+9. Click **Leave**. V stands on the street.
 
 ### B2-FAR: what lifts far points, in the game
 

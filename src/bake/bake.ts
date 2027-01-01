@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { slug, type LevelFile, type LevelObject, type Marker, type Vec3 } from "../model";
 import { WARN_CHUNKS, countText } from "../points";
+import { FRAMES, glyphPanes, glyphPicture, type GlyphLook } from "../glyphs";
 import { allSides, wallBoxes, wallPoints, type WallSides } from "../wall";
 import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
@@ -34,6 +35,8 @@ export interface BakeInput {
   work: string;
   /** The Blackwall's look on each side, for a test level; else the level's own style. */
   wall?: WallSides;
+  /** Panes of glyphs on a side in place of its points, for a test level (test B7). */
+  glyphs?: (GlyphLook | undefined)[];
   decode?: (file: PictureFile) => Promise<Pixels>;
   /** What is being done now, a few words. */
   progress?: (words: string) => void;
@@ -225,7 +228,15 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
     const own = packer.points;
     if (level.boundary.kind === "blackwall") {
       say("the Blackwall");
-      for (const w of wallPoints(level.ground.size, input.wall ?? allSides(level.boundary.style))) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);
+      for (const [side, look] of (input.glyphs ?? []).entries()) {
+        if (!look) continue;
+        const base = `${levelFolder(level.id)}\\glyphs_${side}`, panes = glyphPanes(level.ground.size, side, look);
+        files.push(`${base}.xbm`);
+        await writer.writePicture({ path: `${base}.xbm`, exact: false, png: () => encodePng(glyphPicture(look.cut)) });
+        await write({ path: `${base}.mesh`, from: LOOK_SOURCES.plane, glb: () => shapeGlb(panes), finish: (json) => wear(json, panes.map(() => picture(`${base}.xbm`, look.ev, { TilesWidth: FRAMES[0], TilesHeight: FRAMES[1], PlaySpeed: look.speed, ...(look.cut ? { AlphaThreshold: 0.5 } : {}) }))) });
+        parts.push({ id: `glyphs_${side}`, kind: "mesh", resource: `${base}.mesh`, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1] });
+      }
+      for (const w of wallPoints(level.ground.size, (input.wall ?? allSides(level.boundary.style)).map((s, i) => (input.glyphs?.[i] ? undefined : s)))) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);
     }
     for (const f of packer.end()) await write(f);
     // Every place is in the points already, so the clouds stand at the level's own middle.

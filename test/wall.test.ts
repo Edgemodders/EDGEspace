@@ -12,9 +12,9 @@ test("the Blackwall stands on the ground's four edges, whatever each side looks 
       const [x, y, z] = w.positions.subarray(i * 3, i * 3 + 3);
       assert.ok(Math.abs(x) <= 100 && Math.abs(y) <= 150 && z >= 0 && z <= WALL_HEIGHT, `${x}, ${y}, ${z}`);
       // A point in a corner is on two edges: its glow tells which side it belongs to.
-      const side = [y === 150, x === 100, y === -150, x === -100].findIndex((on, s) => on && w.colors[i * 3] === sides[s].glow);
+      const side = [y === 150, x === 100, y === -150, x === -100].findIndex((on, s) => on && w.colors[i * 3] === sides[s]!.glow);
       assert.ok(side >= 0, `${x}, ${y} is on no edge with its glow`);
-      assert.equal(w.size, sides[side].size);
+      assert.equal(w.size, sides[side]!.size);
       found[side]++;
     }
   // Small points at 4 a square metre, larger ones as far apart as they are wide.
