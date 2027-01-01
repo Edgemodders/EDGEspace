@@ -586,7 +586,7 @@ The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels
 | A load | The game does not keep its locks in a save, so a load takes them off. The app looks several times a second while V is in a level, and asks for the lock again when saving is open |
 | If the call fails | The visit goes on, the log says why, and the window warns as it did before |
 
-To be seen in the game (test B6): that it stops autosaves and quick saves too, and that saving works again after Leave. Saves made in a level before this stay as they are: look at where the newest saves were made before a level is taken out of the game.
+**Right in the game on 2027-01-01** (test B6): no quick save, no save by the menu and no autosave in 15 minutes in a level; and saving works again after Leave, after a load, and after the game was ended in a level and started again. Saves made in a level before this stay as they are: look at where the newest saves were made before a level is taken out of the game.
 
 Checked outside the game on 2026-12-28: unit tests with a made-up game (the order of floor, V and world, a level that does not load, a fall, a load elsewhere, the window itself), the window on REDnode's own package, the app's calls against REDnode's types, and `check-level.mjs`, where the app reads the note of a real bake and its floor is the size of the real ground's box.
 
@@ -611,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, right in the game that evening (test B6, in its second form: solid, with larger points). **The owner picked two looks on 2027-01-01**, and a level names the one it has. Open: whether its glyphs can scramble |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, **passed on 2027-01-01** ([Tests](testing.html), B6), in its second form: solid, with larger points. **The owner picked two looks on 2027-01-01**, and a level names the one it has. Open: whether its glyphs can scramble |
 
 ### B3, solid objects: built
 
