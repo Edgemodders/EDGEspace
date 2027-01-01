@@ -157,8 +157,11 @@ export function worldSize(template: GameJson): number {
  */
 export const REVEALED = -10;
 
-/** The cloud mesh with its default look's material naming our two textures, and its points standing however far V is. */
-export function meshJson(template: GameJson, position: string, color: string): GameJson {
+/**
+ * The cloud mesh with its default look's material naming our two textures, and its points standing however far V is.
+ * `size`: its points' `ParticleSize`, else the game's own (about 1 cm there, some 4 cm wide as drawn).
+ */
+export function meshJson(template: GameJson, position: string, color: string, size?: number): GameJson {
   const out = copy(template);
   for (const material of cloudMaterials(out)) {
     let here = 0;
@@ -172,6 +175,7 @@ export function meshJson(template: GameJson, position: string, color: string): G
     if (here !== 2) throw unlike("cloud mesh", "no textures in its material");
     // The game's own mesh leaves this one to the material under it, so it is added.
     material.values = [...material.values.filter((v: GameJson) => v.UnRevealTime === undefined), { $type: "Float", UnRevealTime: REVEALED }];
+    if (size !== undefined) material.values = [...material.values.filter((v: GameJson) => v.ParticleSize === undefined), { $type: "Float", ParticleSize: size }];
   }
   return out;
 }
@@ -241,6 +245,8 @@ export class CloudPacker {
   private readonly colors = new Float32Array(CHUNK_POINTS * 3);
   /** Points in the chunk being filled. */
   private held = 0;
+  /** Their size: a chunk has one. */
+  private size?: number;
   private waiting: Chunk[] = [];
   private min: Vec3 = [Infinity, Infinity, Infinity];
   private max: Vec3 = [-Infinity, -Infinity, -Infinity];
@@ -252,8 +258,10 @@ export class CloudPacker {
     this.per = worldSize(templates.mesh);
   }
 
-  /** An object's points, turned `yaw` degrees counter-clockwise and put at its place. */
-  *add(points: Omit<Points, "capped">, place: { position: Vec3; yaw: number }): Generator<GameFile> {
+  /** An object's points, turned `yaw` degrees counter-clockwise and put at its place. `size`: as `meshJson` has it. */
+  *add(points: Omit<Points, "capped">, place: { position: Vec3; yaw: number }, size?: number): Generator<GameFile> {
+    if (size !== this.size && this.held) yield* this.chunk();
+    this.size = size;
     const turn = (place.yaw * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn);
     for (let i = 0; i < points.count * 3; i += 3) {
       const x = points.positions[i], y = points.positions[i + 1], to = this.held * 3;
@@ -278,10 +286,10 @@ export class CloudPacker {
   }
 
   private *chunk(): Generator<GameFile> {
-    const paths = chunkPaths(this.levelId, this.chunks++), n = this.held;
+    const paths = chunkPaths(this.levelId, this.chunks++), n = this.held, size = this.size;
     yield { path: paths.position, json: () => textureJson(this.templates.texture, chunkBytes(this.positions, n, this.per)) };
     yield { path: paths.color, json: () => textureJson(this.templates.texture, chunkBytes(this.colors, n)) };
-    yield { path: paths.mesh, json: () => meshJson(this.templates.mesh, paths.position, paths.color) };
+    yield { path: paths.mesh, json: () => meshJson(this.templates.mesh, paths.position, paths.color, size) };
     this.waiting.push({ mesh: paths.mesh, points: n });
     this.held = 0;
     if (this.waiting.length === CLOUD_PARTS.length) yield this.cloud();

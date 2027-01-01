@@ -225,13 +225,13 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
     const own = packer.points;
     if (level.boundary.kind === "blackwall") {
       say("the Blackwall");
-      for (const f of packer.add(wallPoints(level.ground.size, input.wall), { position: [0, 0, 0], yaw: 0 })) await write(f);
+      for (const w of wallPoints(level.ground.size, input.wall)) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);
     }
     for (const f of packer.end()) await write(f);
     // Every place is in the points already, so the clouds stand at the level's own middle.
     packer.clouds.forEach((c, i) => parts.push({ id: `points_${i}`, kind: "entity", resource: c.path, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1], bounds: c.bounds }));
     const who = [...(own ? [some(dotted, "object", "# objects")] : []), ...(packer.points > own ? ["Blackwall"] : [])];
-    if (packer.points) notes.push(`Its ${who.join(" and ")} ${who.length === 1 && (!own || dotted === 1) ? "has" : "have"} ${countText(packer.points)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
+    if (packer.points) notes.push(`Its ${who.join(" and ")} ${who.length === 1 && (!own || dotted === 1) ? "has" : "have"} ${countText(packer.points, packer.chunks)}.${packer.chunks > WARN_CHUNKS ? ` More than ${WARN_CHUNKS} chunks were not tried in the game yet: watch how smoothly it runs. A lower density makes fewer.` : ""}`);
   }
 
   say("the piece of world");

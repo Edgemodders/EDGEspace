@@ -424,7 +424,7 @@ test("the Blackwall is baked as points on the ground's edges, in a level with no
     assert.deepEqual([half(0).X, half(0).Y, half(0).Z, half(1).X], [30, 2, 22.5, 20]);
     l.markers[0].position = [0, 19.5, 0];
     assert.match(bakeStop(l)!, /not inside the Blackwall/);
-    assert.match(b.notes.join("\n"), /^Its Blackwall has 36,000 points, 1 chunk of 262,144\.$/m);
+    assert.match(b.notes.join("\n"), /^Its Blackwall has 7,498 points, 1 chunk of 262,144\.$/m);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

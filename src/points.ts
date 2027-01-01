@@ -27,9 +27,8 @@ export function chunkCount(points: number): number {
 
 const n = (v: number) => v.toLocaleString("en-US");
 
-/** The status strip's words: "41,204 points, 1 chunk of 262,144". */
-export function countText(points: number): string {
-  const chunks = chunkCount(points);
+/** The status strip's words: "41,204 points, 1 chunk of 262,144". `chunks`: when points of several sizes, a chunk each, take more. */
+export function countText(points: number, chunks = chunkCount(points)): string {
   return `${n(points)} point${points === 1 ? "" : "s"}, ${chunks} chunk${chunks === 1 ? "" : "s"} of ${n(CHUNK_POINTS)}`;
 }
 

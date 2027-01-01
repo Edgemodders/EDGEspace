@@ -67,6 +67,9 @@ test("the cloud mesh names our textures in its default look, in both copies, and
     assert.equal(m.values[2].WorldColorTex.DepotPath.$value, "mod\\c.xbm");
     assert.equal(m.values[1].ParticleSize, 0.5);
   }
+  // A size of its own, once, in both copies.
+  const sized = meshJson(from, "p", "c", 0.2).Data.RootChunk.localMaterialBuffer;
+  for (const m of [sized.materials[1], sized.rawData.Data.Files[1].RootChunk]) assert.deepEqual(m.values.filter((v: GameJson) => v.ParticleSize !== undefined), [{ $type: "Float", ParticleSize: 0.2 }]);
   assert.deepEqual(buffer.materials[0], material(0));
   // Points far from V stand only below 0 (seen in the game), whether the game's material names it or not.
   const named = mesh();
@@ -169,4 +172,14 @@ test("an object goes on into the next chunk, and a fifth chunk into a second ent
   // Every point once, in order.
   assert.deepEqual([colors[CHUNK_POINTS - 11], colors[CHUNK_POINTS - 10], colors[CHUNK_POINTS * 4 - 1], colors[CHUNK_POINTS * 4]], [0.25, 0.5, 0.5, 0.75]);
   assert.deepEqual(places[CHUNK_POINTS], [10, 500, 0]);
+});
+
+test("points of another size start a chunk of their own", () => {
+  const packer = new CloudPacker("Data Fortress", templates()), files = new Map<string, GameJson>();
+  const points = (count: number) => ({ count, positions: new Float32Array(count * 3), colors: new Float32Array(count * 3) }), here = { position: [0, 0, 0] as [number, number, number], yaw: 0 };
+  for (const [n, size] of [[64, undefined], [64, undefined], [64, 0.1], [128, 0.1], [64, 0.2]] as const) for (const f of packer.add(points(n), here, size)) files.set(f.path, f.json());
+  for (const f of packer.end()) files.set(f.path, f.json());
+  assert.deepEqual([packer.chunks, packer.points, packer.clouds.length], [3, 384, 1]);
+  const sizes = [0, 1, 2].map((n) => files.get(chunkPaths("Data Fortress", n).mesh)!.Data.RootChunk.localMaterialBuffer.materials[1].values.find((v: GameJson) => v.ParticleSize !== undefined).ParticleSize);
+  assert.deepEqual(sizes, [0.5, 0.1, 0.2]);
 });

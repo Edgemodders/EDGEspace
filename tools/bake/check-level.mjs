@@ -187,7 +187,9 @@ try {
       await bridge.call("cr2w.fileToJson", { file: bake.onDisk(archiveDir, f), outFile });
       return readJson(outFile);
     };
-    const m = await read(file.replace("_position.xbm", ".mesh")), per = Object.assign({}, ...m.Data.RootChunk.localMaterialBuffer.materials.flatMap((x) => x.values)).WorldSize, p = bake.textureNumbers(await read(file));
+    const m = await read(file.replace("_position.xbm", ".mesh")), sizes = m.Data.RootChunk.localMaterialBuffer.materials.flatMap((x) => x.values).filter((v) => v.ParticleSize !== undefined).map((v) => v.ParticleSize);
+    check(sizes.some((v) => Math.abs(v - 0.1) < 1e-6), `the Blackwall's points have the size ${sizes}`);
+    const per = Object.assign({}, ...m.Data.RootChunk.localMaterialBuffer.materials.flatMap((x) => x.values)).WorldSize, p = bake.textureNumbers(await read(file));
     for (let i = 0; i < p.length; i += 4) {
       const [x, y, z] = [0, 1, 2].map((a) => p[i + a] * per), side = [y - ground2[1] / 2, x - ground2[0] / 2, y + ground2[1] / 2, x + ground2[0] / 2].findIndex((v) => Math.abs(v) < 0.01);
       if (side >= 0 && z > -0.01 && z < 45.01) wall[side]++;

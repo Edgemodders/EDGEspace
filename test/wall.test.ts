@@ -4,24 +4,42 @@ import { MOST_OBJECT_POINTS } from "../src/points";
 import { WALL_HEIGHT, wallBoxes, wallPoints, type WallSides } from "../src/wall";
 
 test("the Blackwall stands on the ground's four edges, whatever each side looks like, and is the same each time", () => {
-  const sides: WallSides = [{ pattern: "dots", glow: 1 }, { pattern: "columns", glow: 5 }, { pattern: "even", glow: 2 }, { pattern: "dots", glow: 3 }];
-  const w = wallPoints([200, 300], sides), found = [0, 0, 0, 0];
-  for (let i = 0; i < w.count; i++) {
-    const [x, y, z] = w.positions.subarray(i * 3, i * 3 + 3);
-    assert.ok(Math.abs(x) <= 100 && Math.abs(y) <= 150 && z >= 0 && z <= WALL_HEIGHT);
-    const side = [y === 150, x === 100, y === -150, x === -100].indexOf(true);
-    assert.ok(side >= 0, `${x}, ${y} is on no edge`);
-    assert.equal(w.colors[i * 3], sides[side].glow);
-    found[side]++;
+  const sides: WallSides = [{ pattern: "dots", glow: 1, size: 0.1 }, { pattern: "columns", glow: 5, size: 0.2 }, { pattern: "even", glow: 2, size: 0.01 }, { pattern: "columns", glow: 3, size: 0.1 }];
+  const clouds = wallPoints([200, 300], sides), found = [0, 0, 0, 0];
+  assert.deepEqual(clouds.map((w) => w.size), [0.1, 0.2, 0.01]);
+  for (const w of clouds)
+    for (let i = 0; i < w.count; i++) {
+      const [x, y, z] = w.positions.subarray(i * 3, i * 3 + 3);
+      assert.ok(Math.abs(x) <= 100 && Math.abs(y) <= 150 && z >= 0 && z <= WALL_HEIGHT, `${x}, ${y}, ${z}`);
+      const side = [y === 150, x === 100, y === -150, x === -100].indexOf(true);
+      assert.ok(side >= 0, `${x}, ${y} is on no edge`);
+      assert.deepEqual([w.colors[i * 3], w.size], [sides[side].glow, sides[side].size]);
+      found[side]++;
+    }
+  // Small points at 4 a square metre, larger ones as far apart as they are wide.
+  const per = found.map((n, i) => n / [200, 300, 200, 300][i] / WALL_HEIGHT);
+  [1 / 1.2, 1 / 2.4, 4, 1 / 1.2].forEach((want, i) => assert.ok(Math.abs(per[i] / want - 1) < 0.02, per.join()));
+  assert.deepEqual(wallPoints([200, 300], sides), clouds);
+});
+
+test("every column is whole from its foot to its own top, and the last one is there", () => {
+  const [w] = wallPoints([300, 300]), columns = new Map<number, number[]>();
+  for (let i = 0; i < w.count; i++) if (w.positions[i * 3 + 1] === 150) {
+    const x = w.positions[i * 3] + 150, n = Math.floor(x / 3);
+    if (Math.abs(x - (n + 0.5) * 3) < 0.07) columns.set(n, [...(columns.get(n) ?? []), w.positions[i * 3 + 2]]);
   }
-  // As many points a metre on each.
-  assert.ok(found.every((n, i) => Math.abs(n / [200, 300, 200, 300][i] / (4 * WALL_HEIGHT) - 1) < 0.02), found.join());
-  assert.deepEqual(wallPoints([200, 300], sides).positions, w.positions);
+  assert.equal(columns.size, 100);
+  for (const [n, ups] of columns) {
+    const up = ups.filter((z) => z < WALL_HEIGHT - 0.4).sort((a, b) => a - b), gap = Math.max(...up.map((z, i) => z - (up[i - 1] ?? 0)));
+    assert.ok(up.at(-1)! > 0.5 * WALL_HEIGHT && gap < 1, `column ${n}: to ${up.at(-1)}, a gap of ${gap}`);
+  }
 });
 
 test("the largest ground's wall has no more points than one object may have", () => {
-  const { count } = wallPoints([16000, 16000]);
-  assert.ok(count <= MOST_OBJECT_POINTS && count > 0.99 * MOST_OBJECT_POINTS);
+  const small = { pattern: "dots", glow: 1, size: 0.01 } as const, count = (w: { count: number }[]) => w.reduce((a, b) => a + b.count, 0);
+  const n = count(wallPoints([16000, 16000], [small, small, small, small]));
+  assert.ok(n <= MOST_OBJECT_POINTS && n > 0.99 * MOST_OBJECT_POINTS);
+  assert.ok(count(wallPoints([16000, 16000])) <= MOST_OBJECT_POINTS);
 });
 
 test("solid boxes stand right behind the whole wall, none too long, and leave the ground free", () => {

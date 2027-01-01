@@ -10,7 +10,7 @@
 //                  a row of crates that try other brightnesses (`looks` below)
 //   walkable       test B4: ramps, stairs and platforms V walks on, solid and as points, one crate
 //                  that V passes through, and three spares that try another way (`holds` below)
-//   blackwall      test B5: V in the middle of four walls of points, each with another look (`walls` below)
+//   blackwall      test B6: V in the middle of four solid walls of points, each with another look (`walls` below)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
 //
@@ -113,8 +113,8 @@ const levels = {
     return level;
   },
 };
-/** The looks of test B5's four sides: ahead of V, then on V's right, behind and on the left. */
-const walls = [{ pattern: "dots", glow: 1 }, { pattern: "dots", glow: 6 }, { pattern: "columns", glow: 6 }, { pattern: "even", glow: 6 }];
+/** The looks of test B6's four sides: ahead of V, then on V's right, behind and on the left. Test B5's are in docs/testing.md. */
+const walls = [{ pattern: "columns", glow: 6, size: 0.05 }, { pattern: "columns", glow: 3, size: 0.1 }, { pattern: "columns", glow: 1.5, size: 0.2 }, { pattern: "dots", glow: 3, size: 0.1 }];
 /**
  * Spares for test B4, on V's left: should V fall through Bake Level's ramps, these say what is at
  * fault. Two are the same ramp with one setting of its entity changed; the third is a plain box, as

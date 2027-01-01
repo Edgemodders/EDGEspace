@@ -507,7 +507,7 @@ Left out of the first piece, and named in a message when a level has them: more 
 | A chunk that is not full | Drawn for as many points as it has: the cloud mesh is 64 quads, all alike, so the material counts through them, and the entity's `numInstances` is the points divided by 64. The game's own rock cloud goes the same way: 103,942 points, then nothing, and 1,500 instances (read on 2026-12-29). The rest of the texture repeats the chunk's points. **Seen in the game on 2026-12-30** (test B2): small objects stand whole. Before, a chunk was always drawn whole, and its few points lay on each other |
 | Points far from V | **A fault, seen on 2026-12-30** (test B2) **and mended the same day**: past about 130 m from V points rose and stretched into columns, and past about 200 m they all hung in a glare about 50 m up. It is the game's own reveal of a cloud, which its material does by distance: the reveal takes `UnRevealTime` from 1 to 0, and at 0 it still acts far away. The game's own clouds are 45 m wide at most, so it never shows there. The bake sets it to -10. Boxes at -1 and at -10 stood whole up to 450 m off (test B2-FAR). A box 2 km away stood whole at -10, faint and small (B2's second run) |
 | Brightness | Right on First Visit's ring (2026-12-29), 200 points a square metre, most of them drawn twice. **Since then each point is drawn once**, so the same ring may be dimmer. In test B2 (2026-12-30) nothing within 130 m was too faint or glared, and more points a square metre showed plainly brighter: 200 against 40. No control yet; the material's `Opacity` (0.377) and `Tint` are the numbers to try first |
-| A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**: which of the material's numbers it answers to is for a test in the game |
+| A point's size | Left as the game's material has it. The level's `pointSize` is **not used yet**. The number is the material's `ParticleSize`, which the Blackwall's points have larger (test B6) |
 | Another game version | The game's files are checked for what the bake relies on, and it stops with a message when they are not as expected |
 
 Checked on 2026-12-26 with the real game files (`tools/bake/check-cloud.mjs`, about 16 s): one object of 17,493 points and one of 1,048,576 in 4 chunks, every point back bit for bit. The entity is the same as the spike's, which drew in the game, but for its file names. An entity with two chunks drew in the game on 2026-12-29.
@@ -611,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen: its test ([Tests](testing.html)) tries four. Later that day it was made solid, which test B6 looks at |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its first test found columns best, and all points too small ([Tests](testing.html)). Since then it is solid and its points are larger: test B6 |
 
 ### B3, solid objects: built
 
@@ -658,12 +658,13 @@ The game's V does the same (test B4, 2026-12-31), and also slides, crouches, jum
 
 ### B5, the Blackwall: built, its look not chosen
 
-A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along all four edges of its ground (`src/wall.ts`). The points share the level's chunks.
+A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along all four edges of its ground (`src/wall.ts`).
 
 | Part | How it is |
 |---|---|
-| How many points | 4 a square metre, and never more than one object may have (4 chunks, about a million). A ground of 800 m a side has 576,000; from about 1.5 km a side the wall gets thinner as the ground grows. One of 16 km has 0.36 a square metre |
-| Its look | Rows of dots, as in the editor, in the editor's red. Not seen in the game yet. The other two, columns of uneven height and an even spread, and how bright a colour the points can take, are in the test |
+| How many points | A column's points stand about as far apart as they are wide, 2.5 a metre: 120,000 for a ground of 800 m a side. Never more than one object may have (4 chunks, about a million): from about 7 km a side the columns get thinner as the ground grows |
+| How large they are | The material's `ParticleSize`. The clouds the bake copies have 0.009, and a wall of those cannot be seen from 400 m (test B5); the game's own Blackwall has 0.2. The wall has 0.1 until a look is picked. A chunk has one size, so the wall has chunks of its own |
+| Its look | Columns of uneven height, 3 m apart, with a line along the foot and the top: the best of the four in test B5. In the editor's red, 3 times as bright. The editor still draws rows of dots |
 | What it stops | V (the owner's word, 2026-12-31): four unseen boxes, 4 m thick and as tall as the wall, stand right behind its points. They are made as the level's ground is. The first test level was baked before this, so V walks through its walls. A bake refuses a level whose arrival is behind the wall or within 1 m of it. Not tried in the game yet (test B6) |
 
 Open:

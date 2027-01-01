@@ -38,8 +38,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
-| B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | In the game since 2026-12-31, its run is under way. Four looks: the owner picks one from the pictures |
-| B6 | The Blackwall stops V, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's second build) | **Built** on 2026-12-31. Waits for the owner's yes to put both in the game |
+| B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | **Run by EDGEweb on 2026-12-31: found.** All 9 steps. Columns look best, and from 400 m no side reads as a wall: the points are too small. B6 has larger ones |
+| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Built** on 2026-12-31. Waits for the owner's yes to put both in the game |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -392,9 +392,25 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 
 The level's middle is at -10500, -7000, 3000 in the world. The crates are 380 m from it: side 1's at y 380, side 2's at x 380, side 3's at y -380, side 4's at x -380. No side has to look right for this test to be of use: which ones do is the result.
 
-### B6: the Blackwall stops V, and no saves in a level, in the game
+**Run by EDGEweb on 2026-12-31** (20:01 to 20:05, game 2.51, REDnode 0.107.4, 3840 x 2160): all nine steps. The way in and out is right, the wall is whole, 45 m tall and the same from behind, and the level runs as smoothly as Solid Objects (36.6 to 39.1 frames a second against 38.8). The looks:
 
-EDGEspace for REDnode **0.1.1** and the second build of the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`), which is the level of B5 with solid walls. Built on 2026-12-31. Not run yet.
+| From | What showed |
+|---|---|
+| 400 m, the arrival | **No side reads as a wall.** Each is a thin band of specks with the sky showing through. Side 1 is almost invisible; side 3 shows its columns a little, with gaps |
+| 70 m | Side 3 reads at once as a Blackwall: glowing columns with a line along the top and the foot. Side 2 is a grid of small clusters, side 1 the same and dim, side 4 a starry sky |
+
+**Found:** the points are too small. The clouds the bake copies have points of 9 mm (`ParticleSize` in their material; about 4 cm wide as drawn, 8 m away); the game's own Blackwall has 0.2. The bake sets it for the wall now, and a column's points stand evenly, so none has gaps. Test B6 has three sizes of it.
+
+### B6: the solid Blackwall and its second looks, and no saves in a level, in the game
+
+EDGEspace for REDnode **0.1.1** and the third build of the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`): the level of B5 with solid walls and larger points. Built on 2026-12-31. Not run yet. (A second build, solid with B5's looks, was never in the game.)
+
+| Side | Where, from the arrival | Its points |
+|---|---|---|
+| 1 | Ahead | Columns of uneven height, points about 4 times as large as B5's |
+| 2 | On V's right | The same, 8 times as large, half as bright. What Bake Level makes until a look is picked |
+| 3 | Behind | The same, 16 times as large, a quarter as bright |
+| 4 | On V's left | Rows of dots, with the points of side 2 |
 
 Needs: both zips added in EDGEdeck, in place of the app pack 0.1.0 and the first Blackwall level, and deployed **before** the game starts. No permission switch. Autosaves on in the game's settings.
 
@@ -404,16 +420,20 @@ Before: load a save, stand V on a street in Night City, out of any vehicle and o
 2. Click **Enter** beside `Blackwall`. V stands in the level within about 15 seconds, and the window says `The game does not save while V is here. Leave first.`
 3. Close the overlay with F10 and press the quick save key (F5). The game does not save. Write what it says.
 4. Open the game's menu. **Save Game** makes no save either. Write what it shows.
-5. Walk V to the middle of side 1, ahead of the arrival, past the crate and on into the red points. V is stopped there. Sprint, dash and jump at it: V stays inside.
-6. Do the same at the middle of the other three sides, and in one corner.
-7. Climb a crate and jump from it at the wall. V stays inside.
-8. Look: is V stopped at the points themselves, neither well before them nor behind them?
-9. Stay in the level until 15 minutes after step 2. Open **Load Game**: no save is newer than step 2, no autosave either.
-10. Load your own save of the start, with V still in the level. V stands on the street. Press the quick save key: the game saves.
-11. Enter the level again, then click **Leave**. V stands on the street. Press the quick save key: the game saves.
-12. Enter the level once more and close the game from its menu. Start it again and load your own save. The quick save key works.
+5. From the arrival, 400 m from each side, take a picture of all four. Look: which of them read as a wall from here, whole from corner to corner?
+6. Go 50 m before each side's crate and take a picture with the crate and the wall in it. Look: which side looks most like a Blackwall from here? Write how they differ, and whether the red stays red.
+7. Walk V to the middle of side 1, past the crate and on into the red points. V is stopped there. Sprint, dash and jump at it: V stays inside.
+8. Do the same at the middle of the other three sides, and in one corner. Take a picture of each side from right before it. Look: do the points still look good from there?
+9. Climb a crate and jump from it at the wall. V stays inside.
+10. Look: is V stopped at the points themselves, neither well before them nor behind them?
+11. Stay in the level until 15 minutes after step 2. Open **Load Game**: no save is newer than step 2, no autosave either.
+12. Load your own save of the start, with V still in the level. V stands on the street. Press the quick save key: the game saves.
+13. Enter the level again, then click **Leave**. V stands on the street. Press the quick save key: the game saves.
+14. Enter the level once more and end the game there. Start it again and load your own save. The quick save key works.
 
-If the game still makes an autosave in step 9, write when, and what the window said then: the lock is there (step 3 shows it) but does not reach autosaves.
+If the game still makes an autosave in step 11, write when, and what the window said then: the lock is there (step 3 shows it) but does not reach autosaves.
+
+Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 
