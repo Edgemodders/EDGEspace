@@ -1,7 +1,7 @@
 {
   "id": "edgespace",
   "name": "EDGEspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Edgemodders",
   "description": "Takes V into a cyberspace level made with EDGEspace, and back to where V came from. Lists the levels in the game's mod folder. Part of EDGEspace for REDnode.",
   "main": "mod.mjs",

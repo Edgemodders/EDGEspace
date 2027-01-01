@@ -69,10 +69,10 @@ test("the floor under V holds V at its edge, and ends before the place the world
 
 const NIGHT_CITY = { x: -1300, y: 1200, z: 120, yaw: 30 };
 /** A game of made-up time for travel.mjs alone. */
-async function trip(change: Partial<{ loadsAfter: number; cityAfter: number; spawnFails: boolean; teleportFails: boolean }> = {}) {
+async function trip(change: Partial<{ loadsAfter: number; cityAfter: number; spawnFails: boolean; teleportFails: boolean; lockFails: boolean }> = {}) {
   const { readLevel } = await levels, { makeTravel } = await travels;
   const level = readLevel("a.xl", xl(info()));
-  const s = { t: 0, v: { ...NIGHT_CITY }, arrived: Infinity, left: 0, back: null as Point | null, floors: new Set<number>(), covered: false, log: [] as string[], lows: 0 };
+  const s = { t: 0, v: { ...NIGHT_CITY }, arrived: Infinity, left: 0, back: null as Point | null, floors: new Set<number>(), covered: false, saves: true, log: [] as string[], lows: 0 };
   let id = 0;
   const inLevel = (p: Point) => p.x < -6000;
   const g = {
@@ -83,6 +83,7 @@ async function trip(change: Partial<{ loadsAfter: number; cityAfter: number; spa
       if (change.teleportFails) throw new Error("no facility");
       if (inLevel(to) && !inLevel(s.v)) s.arrived = s.t;
       if (!inLevel(to) && inLevel(s.v)) s.left = s.t;
+      assert.ok(change.lockFails || !s.saves, "the game does not save while V is moved");
       assert.ok(s.covered && (!inLevel(to) || s.floors.size), "V is moved under the black, and onto a floor");
       s.v = { ...to };
       s.log.push("moved");
@@ -105,6 +106,11 @@ async function trip(change: Partial<{ loadsAfter: number; cityAfter: number; spa
     now: () => s.t,
     kept: () => s.back,
     keep: (b: Point) => void (s.back = { ...b }),
+    lock: async (on: boolean) => {
+      if (change.lockFails) throw new Error("no such call");
+      s.saves = !on;
+    },
+    savesLocked: async () => !s.saves,
   };
   const travel = makeTravel(g);
   travel.setLevels([level]);
@@ -157,6 +163,35 @@ test("when it cannot be done V stays where V is, and the black is lifted", async
   await assert.rejects(driving.travel.leave(), /not known/);
 });
 
+test("the game does not save while V is in a level: a load takes the lock off and it comes back; leaving, or a load elsewhere, lets it save", async () => {
+  const { travel, level, s } = await trip();
+  // Left on by an earlier run of the app, with V in Night City.
+  s.saves = false;
+  await travel.look();
+  assert.equal(s.saves, true);
+  await travel.enter(level);
+  assert.deepEqual([s.saves, travel.status().locked], [false, true]);
+  s.saves = true;
+  await travel.look();
+  assert.deepEqual([s.saves, travel.status().locked], [false, true]);
+  await travel.leave();
+  assert.deepEqual([s.saves, travel.status().locked], [true, false]);
+  await travel.enter(level);
+  Object.assign(s.v, NIGHT_CITY);
+  await travel.look();
+  assert.equal(s.saves, true);
+
+  const stuck = await trip({ teleportFails: true });
+  await assert.rejects(stuck.travel.enter(stuck.level));
+  assert.equal(stuck.s.saves, true);
+  // A game without that list: the trip goes on, and the window warns as before.
+  const without = await trip({ lockFails: true });
+  assert.equal(await without.travel.enter(without.level), true);
+  await without.travel.look();
+  assert.equal(without.travel.status().locked, false);
+  assert.equal(await without.travel.leave(), true);
+});
+
 test("a fall off the ground brings V back to the arrival; a trip inside a level keeps the way home; a load elsewhere ends the visit", async () => {
   const { travel, level, s } = await trip();
   await travel.enter(level);
@@ -189,7 +224,7 @@ test("the app itself: the list from the mod folder, Enter, Leave, and what it sa
 
     await press("Enter");
     assert.deepEqual(fake.log.splice(0), ["floor 1", "teleport -6800.0 3400.0 3000.6 in the black", "floor 1 gone"]);
-    assert.deepEqual([shown().slice(0, 3), fake.black], [["V is in Neon Sea.", "[Leave]", "[To the arrival]"], 0]);
+    assert.deepEqual([shown().slice(0, 4), fake.black, fake.locks], [["V is in Neon Sea.", "[Leave]", "[To the arrival]", "The game does not save while V is here. Leave first."], 0, ["EDGEspace"]]);
     const back = JSON.parse(fs.readFileSync(path.join(root, "data", "back.json"), "utf8"));
     assert.ok(["x", "y", "z", "yaw"].every((k) => Math.abs(back[k] - NIGHT_CITY[k as "x"]) < 1e-6), JSON.stringify(back));
 
@@ -201,6 +236,7 @@ test("the app itself: the list from the mod folder, Enter, Leave, and what it sa
     await press("Leave");
     assert.ok(Math.abs(fake.v.x - NIGHT_CITY.x) < 1e-6 && fake.spawned.size === 0);
     assert.equal(shown()[0], "V is back.");
+    assert.deepEqual(fake.locks, []);
 
     // Put in while the game runs: its files are not loaded.
     fake.templates.clear();

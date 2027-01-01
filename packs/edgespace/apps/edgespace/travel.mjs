@@ -17,7 +17,8 @@ const FALLEN = 3;
  * `g`: `state()`, `place()` (V's `{x, y, z, yaw}`), `inVehicle()`, `teleport(to)`,
  * `spawn(template, at)` (an id), `remove(id)`, `ray(from, to)` (whether something solid is between),
  * `cover(on)` (the black over the jump), `wait(ms)`, `now()`, `kept()` and `keep(back)` (where V came
- * from, kept over a restart). `changed` is called when `status()` may be another.
+ * from, kept over a restart), `lock(on)` (the game does not save while on; on twice is on once) and
+ * `savesLocked()` (whether the game refuses to save now, for any reason). `changed` is called when `status()` may be another.
  */
 export function makeTravel(g, changed = () => {}) {
   let levels = [];
@@ -26,6 +27,8 @@ export function makeTravel(g, changed = () => {}) {
   /** The spawned floor V may be standing on: `{ id, level }`. */
   let floor = null;
   let busy = "";
+  /** Whether the game refuses to save, as last seen. Not known at the start: an earlier run of the app may have left it on. */
+  let locked;
 
   const solidAt = (p, up, down) => g.ray({ x: p.x, y: p.y, z: p.z + up }, { x: p.x, y: p.y, z: p.z - down }).catch(() => false);
   const worldLoaded = (level) => solidAt(floorFor(level).probe, 2, 2);
@@ -41,6 +44,16 @@ export function makeTravel(g, changed = () => {}) {
     if (!old) return;
     if (old === floor) floor = null;
     await g.remove(old.id).catch(() => false);
+  }
+
+  /** A save made in a level would keep V there. A load takes the lock off, so `look` asks again. Never a reason to stop a trip. */
+  async function lockSaves(on) {
+    try {
+      await g.lock(on);
+      locked = on;
+    } catch {
+      locked = on ? false : undefined;
+    }
   }
 
   /** One trip at a time; the window shows `words` meanwhile. */
@@ -77,10 +90,12 @@ export function makeTravel(g, changed = () => {}) {
     floor = { id, level };
     const at = arrivalOf(level);
     return covered(async () => {
+      await lockSaves(true);
       await g.wait(500);
       try {
         await g.teleport({ ...at, z: at.z + 0.6 });
       } catch (err) {
+        if (!inside) await lockSaves(false);
         await removeFloor();
         floor = old;
         throw err;
@@ -123,13 +138,17 @@ export function makeTravel(g, changed = () => {}) {
         await g.wait(500);
         await removeFloor();
         // The city loads round V. Should V drop through before its ground is there, up again.
-        return until(HOME_MS, 250, async () => {
-          const solid = await solidAt(back, 1, 3);
-          const v = await g.place();
-          if (v.z < back.z - 1.5) await g.teleport(back);
-          else if (solid) return true;
-          return false;
-        });
+        try {
+          return await until(HOME_MS, 250, async () => {
+            const solid = await solidAt(back, 1, 3);
+            const v = await g.place();
+            if (v.z < back.z - 1.5) await g.teleport(back);
+            else if (solid) return true;
+            return false;
+          });
+        } finally {
+          await lockSaves(false);
+        }
       });
     });
   }
@@ -141,14 +160,20 @@ export function makeTravel(g, changed = () => {}) {
     if (busy || !s.world) return;
     const v = await g.place();
     if (busy) return;
-    const was = inside, held = floor;
+    const was = inside, held = floor, shut = locked;
     inside = levelAt(levels, v, was?.file);
+    if (!inside && locked !== false) await lockSaves(false);
+    else if (inside) {
+      locked = await g.savesLocked().catch(() => false);
+      if (!locked && !busy) await lockSaves(true);
+    }
+    if (busy) return;
     if (floor && !inside) await removeFloor();
     if (inside && v.z < inside.spot[2] - FALLEN) {
       const level = inside;
       await alone(`Back to ${level.name}`, () => arrive(level));
     } else if (floor && inside && (await worldLoaded(floor.level)) && !busy) await removeFloor();
-    if (inside !== was || floor !== held) changed();
+    if (inside !== was || floor !== held || locked !== shut) changed();
   }
 
   return {
@@ -160,7 +185,7 @@ export function makeTravel(g, changed = () => {}) {
       if (inside) inside = levels.find((l) => l.file === inside.file) ?? null;
       changed();
     },
-    /** `loading`: V is in the level on a floor of the app's, and the world's own part is not there. */
-    status: () => ({ levels, inside, busy, loading: !!inside && !!floor && !busy, wayBack: !!g.kept() }),
+    /** `loading`: V is in the level on a floor of the app's, and the world's own part is not there. `locked`: the game does not save now. */
+    status: () => ({ levels, inside, busy, loading: !!inside && !!floor && !busy, wayBack: !!g.kept(), locked: !!locked }),
   };
 }

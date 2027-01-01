@@ -68,6 +68,25 @@ function keep({ x, y, z, yaw }) {
   fs.writeFileSync(backFile, JSON.stringify({ x, y, z, yaw }));
 }
 
+// ---- No saves in a level -------------------------------------------------------------------
+
+/** Why the last try at the lock failed. */
+let lockFault = "";
+/** The game's own list of reasons not to save, by name. Off first: whether it takes a name twice is not known. */
+async function lock(on) {
+  try {
+    await api.SaveLocksManager.RequestSaveLockRemove(game.instance, "EDGEspace");
+    if (on) await api.SaveLocksManager.RequestSaveLockAdd(game.instance, "EDGEspace");
+    lockFault = "";
+  } catch (err) {
+    // Asked again with every look while V is in a level: told once.
+    if (lockFault !== words(err)) console.log(`Saving could not be ${on ? "stopped" : "let on again"}: ${words(err)}`);
+    lockFault = words(err);
+    throw err;
+  }
+}
+const savesLocked = async () => (await api.GameInstance.IsSavingLocked(game.instance, api.$out))?.result === true;
+
 // ---- The black over a jump -----------------------------------------------------------------
 
 const black = ink.rect({ width: 8000, height: 5000, color: "black", opacity: 0 });
@@ -98,6 +117,8 @@ const travel = makeTravel(
     now: () => Date.now(),
     kept,
     keep,
+    lock,
+    savesLocked,
   },
   () => draw(),
 );
@@ -129,13 +150,13 @@ const find = () =>
   });
 
 function content() {
-  const { levels, inside, busy, loading, wayBack } = travel.status();
+  const { levels, inside, busy, loading, wayBack, locked } = travel.status();
   const nodes = [];
   if (busy) nodes.push(ui.text(`${busy}...`, { tone: "accent" }));
   else if (inside) {
     nodes.push(ui.text(`V is in ${inside.name}.${loading ? " It has not loaded yet." : ""}`, { tone: "accent" }));
     nodes.push(ui.row(ui.button("Leave", leave, { disabled: !wayBack }), ui.button("To the arrival", () => enter(inside), { variant: "ghost" })));
-    nodes.push(ui.text(wayBack ? "Leave before you save: a save made here keeps V here." : "Where V came from is not known on this PC. Load a save from before the visit.", { tone: "dim" }));
+    nodes.push(ui.text(wayBack ? (locked ? "The game does not save while V is here. Leave first." : "Leave before you save: a save made here keeps V here.") : "Where V came from is not known on this PC. Load a save from before the visit.", { tone: "dim" }));
   }
   if (said.text) nodes.push(ui.text(said.text, { tone: said.tone ?? "normal" }));
   nodes.push(ui.heading("Levels"));

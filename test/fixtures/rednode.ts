@@ -30,6 +30,8 @@ export const fake = {
   templates: new Set<string>(),
   spawned: new Map<number, { template: string; position: Point; alwaysSpawned?: boolean }>(),
   black: 0,
+  /** The names on the game's list of reasons not to save. */
+  locks: [] as string[],
   /** What happened, in order. */
   log: [] as string[],
   window: { title: "", children: [] as Node[] },
@@ -52,6 +54,12 @@ export const api = {
     const a = ((fake.v.yaw + 90) * Math.PI) / 180;
     return { GetWorldPosition: async () => ({ X: fake.v.x, Y: fake.v.y, Z: fake.v.z }), GetWorldForward: async () => ({ X: Math.cos(a), Y: Math.sin(a), Z: 0 }) };
   },
+  $out: { $out: true },
+  SaveLocksManager: {
+    RequestSaveLockAdd: async (_game: object, reason: string) => void fake.locks.push(reason),
+    RequestSaveLockRemove: async (_game: object, reason: string) => void (fake.locks = fake.locks.filter((l) => l !== reason)),
+  },
+  GameInstance: { IsSavingLocked: async () => ({ result: fake.locks.length > 0, out: { locks: fake.locks.map((reason) => ({ reason })) } }) },
   $static: async (type: string, name: string) => {
     if (type !== "VehicleComponent" || !name.startsWith("IsMountedToVehicle")) throw new Error(`no ${type}.${name}`);
     return fake.inVehicle;
