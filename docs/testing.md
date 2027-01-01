@@ -36,7 +36,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | **Passed by EDGEweb's runs on 2027-01-01** (5719eb1, and step 6 again at b7a81f3), all 6 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
-| B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the owner said yes the same day, and the level goes in the game at its next restart. EDGEweb runs it after that |
+| B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the level is in the game since that evening, on the owner's yes. EDGEweb runs it in the next test session the owner allows |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
@@ -491,7 +491,7 @@ Not in it: a load of a save that was made inside a level. None can be made with 
 
 ### B7: a Blackwall whose glyphs scramble, in the game
 
-The level Glyph Wall (`tools/bake/make-test-level.mjs --level glyphs`): B6's level, 800 m a side, with a crate 20 m before each side, and walls of our own small glyphs. Built on 2027-01-01, in EDGEdeck's library since that evening (`edgespace-glyph-wall-test-level`), on the owner's yes, for the game's next restart. The owner's wish of that day: the glyphs of the wall change, as if they scramble and unscramble.
+The level Glyph Wall (`tools/bake/make-test-level.mjs --level glyphs`): B6's level, 800 m a side, with a crate 20 m before each side, and walls of our own small glyphs. Built on 2027-01-01, in the dev PC's game since 18:14 that day (`edgespace-glyph-wall-test-level`, EDGEweb's deploy), on the owner's yes. The owner's wish of that day: the glyphs of the wall change, as if they scramble and unscramble.
 
 How: each glyph is a pane 0.9 m wide. All panes show places of one picture, which the television material plays as 32 frames. In the picture every glyph is whole for 14 to 24 frames and another one in each of the rest, each on its own clock.
 
