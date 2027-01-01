@@ -196,6 +196,23 @@ try {
   }
   console.log(`the Blackwall: ${wall.join(", ")} points on its sides`);
   check(!wall.off && wall.every((n) => n > 10000), `${wall.off} points of the Blackwall stand elsewhere`);
+  // And its solid: four boxes whose inner faces are those edges, 45 m up.
+  const readOf = async (name) => {
+    const outFile = path.join(out, "stop.json"), f = other.baked.files.find((x) => x.endsWith(`\\${name}`));
+    await bridge.call("cr2w.fileToJson", { file: bake.onDisk(archiveDir, f), outFile });
+    return readJson(outFile).Data.RootChunk;
+  };
+  const sector2 = await readOf("level.streamingsector"), stops = [];
+  for (const [i, n] of sector2.nodes.entries()) {
+    const ent = /wall_\d+\.ent$/.exec(n.Data.entityTemplate?.DepotPath.$value ?? "")?.[0];
+    if (!ent) continue;
+    const t = sector2.nodeData.Data.find((e) => Number(e.nodeIdx) === i).transform, q = t.orientation ?? t.rotation, p = xyz(t.position).map((v, a) => v - other.baked.spot[a]);
+    const h = xyz((await readOf(ent.replace(".ent", ".mesh"))).parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data.halfExtents), turned = Math.abs(2 * q.k * q.r) > 0.5;
+    const wide = turned ? [h[1], h[0]] : [h[0], h[1]], across = turned ? 0 : 1;
+    stops.push(Math.abs(Math.abs(p[across]) - wide[across] - ground2[across] / 2) < 0.01 && Math.abs(wide[1 - across] - ground2[1 - across] / 2) < 0.01 && Math.abs(p[1 - across]) < 0.01 && Math.abs(p[2] - 45) < 0.01 && Math.abs(h[2] - 22.5) < 0.01 ? `${Math.sign(p[across]) > 0 ? "+" : "-"}${"XY"[across]}` : `wrong at ${p}`);
+  }
+  console.log(`its solid: ${stops.join(", ")}`);
+  check([...stops].sort().join() === "+X,+Y,-X,-Y", "the Blackwall's solid stands elsewhere");
   const both = await bridge.call("sector.find", { sources: ["project"], project });
   check(both.total === 2, `${both.total} levels in the project`);
   bake.removeBake(project, levelFile(level.id));

@@ -413,6 +413,17 @@ test("the Blackwall is baked as points on the ground's edges, in a level with no
     assert.deepEqual(b.files.filter((f) => f.includes("points_")).length, 4);
     const places = textureNumbers(of("points_0_position.xbm")), drawn = of("points_0.ent").Data.RootChunk.components[1].numInstances * 64;
     for (let i = 0; i < drawn * 4; i += 4) assert.ok(Math.abs(Math.abs(places[i] * 0.25) - 30) < 1e-3 || Math.abs(Math.abs(places[i + 1] * 0.25) - 20) < 1e-3);
+    // And what stops V there: two lengths of box, each used on two sides, the turned ones along Y.
+    const sector = of("level.streamingsector").Data.RootChunk;
+    const stand = sector.nodes.flatMap((n: GameJson, i: number) => {
+      const name = /wall_\d\.ent$/.exec(n.Data.resource?.DepotPath.$value)?.[0], { transform: t } = sector.nodeData.Data[i];
+      return name ? [[name, t.position.map((v: number, a: number) => v - b.spot[a])]] : [];
+    });
+    assert.deepEqual(stand, [["wall_0.ent", [0, 22, 45]], ["wall_1.ent", [32, 0, 45]], ["wall_0.ent", [0, -22, 45]], ["wall_1.ent", [-32, 0, 45]]]);
+    const half = (n: number) => of(`wall_${n}.mesh`).Data.RootChunk.parameters[0].Data.physicsData.Data.bodies[0].Data.collisionShapes[0].Data.halfExtents;
+    assert.deepEqual([half(0).X, half(0).Y, half(0).Z, half(1).X], [30, 2, 22.5, 20]);
+    l.markers[0].position = [0, 19.5, 0];
+    assert.match(bakeStop(l)!, /not inside the Blackwall/);
     assert.match(b.notes.join("\n"), /^Its Blackwall has 36,000 points, 1 chunk of 262,144\.$/m);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

@@ -153,7 +153,7 @@ function boundarySheet(b: Boundary): HTMLElement[] {
   return [
     el("h2", {}, "Boundary"),
     choice("At the ground's edges", "kind", b.kind, BOUNDARY_KINDS.map((k) => [k, k === "blackwall" ? "Blackwall" : "Nothing"])),
-    hint("The Blackwall is a tall red wall along all four edges of the ground. In the game it is made of points. It is a look only: nothing here stops V at it."),
+    hint("The Blackwall is a tall red wall along all four edges of the ground. In the game it is made of points, and it stops V."),
   ];
 }
 

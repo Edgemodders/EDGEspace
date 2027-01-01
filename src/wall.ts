@@ -1,7 +1,7 @@
 // The Blackwall at a level's edges, as points: the game's own does not show outside its scene, so
 // ours is a cloud (docs/design.md, B5). Each side can have a look of its own. Pure.
 import { MOST_OBJECT_POINTS, hashText, seeded } from "./points";
-import type { Vec2 } from "./model";
+import type { Vec2, Vec3 } from "./model";
 
 /** How tall it is, metres. The editor's is too. */
 export const WALL_HEIGHT = 45;
@@ -23,6 +23,9 @@ export interface WallSide {
   /** Times the colour. */
   glow: number;
 }
+/** How thick the solid behind it is, metres. */
+const THICK = 4;
+
 /** What Bake Level makes. */
 export const WALL: WallSide = { pattern: "dots", glow: 1 };
 /** The sides in order: +Y, +X, -Y, -X. */
@@ -34,6 +37,24 @@ export interface WallPoints {
   positions: Float32Array;
   /** Red, green, blue a point, linear. */
   colors: Float32Array;
+}
+
+/** One of the solid boxes that stop V at the wall: its top's middle, its turn, and its size, metres. */
+export interface WallBox {
+  position: Vec3;
+  yaw: number;
+  box: Vec3;
+}
+
+/** What stops V: boxes whose inner faces are the wall, none longer than `most`. */
+export function wallBoxes([sx, sy]: Vec2, most: number): WallBox[] {
+  return [0, 1, 2, 3].flatMap((side) => {
+    const [long, out] = side % 2 ? [sy, sx / 2] : [sx, sy / 2], n = Math.ceil(long / most), by = long / n, off = (side < 2 ? 1 : -1) * (out + THICK / 2);
+    return Array.from({ length: n }, (_, i): WallBox => {
+      const along = (i + 0.5) * by - long / 2;
+      return { position: side % 2 ? [off, along, WALL_HEIGHT] : [along, off, WALL_HEIGHT], yaw: side % 2 ? 90 : 0, box: [by, THICK, WALL_HEIGHT] };
+    });
+  });
 }
 
 /** The wall round a ground of this size. The same ground gives the same points. */

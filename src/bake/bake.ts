@@ -5,12 +5,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { slug, type LevelFile, type LevelObject, type Marker, type Vec3 } from "../model";
 import { WARN_CHUNKS, countText } from "../points";
-import { wallPoints, type WallSides } from "../wall";
+import { wallBoxes, wallPoints, type WallSides } from "../wall";
 import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
 import { cookedForm, formOf, isInside, type Form } from "./collider";
-import { levelGround, solidEntity, solidMesh, solidSize } from "./ground";
+import { MOST, levelGround, solidEntity, solidMesh, solidSize } from "./ground";
 import { GLOW_EV, LOOK_SOURCES, levelLook } from "./look";
 import { picture, wear } from "./materials";
 import { decodePicture, encodePng } from "./pictures";
@@ -63,6 +63,7 @@ export function bakeStop(level: LevelFile): string | undefined {
   if (!arrival) return "The level has no arrival, so V would have nowhere to stand. Add an Arrival marker.";
   const half = solidSize(level).map((s) => s / 2);
   if (Math.abs(arrival.position[0]) > half[0] || Math.abs(arrival.position[1]) > half[1]) return `${arrival.name || "The arrival"} is not on the level's ground, so V would fall. Move it, or make the ground larger.`;
+  if (level.boundary.kind === "blackwall" && level.ground.size.some((s, i) => Math.abs(arrival.position[i]) > s / 2 - 1)) return `${arrival.name || "The arrival"} is not inside the Blackwall. Move it at least 1 m in from the ground's edges, or make the ground larger.`;
   if (arrival.position[2] < 0) return `${arrival.name || "The arrival"} is under the level's ground. Raise it to 0 or more.`;
   return undefined;
 }
@@ -142,6 +143,19 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
   for (const file of ground.files) await write(file);
   const half: Vec3 = [ground.box[0] / 2, ground.box[1] / 2, ground.box[2]];
   ground.places.forEach((position, i) => parts.push({ id: `ground_${i}`, kind: "entity", resource: ground.entity, position, yaw: 0, scale: [1, 1, 1], bounds: { min: [-half[0], -half[1], -half[2]], max: [half[0], half[1], 0] } }));
+
+  if (level.boundary.kind === "blackwall") {
+    const made = new Map<number, string>();
+    for (const [i, { position, yaw, box }] of wallBoxes(level.ground.size, MOST).entries()) {
+      if (!made.has(box[0])) {
+        const base = `${levelFolder(level.id)}\\wall_${made.size}`;
+        await write({ path: `${base}.mesh`, from: LOOK_SOURCES.plane, finish: (json) => solidMesh(json, { box }) });
+        await write({ path: `${base}.ent`, from: CLOUD_SOURCES.entity, finish: (json) => solidEntity(json, `${base}.mesh`) });
+        made.set(box[0], `${base}.ent`);
+      }
+      parts.push({ id: `wall_${i}`, kind: "entity", resource: made.get(box[0])!, position, yaw, scale: [1, 1, 1], bounds: { min: [-box[0] / 2, -box[1] / 2, -box[2]], max: [box[0] / 2, box[1] / 2, 0] } });
+    }
+  }
 
   if (objects.length || level.boundary.kind === "blackwall") {
     const packer = new CloudPacker(level.id, { texture: await writer.read(CLOUD_SOURCES.texture), mesh: await writer.read(CLOUD_SOURCES.mesh), entity: await writer.read(CLOUD_SOURCES.entity) });

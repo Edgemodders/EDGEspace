@@ -10,7 +10,7 @@ import { LOOK_SOURCES } from "./look";
 import { black, wear } from "./materials";
 
 /** The largest box that has held V in the game, metres a side. A larger ground is several. */
-const MOST = 4000;
+export const MOST = 4000;
 const THICK = 4;
 /** How far the solid runs past the level's ground on each side, metres. */
 const PAST = 100;

@@ -13,7 +13,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
 | `npm test` | 118 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, a model as a solid, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. `--look x,y,z,tx,ty,tz` takes one more, `look.png`, from a place to a place. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and says what the page sent for each (about 25 s). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. `--look x,y,z,tx,ty,tz` takes one more, `look.png`, from a place to a place. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and puts a model in and out of sight, and says what the page sent for each (about 8 s, in real time since 2026-12-31: with the browser's simulated time the sample level's page never ended that day). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Packs three test objects, turned and placed, into the game's own cloud files and reads them back point for point (about 30 to 40 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-29: 1,066,716 points in 5 chunks and 2 entities |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-30: 22 files, none missing, two objects in one chunk and two solids, each where the level has it |
@@ -32,10 +32,14 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
+| E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Ready to run** since 2026-12-31. Checked by script in the page |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
+| B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
+| B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | In the game since 2026-12-31, its run is under way. Four looks: the owner picks one from the pictures |
+| B6 | The Blackwall stops V, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's second build) | **Built** on 2026-12-31. Waits for the owner's yes to put both in the game |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -157,6 +161,15 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-30.
 
 - A few dots right on the box's outline are cut in half. They belong to the sides that face away.
 - The first box stands on the arrival, since both are at the middle of the view. A click in its middle picks the Arrival, where F stops at 30 m; a click on its side picks the box, and F goes to 5 m.
+
+### E6: the view goes to a model too small to see
+
+Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-31.
+
+1. In the Desk view, click **New Level** and make `Small Things`. In the Models view, click **Add a Model File...** and pick `box.glb` from this repo's `test/fixtures/models`.
+2. Click **Frame all**, so the whole ground shows. Click `box.glb` in the list once. Look: does the view go to the new box, so that it can be made out?
+3. Click `box.glb` once more, without moving the view. The second box stands beside the first, and the view stays where it is.
+4. Click **Frame all** again and press Ctrl+Z twice. Both boxes go, and the view stays on the whole ground.
 
 ### B1: the first visit to a level, in the game
 
@@ -373,11 +386,36 @@ Before: load a save, stand V on a street in Night City, out of any vehicle, and 
 4. Turn right three times, a quarter each time, and do the same for sides 2, 3 and 4.
 5. Look: which side looks most like a Blackwall from here?
 6. Go to each side's middle, to the crate that stands 20 m before the wall, and take a picture that has the crate and the wall in it. The crate is 4 m tall. Look: does the wall look good from close by too, about 11 times as tall as the crate? Write how the four differ.
-7. Walk through one of the walls, no more than 50 m, and look back. Nothing stops V, and the ground goes on. Look: does the wall look the same from behind?
+7. Walk through one of the walls, no more than 50 m, and look back. Nothing stops V in this first build, and the ground goes on. Look: does the wall look the same from behind?
 8. Look: does the game run as smoothly here as in Solid Objects? Write the frame rate if you can see it.
 9. Press F10 and click **Leave**. V stands on the street of the start.
 
 The level's middle is at -10500, -7000, 3000 in the world. The crates are 380 m from it: side 1's at y 380, side 2's at x 380, side 3's at y -380, side 4's at x -380. No side has to look right for this test to be of use: which ones do is the result.
+
+### B6: the Blackwall stops V, and no saves in a level, in the game
+
+EDGEspace for REDnode **0.1.1** and the second build of the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`), which is the level of B5 with solid walls. Built on 2026-12-31. Not run yet.
+
+Needs: both zips added in EDGEdeck, in place of the app pack 0.1.0 and the first Blackwall level, and deployed **before** the game starts. No permission switch. Autosaves on in the game's settings.
+
+Before: load a save, stand V on a street in Night City, out of any vehicle and out of combat, and make a new save there. Note the time. If anything goes wrong, load that save.
+
+1. Press F10 and switch on **EDGEspace** in the launcher. Its window lists `Blackwall`.
+2. Click **Enter** beside `Blackwall`. V stands in the level within about 15 seconds, and the window says `The game does not save while V is here. Leave first.`
+3. Close the overlay with F10 and press the quick save key (F5). The game does not save. Write what it says.
+4. Open the game's menu. **Save Game** makes no save either. Write what it shows.
+5. Walk V to the middle of side 1, ahead of the arrival, past the crate and on into the red points. V is stopped there. Sprint, dash and jump at it: V stays inside.
+6. Do the same at the middle of the other three sides, and in one corner.
+7. Climb a crate and jump from it at the wall. V stays inside.
+8. Look: is V stopped at the points themselves, neither well before them nor behind them?
+9. Stay in the level until 15 minutes after step 2. Open **Load Game**: no save is newer than step 2, no autosave either.
+10. Load your own save of the start, with V still in the level. V stands on the street. Press the quick save key: the game saves.
+11. Enter the level again, then click **Leave**. V stands on the street. Press the quick save key: the game saves.
+12. Enter the level once more and close the game from its menu. Start it again and load your own save. The quick save key works.
+
+If the game still makes an autosave in step 9, write when, and what the window said then: the lock is there (step 3 shows it) but does not reach autosaves.
+
+Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 
 ### B2-FAR: what lifts far points, in the game
 

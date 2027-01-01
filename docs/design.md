@@ -317,7 +317,7 @@ Pure modules have no `vscode` import and are unit tested.
 | `src/placing.ts` | Where a new model goes: the middle of the view, or beside what stands there |
 | `src/webview/props.ts` | The Properties form |
 | `src/webview/style.ts` | Both pages' styles |
-| `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys and says what the page sent |
+| `tools/preview/preview.mjs` | Draws the editor's page in headless Chrome or Edge: `cyber.png`, `plain.png`, `high.png` in `tools/preview/out/`; `--check` makes a few clicks and keys, in real time over the browser's debugging port, and says what the page sent |
 | `tools/bake/check-cloud.mjs`, `tools/bake/check-look.mjs` | Bake two objects, and a level's surroundings, with the real game's files through REDbridge, and read them back |
 | `tools/bake/check-level.mjs`, `tools/bake/check-command.mjs` | Bake a whole level, pack it and follow every file it names; and the command inside a real VS Code |
 | `tools/preview/make-models.mjs` | Makes the three GLB models in `test/fixtures/models/` |
@@ -577,7 +577,16 @@ The pack is `packs/edgespace`, with one app, EDGEspace: a window with the levels
 | Refused | No save loaded, in a vehicle, in a scene, in photo mode |
 | The arrival's height | V comes in on the ground under the arrival, since nothing else is solid in this version. The bake says so when the marker is higher |
 
-**A save made in a level keeps V there**, and **the game makes its own**: an autosave was made on 2026-12-30 with V inside Many Objects, with nobody pressing anything (EDGEweb's find). If the level is then taken out, that save has V in the air 3 km up (not tried). So the window's line, to leave before saving, is not enough. The game has a system that holds saves back, `SaveLocksManager` (a lock is asked for, and given back, by name). The app could hold a lock from Enter to Leave, so that no save of any kind is made in a level. Not built: it is to be seen in the game whether it stops autosaves, and that a lock never stays behind after a load or a crash. Until then, look at where the newest saves were made before a level is taken out of the game.
+**A save made in a level keeps V there**, and **the game makes its own**: an autosave was made on 2026-12-30 with V inside Many Objects, with nobody pressing anything (EDGEweb's find). If the level is then taken out, that save has V in the air 3 km up (not tried). So the window's line, to leave before saving, is not enough. **Since pack 0.1.1 the app holds saves back while V is in a level** (agreed by the owner on 2026-12-31), with the game's own `SaveLocksManager`: a lock is asked for, and given back, by name.
+
+| Part | How it is |
+|---|---|
+| On | At Enter, before V is moved |
+| Off | At Leave, once V stands on the city's ground; and whenever V is found outside every level, so one left behind by an app that was stopped goes too |
+| A load | The game does not keep its locks in a save, so a load takes them off. The app looks several times a second while V is in a level, and asks for the lock again when saving is open |
+| If the call fails | The visit goes on, the log says why, and the window warns as it did before |
+
+To be seen in the game (test B6): that it stops autosaves and quick saves too, and that saving works again after Leave. Saves made in a level before this stay as they are: look at where the newest saves were made before a level is taken out of the game.
 
 Checked outside the game on 2026-12-28: unit tests with a made-up game (the order of floor, V and world, a level that does not load, a fall, a load elsewhere, the window itself), the window on REDnode's own package, the app's calls against REDnode's types, and `check-level.mjs`, where the app reads the note of a real bake and its floor is the size of the real ground's box.
 
@@ -602,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its test ([Tests](testing.html)) tries four looks, and waits for the level to be put in the game |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen: its test ([Tests](testing.html)) tries four. Later that day it was made solid, which test B6 looks at |
 
 ### B3, solid objects: built
 
@@ -655,12 +664,11 @@ A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along 
 |---|---|
 | How many points | 4 a square metre, and never more than one object may have (4 chunks, about a million). A ground of 800 m a side has 576,000; from about 1.5 km a side the wall gets thinner as the ground grows. One of 16 km has 0.36 a square metre |
 | Its look | Rows of dots, as in the editor, in the editor's red. Not seen in the game yet. The other two, columns of uneven height and an even spread, and how bright a colour the points can take, are in the test |
-| What it stops | Nothing: V walks through it, as the editor says. The ground goes on for 100 m behind it |
+| What it stops | V (the owner's word, 2026-12-31): four unseen boxes, 4 m thick and as tall as the wall, stand right behind its points. They are made as the level's ground is. The first test level was baked before this, so V walks through its walls. A bake refuses a level whose arrival is behind the wall or within 1 m of it. Not tried in the game yet (test B6) |
 
 Open:
 
 - After the test, the editor draws the wall that was chosen, from the same points. Until then it draws its own, and does not count the wall's points.
-- Whether the wall should stop V: the owner's to say. It would be four solid boxes, as the ground's.
 - A choice for each side (the owner, 2026-12-14) needs format 2 of the level file. The maker takes a look for each side already.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.
