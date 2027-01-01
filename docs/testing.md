@@ -33,7 +33,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
 | E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 300e9ef), all 4 steps |
-| E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | Steps 1 to 5 passed by EDGEweb's run on 2027-01-01 (5719eb1). Step 6, the dots' red without the Cyberspace look, was mended after it and is to be looked at again |
+| E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | **Passed by EDGEweb's runs on 2027-01-01** (5719eb1, and step 6 again at b7a81f3), all 6 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the level is not in the game yet, and needs the owner's yes and a start of the game |
@@ -192,7 +192,7 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2027-01-01.
 
 **Run by EDGEweb on 2027-01-01** (5719eb1) by script: steps 1 to 5 as expected. In step 6 the columns were light red, and the dots pink. Mended the same day: a dot's glow is three times its red, which ran over into pink there; both styles have the same red now.
 
-One finding: panning with the right button opened VS Code's own Cut, Copy and Paste menu when the button was let go. The level's page has that menu off since then. To be seen again in VS Code: step 6 with the dots, and a pan with the right button.
+One finding: panning with the right button opened VS Code's own Cut, Copy and Paste menu when the button was let go. The level's page has that menu off since then. **Looked at again by EDGEweb the same day** (b7a81f3): the dots are the same red as the columns, and a pan let go over the wall, the sky, a label or the ground opens no menu.
 
 ### B1: the first visit to a level, in the game
 
