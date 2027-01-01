@@ -424,7 +424,13 @@ test("the Blackwall is baked as points on the ground's edges, in a level with no
     assert.deepEqual([half(0).X, half(0).Y, half(0).Z, half(1).X], [30, 2, 22.5, 20]);
     l.markers[0].position = [0, 19.5, 0];
     assert.match(bakeStop(l)!, /not inside the Blackwall/);
-    assert.match(b.notes.join("\n"), /^Its Blackwall has 7,498 points, 1 chunk of 262,144\.$/m);
+    assert.match(b.notes.join("\n"), /^Its Blackwall has 3,748 points, 1 chunk of 262,144\.$/m);
+    const sizes = (mesh: GameJson) => [...JSON.stringify(mesh).matchAll(/"ParticleSize":([\d.]+)/g)].map((m) => m[1]);
+    assert.ok(sizes(of("points_0.mesh")).includes("0.2"));
+    // The other style: its own points, and their size.
+    const dots = await baked(level((x) => Object.assign(x, { boundary: { kind: "blackwall", style: "dots" }, ground: { ...x.ground, size: [60, 40] } })), root, 2);
+    assert.match(dots.notes.join("\n"), /^Its Blackwall has 7,498 points, 1 chunk of 262,144\.$/m);
+    assert.ok(sizes(JSON.parse(fs.readFileSync(path.join(dots.archive, "mod", "edgespace", "test_level", "points_0.mesh"), "utf8"))).includes("0.1"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

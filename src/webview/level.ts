@@ -13,10 +13,11 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LevelFile, LevelObject, MARKER_KINDS, MARKER_NAMES, Marker, MarkerKind, REACH, Selection, Vec3, Zip, ZipEnd, newLevel, zipLength } from "../model";
+import { allSides, drawnWidth, WALL_HEIGHT, wallPoints } from "../wall";
 import { EVEN_LIGHT, sunLight } from "../light";
 import { WARN_CHUNKS, chunkCount, countText, distanceText, drawnPoints, hashText, pointCount, rgb, sunDiameter, sunDirection } from "../points";
 import { FARTHEST, NEAREST } from "../viewState";
-import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial, wallMaterial } from "./shaders";
+import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial } from "./shaders";
 import { canMakeOut } from "../placing";
 import { readGlb } from "../glb";
 import { PointMaker, SurfacePart, loadPictures } from "../surface";
@@ -33,7 +34,6 @@ type Mode = "select" | "translate" | "rotate" | "scale";
 const HUD = { background: 0x08090d, yellow: 0xfcee0a, cyan: 0x19f3ff, line: 0x262c3d, plain: 0x23262d };
 const MARKER_COLORS: Record<MarkerKind, number> = { arrival: 0xfcee0a, exit: 0xff6b6b, waypoint: 0x19f3ff, link: 0xc792ea };
 const ZIP_COLOR = 0x7dffb0;
-const WALL_HEIGHT = 45;
 /** The sky and the sun are drawn this far from the camera, whatever the level's own dome radius. */
 const SKY_DISTANCE = 100000;
 const MARKER_HINTS: Record<MarkerKind, string> = {
@@ -158,6 +158,18 @@ let needsRender = true;
 const lineMaterials = new Set<LineMaterial>();
 const pointsCyber = pointsMaterial(true);
 const pointsPlain = pointsMaterial(false);
+/** The Blackwall's materials: one for each size of its points, in each look. */
+const wallMaterials = new Map<string, THREE.ShaderMaterial>();
+function wallMaterial(size: number): THREE.ShaderMaterial {
+  const key = `${ui.cyber} ${size}`;
+  let m = wallMaterials.get(key);
+  if (!m) {
+    wallMaterials.set(key, (m = pointsMaterial(ui.cyber, true)));
+    m.uniforms.size.value = drawnWidth(size);
+    m.uniforms.pxScale.value = pointsCyber.uniforms.pxScale.value;
+  }
+  return m;
+}
 
 let level: LevelFile = newLevel("", () => 0);
 let levelArrived = false;
@@ -185,6 +197,7 @@ function resize(): void {
   const pxScale = (h * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   pointsCyber.uniforms.pxScale.value = pxScale;
   pointsPlain.uniforms.pxScale.value = pxScale;
+  for (const m of wallMaterials.values()) m.uniforms.pxScale.value = pxScale;
   needsRender = true;
 }
 window.addEventListener("resize", resize);
@@ -240,8 +253,8 @@ function syncSky(image: string | null): void {
 
 const groundMat = groundMaterial();
 let groundKey = "";
-const wallMat = wallMaterial();
-wallMat.uniforms.height.value = WALL_HEIGHT;
+/** The Blackwall's points: what the bake puts in the game (../wall.ts). */
+let wall: { points: THREE.Points; count: number; size: number }[] = [];
 
 function lineMaterial(color: THREE.ColorRepresentation, width: number, opacity = 1): LineMaterial {
   const m = new LineMaterial({ color, linewidth: width, transparent: true, opacity });
@@ -278,6 +291,7 @@ function syncGround(): void {
   groundKey = key;
   disposeTree(groundRoot);
   groundRoot.clear();
+  wall = [];
   const [sx, sy] = g.size;
   const hx = sx / 2, hy = sy / 2;
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), groundMat);
@@ -290,25 +304,16 @@ function syncGround(): void {
   groundMat.uniforms.lines.value = g.show === "none" ? 0 : 1;
   const corners = [-hx, -hy, 0, hx, -hy, 0, hx, hy, 0, -hx, hy, 0, -hx, -hy, 0];
   if (level.boundary.kind === "blackwall") {
-    // Four walls, their pattern measured in metres along and up.
-    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-    let along = 0;
-    for (let i = 0; i < 4; i++) {
-      const ax = corners[i * 3], ay = corners[i * 3 + 1], bx = corners[i * 3 + 3], by = corners[i * 3 + 4];
-      const len = Math.hypot(bx - ax, by - ay);
-      const at = pos.length / 3;
-      pos.push(ax, ay, 0, bx, by, 0, bx, by, WALL_HEIGHT, ax, ay, WALL_HEIGHT);
-      uv.push(along, 0, along + len, 0, along + len, WALL_HEIGHT, along, WALL_HEIGHT);
-      idx.push(at, at + 1, at + 2, at, at + 2, at + 3);
-      along += len;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    geo.setIndex(idx);
-    const wall = new THREE.Mesh(geo, wallMat);
-    wall.renderOrder = 4;
-    groundRoot.add(wall);
+    wall = wallPoints(g.size, allSides(level.boundary.style)).map(({ size, count, positions, colors }) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      const points = new THREE.Points(geo, wallMaterial(size));
+      points.raycast = () => {};
+      points.renderOrder = 4;
+      groundRoot.add(points);
+      return { points, count, size };
+    });
     // Lines along its foot and its top, so it shows from any distance.
     const red = lineMaterial(0xff2a3c, 2, 0.95);
     groundRoot.add(loopLine(corners, red), loopLine(corners.map((v, i) => (i % 3 === 2 ? WALL_HEIGHT : v)), red));
@@ -552,14 +557,18 @@ let countsTimer: ReturnType<typeof setTimeout> | undefined;
 function totalPoints(): number {
   let total = 0;
   for (const o of objs.values()) total += o.count;
-  return total;
+  return total + wall.reduce((n, w) => n + w.count, 0);
+}
+/** The game's chunks they fill: the objects share theirs, and the wall's points, of another size, have their own. */
+function totalChunks(): number {
+  return chunkCount([...objs.values()].reduce((n, o) => n + o.count, 0)) + wall.reduce((n, w) => n + chunkCount(w.count), 0);
 }
 function tellCounts(): void {
   if (countsTimer) clearTimeout(countsTimer);
   countsTimer = setTimeout(() => {
     const objects: Record<string, { count: number; capped: boolean }> = {};
     for (const o of objs.values()) objects[o.id] = { count: o.count, capped: o.capped };
-    send({ type: "counts", counts: { total: totalPoints(), objects } });
+    send({ type: "counts", counts: { total: totalPoints(), chunks: totalChunks(), objects } });
   }, 150);
 }
 
@@ -1007,13 +1016,13 @@ function applyLook(): void {
   (groundMat.uniforms.fill.value as THREE.Color).set(cyber ? 0x04060a : 0x2d3139);
   groundMat.uniforms.fillAlpha.value = cyber ? 0.72 : 0.94;
   groundMat.uniforms.glow.value = cyber ? 1 : 0;
-  wallMat.uniforms.glow.value = cyber ? 1 : 0.4;
   hemi.intensity = cyber ? EVEN_LIGHT.strength : 1.25;
   for (const m of [pointsCyber, pointsPlain]) {
     (m.uniforms.tint.value as THREE.Color).set(level.look.tint);
     m.uniforms.size.value = level.look.pointSize;
   }
   for (const o of objs.values()) if (o.points) o.points.material = cyber ? pointsCyber : pointsPlain;
+  for (const w of wall) w.points.material = wallMaterial(w.size);
   showTools();
   needsRender = true;
 }
@@ -1043,8 +1052,9 @@ byId("frame").addEventListener("click", () => frameAll());
 function showStatus(): void {
   const total = totalPoints();
   const count = byId("count");
-  count.textContent = countText(total);
-  const over = chunkCount(total) > WARN_CHUNKS;
+  const chunks = totalChunks();
+  count.textContent = countText(total, chunks);
+  const over = chunks > WARN_CHUNKS;
   count.classList.toggle("warn", over);
   count.title = over ? `Past ${WARN_CHUNKS} chunks: a lot for one level. Lower the density, or show far structures as solids.` : "The level's points, and the game's chunks they fill";
   const picked = byId("picked");

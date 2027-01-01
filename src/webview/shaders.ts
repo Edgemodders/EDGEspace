@@ -64,44 +64,6 @@ export function groundMaterial(): THREE.ShaderMaterial {
   });
 }
 
-/** The Blackwall: a tall translucent red wall with a glowing dotted pattern. `uv` is in metres: along the wall, and up it. */
-export function wallMaterial(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: { height: { value: 45 }, glow: { value: 1 } },
-    vertexShader: `
-      ${LOG_VERT_PARS}
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        ${LOG_VERT}
-      }`,
-    fragmentShader: `
-      ${LOG_FRAG_PARS}
-      uniform float height, glow;
-      varying vec2 vUv;
-      void main() {
-        ${LOG_FRAG}
-        // Dots 3 m apart, each row shifted by half; far away they melt into an even glow.
-        vec2 cell = vUv / 3.0;
-        cell.x += 0.5 * floor(cell.y);
-        float d = smoothstep(0.30, 0.14, length(fract(cell) - 0.5));
-        float mpp = max(fwidth(vUv.x), fwidth(vUv.y));
-        float dots = mix(0.3, d, clamp(1.0 - mpp / 1.2, 0.0, 1.0));
-        float up = clamp(vUv.y / height, 0.0, 1.0);
-        float edge = smoothstep(0.94, 1.0, up) + smoothstep(0.05, 0.0, up);
-        vec3 red = vec3(1.0, 0.10, 0.16);
-        vec3 col = red * (0.55 + 1.3 * dots + edge) * (0.8 + 0.4 * glow);
-        float alpha = clamp(0.20 + 0.10 * (1.0 - up) + 0.62 * dots + 0.5 * edge, 0.0, 0.95);
-        gl_FragColor = vec4(col, alpha);
-        ${TO_SCREEN}
-      }`,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-}
-
 /**
  * The sky: a dome round the camera, from `horizon` up to `top`, or a picture that wraps it. The bake
  * makes the game's sky from the same sum in ../sky.ts: change both together.
@@ -195,12 +157,15 @@ export function sunMaterial(): THREE.ShaderMaterial {
 /**
  * Points: round dots `size` metres across, never under `minPx` pixels. In the cyberspace look they
  * glow (added to what is behind them) and take some of the level's tint; in the plain look they
- * are flat dots in their own colours.
+ * are flat dots in their own colours. `square`: the Blackwall's, squares in their own colour in
+ * both looks, as the game draws them.
  */
-export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
+export function pointsMaterial(cyber: boolean, square = false): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       size: { value: 0.08 },
+      square: { value: square ? 1 : 0 },
+      maxPx: { value: square ? 400 : 48 },
       pxScale: { value: 800 },
       minPx: { value: 2 },
       tint: { value: new THREE.Color(0x19f3ff) },
@@ -209,7 +174,7 @@ export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
     vertexShader: `
       ${LOG_VERT_PARS}
       attribute vec3 color;
-      uniform float size, pxScale, minPx;
+      uniform float size, pxScale, minPx, maxPx;
       varying vec3 vColor;
       varying float vFade;
       void main() {
@@ -217,7 +182,7 @@ export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
         float px = size * pxScale / max(0.001, -mv.z);
-        gl_PointSize = clamp(px, minPx, 48.0);
+        gl_PointSize = clamp(px, minPx, maxPx);
         // A point smaller than the least dot is drawn at that size and dimmed by as much, so a far
         // structure glows no brighter than a near one.
         vFade = clamp((px * px) / (minPx * minPx), 0.1, 1.0);
@@ -229,15 +194,15 @@ export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
     fragmentShader: `
       ${LOG_FRAG_PARS}
       uniform vec3 tint;
-      uniform float cyber;
+      uniform float cyber, square;
       varying vec3 vColor;
       varying float vFade;
       void main() {
-        float r = length(gl_PointCoord - 0.5) * 2.0;
+        float r = square > 0.5 ? 0.0 : length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
         ${LOG_FRAG}
         if (cyber > 0.5) {
-          vec3 col = mix(vColor, tint, 0.3) * 1.15;
+          vec3 col = square > 0.5 ? vColor / max(vColor.r, max(vColor.g, vColor.b)) : mix(vColor, tint, 0.3) * 1.15;
           gl_FragColor = vec4(col, (1.0 - r * r) * 0.8 * vFade);
         } else {
           gl_FragColor = vec4(vColor, 1.0);
@@ -246,6 +211,7 @@ export function pointsMaterial(cyber: boolean): THREE.ShaderMaterial {
       }`,
     transparent: cyber,
     depthWrite: !cyber,
-    blending: cyber ? THREE.AdditiveBlending : THREE.NormalBlending,
+    // The Blackwall's are not added up: thousands of them lie on each other from afar, and would be white.
+    blending: cyber && !square ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
 }

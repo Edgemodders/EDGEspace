@@ -5,7 +5,7 @@ import {
   BOUNDARY_KINDS, Boundary, Ground, LevelFile, LevelObject, MARKER_KINDS, MARKER_NAMES, MOTION_DEFAULTS, MOTION_KINDS, Marker, MotionKind, OBJECT_SHOWS, Selection,
   Sky, Sun, Zip, isLastArrival, zipLength,
 } from "../model";
-import { CHUNK_POINTS, MOST_OBJECT_POINTS, chunkCount, countText, distanceText } from "../points";
+import { CHUNK_POINTS, MOST_OBJECT_POINTS, WARN_CHUNKS, countText, distanceText } from "../points";
 import { PROPS_CSS } from "./style";
 import { BUTTONS_CSS, wireButtons } from "./buttons";
 
@@ -24,7 +24,7 @@ interface Show {
   item: unknown;
   level: LevelFile | null;
   error: string | null;
-  counts: { total: number; objects: Record<string, { count: number; capped: boolean }> };
+  counts: { total: number; chunks: number; objects: Record<string, { count: number; capped: boolean }> };
   models: string[];
   known: Known[];
 }
@@ -122,7 +122,7 @@ function removeButton(label: string): HTMLElement {
 const title = (s: string): string => s[0].toUpperCase() + s.slice(1);
 
 function levelSheet(level: LevelFile, s: Show): HTMLElement[] {
-  const chunks = chunkCount(s.counts.total);
+  const { total, chunks } = s.counts;
   return [
     el("h2", {}, "Level"),
     text("Name", "name", level.name),
@@ -133,8 +133,8 @@ function levelSheet(level: LevelFile, s: Show): HTMLElement[] {
     number("Point size, metres", "look.pointSize", level.look.pointSize),
     number("Points per square metre", "look.density", level.look.density, "The level's default; an object may have its own."),
     el("h3", {}, "Points"),
-    el("div", { class: "fact" }, countText(s.counts.total)),
-    hint(`The game keeps points in chunks of ${CHUNK_POINTS.toLocaleString("en-US")}. ${chunks > 8 ? "This level is past 8 chunks." : "Counted by the editor from the models it has drawn."}`),
+    el("div", { class: "fact" }, countText(total, chunks)),
+    hint(`The game keeps points in chunks of ${CHUNK_POINTS.toLocaleString("en-US")}. ${chunks > WARN_CHUNKS ? `This level is past ${WARN_CHUNKS} chunks.` : "Counted by the editor from the models it has drawn."}`),
     hint(`${level.objects.length} object(s), ${level.markers.length} marker(s), ${level.zips.length} zip line(s).`),
   ];
 }
@@ -153,7 +153,8 @@ function boundarySheet(b: Boundary): HTMLElement[] {
   return [
     el("h2", {}, "Boundary"),
     choice("At the ground's edges", "kind", b.kind, BOUNDARY_KINDS.map((k) => [k, k === "blackwall" ? "Blackwall" : "Nothing"])),
-    hint("The Blackwall is a tall red wall along all four edges of the ground. In the game it is made of points, and it stops V."),
+    hint("The Blackwall is a tall red wall of points along all four edges of the ground. It stops V."),
+    ...(b.kind === "blackwall" ? [choice("Its look", "style", b.style, [["columns", "Columns of uneven height"], ["dots", "Rows of dots"]])] : []),
   ];
 }
 

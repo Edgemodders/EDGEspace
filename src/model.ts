@@ -134,9 +134,15 @@ export type ZipEnd = "from" | "to";
 export type BoundaryKind = "blackwall" | "none";
 export const BOUNDARY_KINDS: BoundaryKind[] = ["blackwall", "none"];
 
-/** What stands at the ground's four edges. Only a look so far: no collision or game behaviour comes with it. */
+/** The Blackwall's two looks, the owner's pick of 2027-01-01 (test B6): columns of uneven height, or rows of dots. */
+export type WallStyle = "columns" | "dots";
+export const WALL_STYLES: WallStyle[] = ["columns", "dots"];
+
+/** What stands at the ground's four edges. */
 export interface Boundary {
   kind: BoundaryKind;
+  /** How the Blackwall looks. Kept while there is none. */
+  style: WallStyle;
 }
 
 export type PartKind = "level" | "ground" | "boundary" | "sky" | "sun" | "object" | "marker" | "zip";
@@ -194,7 +200,7 @@ export function newId(taken: Iterable<string>, prefix: string, rand: Rand = Math
 }
 
 export const DEFAULT_GROUND: Ground = { size: [2000, 2000], show: "points", spacing: 50, color: "#19f3ff" };
-export const DEFAULT_BOUNDARY: Boundary = { kind: "blackwall" };
+export const DEFAULT_BOUNDARY: Boundary = { kind: "blackwall", style: "columns" };
 export const DEFAULT_LOOK: Look = { tint: "#19f3ff", pointSize: 0.08, density: 40 };
 export const DEFAULT_SKY: Sky = { top: "#02030a", horizon: "#0a2238", radius: 4000 };
 export const DEFAULT_SUN: Sun = { shown: true, azimuth: 135, elevation: 8, size: 6, color: "#ff5a3c", strength: 1 };
@@ -372,7 +378,8 @@ export function parseLevel(text: string): { level?: LevelFile; error?: string } 
       spacing: above(num(g.spacing, "ground.spacing", DEFAULT_GROUND.spacing), 0, "ground.spacing"),
       color: color(g.color, "ground.color", DEFAULT_GROUND.color),
     };
-    const boundary: Boundary = { kind: oneOf(part(r.boundary, "boundary").kind, BOUNDARY_KINDS, "boundary.kind", DEFAULT_BOUNDARY.kind) };
+    const edge = part(r.boundary, "boundary");
+    const boundary: Boundary = { kind: oneOf(edge.kind, BOUNDARY_KINDS, "boundary.kind", DEFAULT_BOUNDARY.kind), style: oneOf(edge.style, WALL_STYLES, "boundary.style", DEFAULT_BOUNDARY.style) };
     const l = part(r.look, "look");
     const look: Look = {
       tint: color(l.tint, "look.tint", DEFAULT_LOOK.tint),

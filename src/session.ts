@@ -22,6 +22,8 @@ const MOST_PICTURE = 24 * 1024 * 1024;
 /** How many points the page drew for the level: the total, and each object's. */
 export interface Counts {
   total: number;
+  /** The game's chunks they fill. */
+  chunks: number;
   objects: Record<string, { count: number; capped: boolean }>;
 }
 
@@ -58,7 +60,7 @@ export class LevelSession {
   /** Where the middle of the editor's view meets the ground, and the way the camera faces along it. */
   centre: Vec3 = [0, 0, 0];
   ahead: [number, number] = [0, 1];
-  counts: Counts = { total: 0, objects: {} };
+  counts: Counts = { total: 0, chunks: 0, objects: {} };
   private ready = false;
   private readonly sentModels = new Map<string, string>();
   /** Each model file's box, read when a model is placed, and again when the file changes. */

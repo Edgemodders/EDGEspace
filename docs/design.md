@@ -118,7 +118,7 @@ One file per level, `<name>.edgespace.json`, format 1. Models sit beside it in `
 |---|---|
 | The level | `format`, `id` (stable, used by doors, links and quests), `name`, `notes`, and `spot` (where its middle stands in the game's world, metres: the bake sets it, none before the first bake) |
 | `ground` | `size` [x, y] in metres, `show` (`points`, `none`), `spacing` of its grid lines, `color`. Always walkable. Minimal by intent: a grid of sparse lines (the owner, 2026-12-13) |
-| `boundary` | `kind` (`blackwall`, `none`): what stands at the ground's four edges |
+| `boundary` | `kind` (`blackwall`, `none`): what stands at the ground's four edges. `style` (`columns`, `dots`; columns when the file has none): the Blackwall's look |
 | `look` | `tint`, `pointSize`, `density` (points per square metre, the level's default) |
 | `sky` | `top` and `horizon` colours, an optional `image`, `radius` |
 | `sun` | `shown`, `azimuth`, `elevation` (degrees), `size`, `color`, `strength` |
@@ -275,7 +275,7 @@ Choices the design above left open. Each is small and can change.
 | An object's points | Its surface in the level (its model's area times its scale squared) times the density, at most 4 chunks (1,048,576). Seeded by its id, so they are the same each time |
 | The ground | Drawn as lines by its material, not as points, and not counted. `show` keeps the file's words: `points` shows the grid, `none` hides it |
 | The sky's `radius` | Kept in the file for the game. The editor draws the sky and the sun round the camera |
-| The boundary | The editor's Blackwall is a 45 m wall of its own drawing, not the game's entity |
+| The boundary | The editor's Blackwall is 45 m tall and ours, not the game's entity. Since 2027-01-01 it is drawn from the points the bake puts in the game |
 | On disk | A level has a folder of its own: `<name>/<name>.edgespace.json` with `models/` beside it. In a project that is `source/raw/edgespace/<name>/`; on the Desk and in the Library the same path inside an item folder `<name>.edgespace.asset` with an `asset.json` of kind `edgespace` |
 | The Desk | `%LOCALAPPDATA%\EDGEspace\desk` |
 | The project | REDcode's open project when REDcode is installed and has one; else the project round the level in front; else the open folder's. REDcode is not needed |
@@ -611,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its first test found columns best, and all points too small ([Tests](testing.html)). Since then it is solid and its points are larger: both right in the game on 2026-12-31 (test B6), and the look is the owner's to pick |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, right in the game that evening (test B6, in its second form: solid, with larger points). **The owner picked two looks on 2027-01-01**, and a level names the one it has. Open: whether its glyphs can scramble |
 
 ### B3, solid objects: built
 
@@ -656,20 +656,21 @@ Checked on 2026-12-31, outside the game:
 
 The game's V does the same (test B4, 2026-12-31), and also slides, crouches, jumps and climbs on them.
 
-### B5, the Blackwall: built, its look not chosen
+### B5, the Blackwall: built, in two styles
 
 A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along all four edges of its ground (`src/wall.ts`).
 
 | Part | How it is |
 |---|---|
-| How many points | A column's points stand about as far apart as they are wide, 2.5 a metre: 120,000 for a ground of 800 m a side. Never more than one object may have (4 chunks, about a million): from about 7 km a side the columns get thinner as the ground grows |
-| How large they are | The material's `ParticleSize`. The clouds the bake copies have 0.009, and a wall of those cannot be seen from 400 m (test B5); the game's own Blackwall has 0.2. The wall has 0.1 until a look is picked. A chunk has one size, so the wall has chunks of its own |
-| Its look | Columns of uneven height, 3 m apart, with a line along the foot and the top: the best of the four in test B5. In the editor's red, 3 times as bright. The editor still draws rows of dots |
+| How many points | By their size: larger ones stand farther apart. For a ground of 800 m a side, 60,000 in columns and 120,000 in dots. Never more than one object may have (4 chunks, about a million): a very wide ground gets a thinner wall |
+| How large they are | The material's `ParticleSize`. The clouds the bake copies have 0.009, and a wall of those cannot be seen from 400 m (test B5); the game's own Blackwall has 0.2. Columns have 0.2 and dots 0.1. The game draws a point about twice that wide, 0.4 m for the columns' (B6's pictures). A chunk has one size, so the wall has chunks of its own |
+| Its look | The owner's pick of 2027-01-01, sides 3 and 4 of test B6 (`WALLS` in `src/wall.ts`): **columns** of uneven height, 3 m apart, or **rows of dots**, each with a line along the foot and the top. The author picks one in Properties, on the Boundary; columns without a pick |
+| In the editor | The same points, as squares as wide as the game draws them, and counted with the level's. They are not added up as the objects' points are: from afar they would be white |
 | What it stops | V (the owner's word, 2026-12-31): four unseen boxes, 4 m thick and as tall as the wall, stand right behind its points. They are made as the level's ground is. The first test level was baked before this, so V walks through its walls. A bake refuses a level whose arrival is behind the wall or within 1 m of it. V stops at the points on every side, in a corner and jumping off a crate (test B6, 2026-12-31) |
 
 Open:
 
-- After the test, the editor draws the wall that was chosen, from the same points. Until then it draws its own, and does not count the wall's points.
+- The owner's wish (2027-01-01): the small glyphs of the wall change, as if they scramble and unscramble. The clouds' points do not: plain squares that stand still. Read from the game's files that day, not tried: the material a level's solids have, `television_ad.mt`, plays a picture as up to 32 frames (`TilesWidth`, `TilesHeight`, `PlaySpeed`). A wall of small panes with a picture of our own glyphs, another in each frame, would change by itself.
 - A choice for each side (the owner, 2026-12-14) needs format 2 of the level file. The maker takes a look for each side already.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

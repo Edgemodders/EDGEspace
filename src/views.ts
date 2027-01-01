@@ -140,7 +140,7 @@ export class LevelView implements vscode.TreeDataProvider<LevelNode> {
       item.command = selectCommand({ kind: node.part as PartKind, id: "" });
       if (node.part === "level") item.description = level.id;
       if (node.part === "ground") item.description = `${level.ground.size[0]} x ${level.ground.size[1]} m${level.ground.show === "none" ? ", not shown" : ""}`;
-      if (node.part === "boundary") item.description = level.boundary.kind === "blackwall" ? "Blackwall" : "Nothing";
+      if (node.part === "boundary") item.description = level.boundary.kind === "blackwall" ? `Blackwall, ${level.boundary.style}` : "Nothing";
       if (node.part === "sky") item.description = level.sky.image ? path.basename(level.sky.image) : undefined;
       if (node.part === "sun") item.description = !level.sun.shown ? "not shown" : level.sun.elevation < 0 ? `${-level.sun.elevation}° below the horizon` : `${level.sun.elevation}° up`;
       return item;

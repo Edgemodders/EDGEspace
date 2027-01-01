@@ -14,7 +14,7 @@
 //   first.png   the view a level opens in the first time
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -44,6 +44,8 @@ const browser = [
 if (!browser) throw new Error("Chrome or Edge not found.");
 
 const level = JSON.parse(fs.readFileSync(levelFile, "utf8"));
+// What the extension fills in when it reads a level (parseLevel in src/model.ts).
+level.boundary = { kind: "blackwall", style: "columns", ...level.boundary };
 const models = {};
 for (const o of level.objects ?? []) {
   if (!o.model || models[o.model]) continue;
@@ -229,50 +231,62 @@ const profile = path.join(env.TEMP ?? out, "edgespace-preview-chrome");
 
 const flags = [
   "--headless=new", "--hide-scrollbars", "--no-first-run", "--disable-gpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
-  "--allow-file-access-from-files", `--user-data-dir=${profile}`, "--window-size=1600,900", "--force-device-scale-factor=1", "--virtual-time-budget=20000",
+  "--allow-file-access-from-files", `--user-data-dir=${profile}`, "--window-size=1600,900", "--force-device-scale-factor=1",
 ];
 
-if (process.argv.includes("--check")) {
-  // The page after its clicks and keys; the answers are in its <pre id="check">.
-  // In real time, over the browser's own debugging port (this PC only, a port of its own choice): with simulated time
-  // (--virtual-time-budget) the sample level's page never ended on 2026-12-31, with the game running beside it.
-  const live = flags.filter((f) => !f.startsWith("--virtual-time-budget"));
-  // The pages side by side, each browser with a profile of its own.
-  const answer = async (query, name) => {
-    const own = live.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
-    const child = spawn(browser, [...own, "--remote-debugging-port=0", `${pathToFileURL(page).href}?${query}`], { stdio: ["ignore", "ignore", "pipe"] });
-    const end = Date.now() + 60000, late = () => new Error(`The page did not finish its checks (${name}) in a minute.`);
-    const wait = () => new Promise((r) => setTimeout(r, 200));
-    try {
-      let said = "";
-      child.stderr.on("data", (d) => (said += d));
-      let host;
-      while (!(host = /ws:\/\/([^/\s]+)\//.exec(said)?.[1])) {
-        if (Date.now() > end || child.exitCode !== null) throw late();
-        await wait();
-      }
-      let target;
-      while (!(target = (await (await fetch(`http://${host}/json`)).json()).find((t) => t.type === "page"))) {
-        if (Date.now() > end) throw late();
-        await wait();
-      }
-      const socket = new WebSocket(target.webSocketDebuggerUrl);
-      await new Promise((done, failed) => ((socket.onopen = done), (socket.onerror = () => failed(late()))));
-      const text = () => new Promise((done) => {
-        socket.onmessage = (m) => done(JSON.parse(m.data).result?.result?.value);
-        socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: 'document.getElementById("check")?.textContent', returnByValue: true } }));
-        setTimeout(done, 5000);
-      });
-      for (;;) {
-        const found = await text();
-        if (found) return JSON.parse(found);
-        if (Date.now() > end) throw late();
-        await wait();
-      }
-    } finally {
-      child.kill();
+// In real time, over the browser's own debugging port (this PC only, a port of its own choice): with simulated time
+// (--virtual-time-budget) the sample level's page never ended on 2026-12-31, with the game running beside it.
+// The pages side by side, each browser with a profile of its own. `read(page)` gives the answer, or nothing while there is none.
+async function inBrowser(query, name, what, read) {
+  const own = flags.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
+  const child = spawn(browser, [...own, "--remote-debugging-port=0", `${pathToFileURL(page).href}?${query}`], { stdio: ["ignore", "ignore", "pipe"] });
+  const end = Date.now() + 60000, late = () => new Error(`The page did not finish ${what} (${name}) in a minute.`);
+  const wait = (ms = 200) => new Promise((r) => setTimeout(r, ms));
+  try {
+    let said = "";
+    child.stderr.on("data", (d) => (said += d));
+    let host;
+    while (!(host = /ws:\/\/([^/\s]+)\//.exec(said)?.[1])) {
+      if (Date.now() > end || child.exitCode !== null) throw late();
+      await wait();
     }
-  };
+    let target;
+    while (!(target = (await (await fetch(`http://${host}/json`)).json()).find((t) => t.type === "page"))) {
+      if (Date.now() > end) throw late();
+      await wait();
+    }
+    const socket = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((done, failed) => ((socket.onopen = done), (socket.onerror = () => failed(late()))));
+    const answers = new Map();
+    let next = 1;
+    socket.onmessage = (m) => {
+      const { id, result } = JSON.parse(m.data);
+      answers.get(id)?.(result);
+      answers.delete(id);
+    };
+    const send = (method, params) => new Promise((done) => {
+      answers.set(next, done);
+      socket.send(JSON.stringify({ id: next++, method, params }));
+      setTimeout(done, 20000);
+    });
+    const value = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true }))?.result?.value;
+    for (;;) {
+      const found = await read({ send, value, wait });
+      if (found) return found;
+      if (Date.now() > end) throw late();
+      await wait();
+    }
+  } finally {
+    child.kill();
+  }
+}
+
+// --check: the page after its clicks and keys; the answers are in its <pre id="check">.
+if (process.argv.includes("--check")) {
+  const answer = (query, name) => inBrowser(query, name, "its checks", async ({ value }) => {
+    const text = await value('document.getElementById("check")?.textContent');
+    return text && JSON.parse(text);
+  });
   const [results, ring, low] = await Promise.all([answer("shot=cyber&check", "check"), answer("shot=ring&turn", "turn"), answer("shot=low&turn", "low")]);
   const expected = {
     "click the citadel": [{ type: "select", selection: { kind: "object", id: "obj_citadel" } }],
@@ -313,19 +327,22 @@ if (process.argv.includes("--check")) {
   process.exit(failed ? 1 : 0);
 }
 
-// The pictures are drawn side by side, each browser with a profile of its own.
+// The pictures, side by side, each taken once the models are read, their points are made and two seconds have passed.
 await Promise.all(Object.keys(shots).map(async (name) => {
   const target = path.join(out, `${name}.png`);
   fs.rmSync(target, { force: true });
-  try {
-    // Software WebGL, so it draws the same on any PC; the time budget lets the models load and
-    // their points be made before the picture is taken.
-    const own = flags.map((f) => (f.startsWith("--user-data-dir=") ? `${f}-${name}` : f));
-    await new Promise((done, failed) => execFile(browser, [...own, `--screenshot=${target}`, `${pathToFileURL(page).href}?shot=${name}`], { timeout: 180000 }, (e) => (e ? failed(e) : done())));
-  } catch (e) {
-    // Chrome may answer with an error code and still have written the picture.
-    if (!fs.existsSync(target)) throw e;
-  }
-  if (!fs.existsSync(target)) throw new Error(`No picture was written: ${target}`);
+  const { data, errors } = await inBrowser(`shot=${name}`, name, "its picture", async ({ send, value, wait }) => {
+    const ready = 'window.previewLog?.some((m) => m.type === "counts") && document.getElementById("work").innerText.trim() === ""';
+    if (!(await value(ready))) return undefined;
+    await wait(2000);
+    if (!(await value(ready))) return undefined;
+    const shot = await send("Page.captureScreenshot", { format: "png" });
+    return shot?.data && { data: shot.data, errors: JSON.parse((await value("JSON.stringify(window.pageErrors)")) ?? "[]") };
+  });
+  fs.writeFileSync(target, Buffer.from(data, "base64"));
   console.log(`Wrote ${target}`);
+  if (errors.length) {
+    console.error(`Errors in the page (${name}): ${errors.join("; ")}`);
+    process.exitCode = 1;
+  }
 }));

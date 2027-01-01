@@ -1,7 +1,7 @@
 // The Blackwall at a level's edges, as points: the game's own does not show outside its scene, so
 // ours is a cloud (docs/design.md, B5). Each side can have a look of its own. Pure.
 import { MOST_OBJECT_POINTS, hashText, seeded } from "./points";
-import type { Vec2, Vec3 } from "./model";
+import type { Vec2, Vec3, WallStyle } from "./model";
 
 /** How tall it is, metres. The editor's is too. */
 export const WALL_HEIGHT = 45;
@@ -16,10 +16,9 @@ const STEP = 3;
 /** A dot's radius, metres. */
 const DOT = 0.6;
 
-/** `dots`: rows of round spots, each row shifted by half, as in the editor. `columns`: lines of uneven height. `even`: the same everywhere. */
-export type WallPattern = "dots" | "columns" | "even";
 export interface WallSide {
-  pattern: WallPattern;
+  /** `columns`: lines of uneven height. `dots`: rows of round spots, each row shifted by half. */
+  pattern: WallStyle;
   /** Times the colour. */
   glow: number;
   /** How large its points are, as the material's `ParticleSize`. Larger ones stand farther apart. */
@@ -28,10 +27,14 @@ export interface WallSide {
 /** How thick the solid behind it is, metres. */
 const THICK = 4;
 
-/** What Bake Level makes, until the owner has picked a look (test B6). */
-export const WALL: WallSide = { pattern: "columns", glow: 3, size: 0.1 };
+/** The two looks, as test B6 showed them on its sides 3 and 4. */
+export const WALLS: Record<WallStyle, WallSide> = { columns: { pattern: "columns", glow: 1.5, size: 0.2 }, dots: { pattern: "dots", glow: 3, size: 0.1 } };
+/** How wide the game draws a point, metres, for its `size` (from test B6's pictures). */
+export const drawnWidth = (size: number): number => 2 * size;
 /** The sides in order: +Y, +X, -Y, -X. */
 export type WallSides = [WallSide, WallSide, WallSide, WallSide];
+/** The same look on all four. */
+export const allSides = (style: WallStyle): WallSides => [WALLS[style], WALLS[style], WALLS[style], WALLS[style]];
 
 /** The points of the sides that have points of one size. */
 export interface WallPoints {
@@ -62,7 +65,7 @@ export function wallBoxes([sx, sy]: Vec2, most: number): WallBox[] {
 }
 
 /** The wall round a ground of this size, a cloud for each size of point. The same ground gives the same points. */
-export function wallPoints([sx, sy]: Vec2, sides: WallSides = [WALL, WALL, WALL, WALL]): WallPoints[] {
+export function wallPoints([sx, sy]: Vec2, sides: WallSides): WallPoints[] {
   const lengths = [sx, sy, sx, sy], random = seeded(hashText(`wall ${sx} ${sy}`));
   // In a column, points stand four times their `size` apart, little more than their width in the game.
   const wanted = sides.map(({ size }, i) => lengths[i] * WALL_HEIGHT * Math.min(DENSITY, 1 / (4 * size * STEP)));
@@ -88,7 +91,7 @@ export function wallPoints([sx, sy]: Vec2, sides: WallSides = [WALL, WALL, WALL,
           while (column < columns - 1 && place > before + tall[column]) before += tall[column++];
           along = (column + 0.5) * STEP + 0.12 * (random() - 0.5);
           up = Math.min(tall[column], Math.max(0, place - before)) * WALL_HEIGHT;
-        } else if (look.pattern === "dots") {
+        } else {
           const row = Math.floor(up / STEP), m = Math.floor(along / STEP), a = random() * 2 * Math.PI, r = DOT * Math.sqrt(random());
           along = (m + (row % 2 ? 0.75 : 0.25)) * STEP + r * Math.cos(a);
           up = (row + 0.5) * STEP + r * Math.sin(a);

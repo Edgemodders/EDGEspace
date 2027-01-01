@@ -5,7 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { slug, type LevelFile, type LevelObject, type Marker, type Vec3 } from "../model";
 import { WARN_CHUNKS, countText } from "../points";
-import { wallBoxes, wallPoints, type WallSides } from "../wall";
+import { allSides, wallBoxes, wallPoints, type WallSides } from "../wall";
 import type { PictureFile, Pixels } from "../surface";
 import { CLOUD_SOURCES, CloudPacker, modelSurface, objectPoints } from "./cloud";
 import { levelFolder, type GameJson } from "./files";
@@ -32,7 +32,7 @@ export interface BakeInput {
   call: BridgeCall;
   /** An empty folder made for this bake; the caller removes it. */
   work: string;
-  /** The Blackwall's look on each side, for a test level; else Bake Level's own. */
+  /** The Blackwall's look on each side, for a test level; else the level's own style. */
   wall?: WallSides;
   decode?: (file: PictureFile) => Promise<Pixels>;
   /** What is being done now, a few words. */
@@ -225,7 +225,7 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
     const own = packer.points;
     if (level.boundary.kind === "blackwall") {
       say("the Blackwall");
-      for (const w of wallPoints(level.ground.size, input.wall)) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);
+      for (const w of wallPoints(level.ground.size, input.wall ?? allSides(level.boundary.style))) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);
     }
     for (const f of packer.end()) await write(f);
     // Every place is in the points already, so the clouds stand at the level's own middle.

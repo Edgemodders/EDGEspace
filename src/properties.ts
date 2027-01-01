@@ -39,7 +39,7 @@ export class PropertiesView implements vscode.WebviewViewProvider {
       item: s && selection ? findItem(s.level, selection) ?? null : null,
       level: s?.level ?? null,
       error: s?.error ?? null,
-      counts: s?.counts ?? { total: 0, objects: {} },
+      counts: s?.counts ?? { total: 0, chunks: 0, objects: {} },
       models: s?.file ? modelFiles(s.file) : [],
       known: s ? s.known().map((k) => ({ id: k.id, name: k.name, markers: k.markers })) : [],
     });

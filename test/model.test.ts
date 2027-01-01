@@ -112,8 +112,10 @@ test("the boundary is a blackwall unless the file says none", () => {
   assert.equal(parsed('{ "format": 1, "boundary": { "kind": "none" } }').boundary.kind, "none");
   assert.equal(parsed('{ "format": 1, "boundary": {} }').boundary.kind, "blackwall");
   const level = patchItem(newLevel("B", counter()), { kind: "boundary", id: "" }, { kind: "none" });
-  assert.equal(level.boundary.kind, "none");
-  assert.deepEqual(findItem(level, { kind: "boundary", id: "" }), { kind: "none" });
+  assert.deepEqual(findItem(level, { kind: "boundary", id: "" }), { kind: "none", style: "columns" });
+  // Its look: columns unless the file says dots.
+  assert.equal(parsed('{ "format": 1, "boundary": { "style": "dots" } }').boundary.style, "dots");
+  assert.match(errorOf((r) => (r.boundary.style = "bricks")), /boundary\.style "bricks" is not one of columns, dots/);
   assert.equal(itemName(level, { kind: "boundary", id: "" }), "Boundary");
 });
 

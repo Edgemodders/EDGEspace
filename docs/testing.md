@@ -13,7 +13,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | `npm run typecheck` | The extension's types, and the editor's pages' (`tsconfig.webview.json`) |
 | `npm run build` | The extension's bundle, and the two pages in `dist/webview/` |
 | `npm test` | 118 unit tests in `test/`: the level file (reading, faults that name their field, ids, edits, zip lines, the boundary), the bake (a model's points, a model as a solid, the floor, sky and sun, the ground, the spots, the sector, the files in a project), the point counts, the kept views, the Desk, the Library and a project's levels on a scratch folder, the docs link and every pack's `pack.json` |
-| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. `--look x,y,z,tx,ty,tz` takes one more, `look.png`, from a place to a place. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and puts a model in and out of sight, and says what the page sent for each (about 8 s, in real time since 2026-12-31: with the browser's simulated time the sample level's page never ended that day). It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
+| `node tools/preview/preview.mjs` | Not part of `npm test`. Draws the level editor's page in headless Chrome or Edge with the sample level, and saves `cyber.png`, `plain.png`, `high.png` and `first.png` (the view a level opens in the first time) in `tools/preview/out/`. `--look x,y,z,tx,ty,tz` takes one more, `look.png`, from a place to a place. With `--check` it makes a few clicks and keys, turns the wheel over a label, pulls the Rotate ring by four angles from two heights, slides the view down to the ground, and puts a model in and out of sight, and says what the page sent for each (about 8 s). Both run in real time, the pictures since 2027-01-01: with the browser's simulated time they took minutes beside the running game. It uses Playwright's headless shell when that is on the PC: Chrome and Edge took 17 to 19 s only to start on 2026-12-24. Run `npm run build` first |
 | `node tools/bake/check-cloud.mjs --bridge <REDbridge.exe> --game <the game> --out <a new folder>` | Not part of `npm test`: it needs the game and REDbridge. Packs three test objects, turned and placed, into the game's own cloud files and reads them back point for point (about 30 to 40 s). It only reads the game, and refuses a folder that exists or is in the repo. Passed on 2026-12-29: 1,066,716 points in 5 chunks and 2 entities |
 | `node tools/bake/check-look.mjs` with the same three arguments | The same for a level's floor, sky, sun and darkness (5 to 25 s): every corner where it was made, every piece in its own colour, the environment dark. It can run beside the one above, each with its own new folder. Passed on 2026-12-26 |
 | `node tools/bake/check-level.mjs` with the same three arguments | A whole level (about 17 s): bakes it into a scratch project, packs that, and follows every file from ArchiveXL's file to the textures. Then a second bake, a second level, and both taken out. Passed on 2026-12-30: 22 files, none missing, two objects in one chunk and two solids, each where the level has it |
@@ -33,6 +33,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
 | E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 300e9ef), all 4 steps |
+| E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | Not run yet. Built on 2027-01-01 |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
@@ -176,6 +177,17 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-31.
 One finding: the second box stood half hidden behind the first. The view looked at the box's middle, so the place on the ground under the middle of the view, where a new model goes, was behind it. Mended the same evening: the view looks at a small model's foot. Checked in the page (`preview.mjs --check`): a new model's place is then exactly where the last one stands, and it steps to the right from there, as the unit tests have it.
 
 **Run again by EDGEweb on 2027-01-01** (d0c916e): all four steps as expected, and the second box stands to the right of the first, both in full view. The Desk's row counts the objects in the saved file, so it says 0 until the level is saved.
+
+### E7: the Blackwall's two styles
+
+Needs: a scratch Desk. No project, no game, no REDcode. Built on 2027-01-01.
+
+1. In the Desk view, click **New Level** and make `Two Walls`. In the Level view, click **Boundary**: its row says `Blackwall, columns`, and Properties has **Its look** on `Columns of uneven height`.
+2. Scroll out, then go near one edge, so the wall fills the view. Look: is it red, in columns of squares of uneven height, with a line along its foot and its top?
+3. Set **Its look** to `Rows of dots`. The wall changes at once, the row in the Level view says `Blackwall, dots`, and the status strip counts twice as many points: 300,000 in place of 150,000.
+4. Press Ctrl+Z: columns again. Press Ctrl+Y: dots again. Save, close the tab and open the level: dots.
+5. Set **At the ground's edges** to `Nothing`. The wall goes, **Its look** goes from Properties, and the status strip says 0 points. Set it back to `Blackwall`: the dots are there again.
+6. Switch **Cyberspace look** off. Look: does the wall still show red?
 
 ### B1: the first visit to a level, in the game
 
