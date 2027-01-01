@@ -201,11 +201,13 @@ export function pointsMaterial(cyber: boolean, square = false): THREE.ShaderMate
         float r = square > 0.5 ? 0.0 : length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
         ${LOG_FRAG}
+        // How bright the wall glows is the game's matter: past 1 a red would turn pink here.
+        vec3 own = square > 0.5 ? vColor / max(vColor.r, max(vColor.g, vColor.b)) : vColor;
         if (cyber > 0.5) {
-          vec3 col = square > 0.5 ? vColor / max(vColor.r, max(vColor.g, vColor.b)) : mix(vColor, tint, 0.3) * 1.15;
+          vec3 col = square > 0.5 ? own : mix(vColor, tint, 0.3) * 1.15;
           gl_FragColor = vec4(col, (1.0 - r * r) * 0.8 * vFade);
         } else {
-          gl_FragColor = vec4(vColor, 1.0);
+          gl_FragColor = vec4(own, 1.0);
         }
         ${TO_SCREEN}
       }`,

@@ -1092,7 +1092,10 @@ overlay.addEventListener(
   },
   { passive: false },
 );
-canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+// The right button pans: no menu when it is let go, whatever lies under the pointer then. The
+// page has no text to cut or paste, so VS Code's own menu for a page is off too.
+window.addEventListener("contextmenu", (e) => e.preventDefault(), true);
+document.body.dataset.vscodeContext = JSON.stringify({ preventDefaultContextMenuItems: true });
 canvas.addEventListener("pointerdown", (e) => {
   kindsMenu.hidden = true;
   canvas.focus();

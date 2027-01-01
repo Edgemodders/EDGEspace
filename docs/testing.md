@@ -33,7 +33,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
 | E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 300e9ef), all 4 steps |
-| E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | Not run yet. Built on 2027-01-01 |
+| E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | Steps 1 to 5 passed by EDGEweb's run on 2027-01-01 (5719eb1). Step 6, the dots' red without the Cyberspace look, was mended after it and is to be looked at again |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the level is not in the game yet, and needs the owner's yes and a start of the game |
@@ -41,7 +41,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
 | B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | **Run by EDGEweb on 2026-12-31: found.** All 9 steps. Columns look best, and from 400 m no side reads as a wall: the points are too small. B6 has larger ones |
-| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Open: 3, 4 and 11 to 14, no saves in a level. The app 0.1.1 and the level are in the game since that evening; the owner said yes on 2027-01-01, to new saves only. **The look is picked** (2027-01-01): sides 3 and 4, as two styles |
+| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Steps 3 and 4 passed by its run on 2027-01-01. Open: 11 to 14, no autosaves in a level, and saves again after it. The app 0.1.1 and the level are in the game since that evening; the owner said yes on 2027-01-01, to new saves only. **The look is picked** (2027-01-01): sides 3 and 4, as two styles |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -189,6 +189,10 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2027-01-01.
 4. Press Ctrl+Z: columns again. Press Ctrl+Y: dots again. Save, close the tab and open the level: dots.
 5. Set **At the ground's edges** to `Nothing`. The wall goes, **Its look** goes from Properties, and the status strip says 0 points. Set it back to `Blackwall`: the dots are there again.
 6. Switch **Cyberspace look** off. Look: does the wall still show red?
+
+**Run by EDGEweb on 2027-01-01** (5719eb1) by script: steps 1 to 5 as expected. In step 6 the columns were light red, and the dots pink. Mended the same day: a dot's glow is three times its red, which ran over into pink there; both styles have the same red now.
+
+One finding: panning with the right button opened VS Code's own Cut, Copy and Paste menu when the button was let go. The level's page has that menu off since then. To be seen again in VS Code: step 6 with the dots, and a pan with the right button.
 
 ### B1: the first visit to a level, in the game
 
@@ -469,7 +473,9 @@ Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
 
 **The look, picked by the owner on 2027-01-01** (from the pictures, through EDGEweb): sides 1, 2 and 3 look the same there; keep side 3 (columns) and side 4 (rows of dots) as optional styles. The owner would also like the small glyphs of the wall to change, as if they scramble and unscramble. They do not: the points are plain squares that stand still.
 
-Open: steps 3, 4 and 11 to 14. The owner said yes to them on 2027-01-01, to new saves only. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck on 2026-12-31).
+**Steps 3 and 4 passed by EDGEweb's run on 2027-01-01** (the app 0.1.1, V in the level from 12:03): the window has the line about saves and the game says its saving is locked. The quick save key gives "You can't save right now.", and **Save Game** the same words, with no list. No save was written.
+
+Open: steps 11 to 14. The owner said yes to them on 2027-01-01, to new saves only. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck on 2026-12-31).
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 
