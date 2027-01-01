@@ -611,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its first test found columns best, and all points too small ([Tests](testing.html)). Since then it is solid and its points are larger: test B6 |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, its look not chosen. Its first test found columns best, and all points too small ([Tests](testing.html)). Since then it is solid and its points are larger: both right in the game on 2026-12-31 (test B6), and the look is the owner's to pick |
 
 ### B3, solid objects: built
 
@@ -665,7 +665,7 @@ A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along 
 | How many points | A column's points stand about as far apart as they are wide, 2.5 a metre: 120,000 for a ground of 800 m a side. Never more than one object may have (4 chunks, about a million): from about 7 km a side the columns get thinner as the ground grows |
 | How large they are | The material's `ParticleSize`. The clouds the bake copies have 0.009, and a wall of those cannot be seen from 400 m (test B5); the game's own Blackwall has 0.2. The wall has 0.1 until a look is picked. A chunk has one size, so the wall has chunks of its own |
 | Its look | Columns of uneven height, 3 m apart, with a line along the foot and the top: the best of the four in test B5. In the editor's red, 3 times as bright. The editor still draws rows of dots |
-| What it stops | V (the owner's word, 2026-12-31): four unseen boxes, 4 m thick and as tall as the wall, stand right behind its points. They are made as the level's ground is. The first test level was baked before this, so V walks through its walls. A bake refuses a level whose arrival is behind the wall or within 1 m of it. Not tried in the game yet (test B6) |
+| What it stops | V (the owner's word, 2026-12-31): four unseen boxes, 4 m thick and as tall as the wall, stand right behind its points. They are made as the level's ground is. The first test level was baked before this, so V walks through its walls. A bake refuses a level whose arrival is behind the wall or within 1 m of it. V stops at the points on every side, in a corner and jumping off a crate (test B6, 2026-12-31) |
 
 Open:
 

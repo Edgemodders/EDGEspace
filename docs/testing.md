@@ -39,7 +39,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
 | B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | **Run by EDGEweb on 2026-12-31: found.** All 9 steps. Columns look best, and from 400 m no side reads as a wall: the points are too small. B6 has larger ones |
-| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Built** on 2026-12-31. Waits for the owner's yes to put both in the game |
+| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Open: 3, 4 and 11 to 14, no saves in a level, which need the app 0.1.1 in the game |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -403,7 +403,7 @@ The level's middle is at -10500, -7000, 3000 in the world. The crates are 380 m 
 
 ### B6: the solid Blackwall and its second looks, and no saves in a level, in the game
 
-EDGEspace for REDnode **0.1.1** and the third build of the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`): the level of B5 with solid walls and larger points. Built on 2026-12-31. Not run yet. (A second build, solid with B5's looks, was never in the game.)
+EDGEspace for REDnode **0.1.1** and the third build of the level Blackwall (`tools/bake/make-test-level.mjs --level blackwall`): the level of B5 with solid walls and larger points. Built on 2026-12-31. Half of it run that evening (below); steps 3, 4 and 11 to 14 are open. (A second build, solid with B5's looks, was never in the game.)
 
 | Side | Where, from the arrival | Its points |
 |---|---|---|
@@ -434,6 +434,19 @@ Before: load a save, stand V on a street in Night City, out of any vehicle and o
 If the game still makes an autosave in step 11, write when, and what the window said then: the lock is there (step 3 shows it) but does not reach autosaves.
 
 Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
+
+**Run by EDGEweb on 2026-12-31** (20:14 to 20:24), the level swapped into the running game, with the app 0.1.0. So step 2's line about saves could not show yet.
+
+| Steps | What showed |
+|---|---|
+| 1, 2 | As expected |
+| 5 | Every side reads as a wall from 400 m, whole from corner to corner. Side 1 is the brightest and the most broken; 2 and 3 are solid rows of columns, like a skyline; 4 is a grid of dots |
+| 6 | Side 1: thin glowing columns. Side 2: the same, slightly thicker and more dotted. Side 3: separate square dashes. Side 4: clusters of dots in rows. The red turns pinkish white in the middle of a point |
+| 7, 8 | V is stopped at all four sides and in a corner, walking, and sprinting with two jumps at side 3. V's eye stays 0.54 m before the points. A dash was not tried. From right before them the points are plain squares with a pink glow: good on sides 1 to 3, loose on side 4 |
+| 9 | From the top of a crate, a sprint and two jumps at the wall: V stays inside |
+| 10 | V stops at the points |
+
+Open: steps 3, 4 and 11 to 14. They make quick saves in the owner's game and need the app 0.1.1.
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 
