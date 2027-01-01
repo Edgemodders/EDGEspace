@@ -32,14 +32,14 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E3 | Bake Level (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-28** (0.1.0, bc00836, all 8 steps, beside the real REDcode), and again on 2026-12-30 (2d1d4f4, with the bake that takes many objects) |
 | E4 | Two small mends: Show What to Know at any time, and models side by side (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-30** (0.1.0, in EDGEkit beside the real REDcode, REDbridge 0.25.0), all 7 steps |
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
-| E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Ready to run** since 2026-12-31. Checked by script in the page |
+| E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 300e9ef), all 4 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
 | B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | **Run by EDGEweb on 2026-12-31: found.** All 9 steps. Columns look best, and from 400 m no side reads as a wall: the points are too small. B6 has larger ones |
-| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Open: 3, 4 and 11 to 14, no saves in a level, which need the app 0.1.1 in the game |
+| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Open: 3, 4 and 11 to 14, no saves in a level. The app 0.1.1 and the level are in the game since that evening; the steps make quick saves in the owner's game, so they wait for the owner's yes |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -170,6 +170,10 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2026-12-31.
 2. Click **Frame all**, so the whole ground shows. Click `box.glb` in the list once. Look: does the view go to the new box, so that it can be made out?
 3. Click `box.glb` once more, without moving the view. The second box stands beside the first, and the view stays where it is.
 4. Click **Frame all** again and press Ctrl+Z twice. Both boxes go, and the view stays on the whole ground.
+
+**Run by EDGEweb on 2026-12-31** by script: all four steps as expected. The view went from 3.51 km to 15 m within 0.6 s of the click.
+
+One finding: the second box stood half hidden behind the first. The view looked at the box's middle, so the place on the ground under the middle of the view, where a new model goes, was behind it. Mended the same evening: the view looks at a small model's foot. Checked in the page (`preview.mjs --check`): a new model's place is then exactly where the last one stands, and it steps to the right from there, as the unit tests have it.
 
 ### B1: the first visit to a level, in the game
 
@@ -446,7 +450,7 @@ Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
 | 9 | From the top of a crate, a sprint and two jumps at the wall: V stays inside |
 | 10 | V stops at the points |
 
-Open: steps 3, 4 and 11 to 14. They make quick saves in the owner's game and need the app 0.1.1.
+Open: steps 3, 4 and 11 to 14. They make quick saves in the owner's game, so they wait for the owner's yes. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck the same evening).
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 

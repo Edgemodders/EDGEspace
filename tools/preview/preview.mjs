@@ -154,7 +154,7 @@ const html = `<!doctype html>
         post({ type: "added", box: { min: [x - r, y - r, 0], max: [x + r, y + r, 2 * r] } });
         await wait(600);
         const v = window.previewLog.slice(from).filter((m) => m.type === "view").pop()?.view;
-        added[name] = v ? { at: [v.tx, v.ty, v.tz].map(Math.round), from: Math.round(Math.hypot(v.px - v.tx, v.py - v.ty, v.pz - v.tz)) } : null;
+        added[name] = v ? { at: [v.tx, v.ty, v.tz].map(Math.round), next: window.previewLog.slice(from).filter((m) => m.type === "view").pop().centre.map(Math.round), from: Math.round(Math.hypot(v.px - v.tx, v.py - v.ty, v.pz - v.tz)) } : null;
       }
       const pre = document.createElement("pre");
       pre.id = "check";
@@ -297,7 +297,7 @@ if (process.argv.includes("--check")) {
       if (!ok) failed++;
       console.log(`${ok ? "ok  " : "FAIL"} the ring pulled ${name}, ${from}: ${t.pulled} degrees pulled, ${t.turned} turned`);
     }
-    const looked = !added.near && !!added.far && added.far.at.join() === "300,250,1" && added.far.from < 30;
+    const looked = !added.near && !!added.far && added.far.at.join() === "300,250,0" && added.far.next.join() === "300,250,0" && added.far.from < 30;
     if (!looked) failed++;
     console.log(`${looked ? "ok  " : "FAIL"} the view goes to a model added out of sight, and only then, ${from}: ${JSON.stringify(added)}`);
     const above = !!view && view.tz >= -0.01 && view.tz < 1 && view.pz >= -0.01;

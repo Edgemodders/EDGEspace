@@ -1230,7 +1230,11 @@ window.addEventListener("message", (e) => {
       const b = new THREE.Box3(new THREE.Vector3(...(msg.box.min as Vec3)), new THREE.Vector3(...(msg.box.max as Vec3)));
       const at = b.getBoundingSphere(new THREE.Sphere());
       const seen = at.center.clone().project(camera), inView = Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && Math.abs(seen.z) < 1;
-      if (!inView || !canMakeOut(at.radius, camera.position.distanceTo(at.center), camera.fov, window.innerHeight)) frameBox(b, ADDED_LEAST);
+      if (!inView || !canMakeOut(at.radius, camera.position.distanceTo(at.center), camera.fov, window.innerHeight)) {
+        // A small one by its foot: the middle of the view on the ground is then where it stands, and the next model goes beside it, not behind.
+        if (at.radius < ADDED_LEAST) b.translate(new THREE.Vector3(0, 0, b.min.z - at.center.z));
+        frameBox(b, ADDED_LEAST);
+      }
       break;
     }
     case "frameAll":
