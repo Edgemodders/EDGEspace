@@ -41,7 +41,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
 | B5 | The Blackwall's look, in the game (EDGEspace for REDnode 0.1.0, the level Blackwall) | **Run by EDGEweb on 2026-12-31: found.** All 9 steps. Columns look best, and from 400 m no side reads as a wall: the points are too small. B6 has larger ones |
-| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Steps 3 and 4 passed by its run on 2027-01-01. Open: 11 to 14, no autosaves in a level, and saves again after it. The app 0.1.1 and the level are in the game since that evening; the owner said yes on 2027-01-01, to new saves only. **The look is picked** (2027-01-01): sides 3 and 4, as two styles |
+| B6 | The solid Blackwall and its second looks, and no saves in a level, in the game (EDGEspace for REDnode 0.1.1, the level Blackwall's third build) | **Steps 1, 2 and 5 to 10 passed by EDGEweb's run on 2026-12-31**, with the level swapped into the running game and the app 0.1.0. Steps 3, 4 and 11 to 13 passed by its run on 2027-01-01. Open: 14, a save after a restart of the game. The app 0.1.1 and the level are in the game since that evening; the owner said yes on 2027-01-01, to new saves only. **The look is picked** (2027-01-01): sides 3 and 4, as two styles |
 
 Since 2026-12-28 EDGEweb's runs pass tests (the owner's word, in EDGEweb's CLAUDE.md): a step that went as expected in its run is passed, and only a matter of taste or the owner's own ears and hands go to the owner. Nobody has run the three editor tests by hand.
 
@@ -475,7 +475,15 @@ Which look is best is the owner's to say, from the pictures of steps 5, 6 and 8.
 
 **Steps 3 and 4 passed by EDGEweb's run on 2027-01-01** (the app 0.1.1, V in the level from 12:03): the window has the line about saves and the game says its saving is locked. The quick save key gives "You can't save right now.", and **Save Game** the same words, with no list. No save was written.
 
-Open: steps 11 to 14. The owner said yes to them on 2027-01-01, to new saves only. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck on 2026-12-31).
+**Steps 11 to 13 passed in the same run:**
+
+| Step | What showed |
+|---|---|
+| 11 | 15 minutes after Enter the newest save is still the one from before the level, 11:28. No autosave in between |
+| 12 | A save from before loaded with V in the level: V stands on the plaza, no lock is left, the window lists the levels again, and a new save with **Save Game** is there |
+| 13 | After **Leave**: the same spot and facing, no lock, and a new save is there |
+
+Open: step 14, after a restart of the game. The owner said yes to these steps on 2027-01-01, to new saves only. EDGEweb has put the app 0.1.1 and the level in the game for them (seen in EDGEdeck on 2026-12-31).
 
 Not in it: a load of a save that was made inside a level. None can be made with this build; the unit tests have that case.
 
