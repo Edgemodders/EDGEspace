@@ -611,7 +611,7 @@ The rest of a level, in the order the owner agreed to on 2026-12-29, each step t
 | B2 | Many objects: every one with a model, as points | **Passed on 2026-12-30** ([Tests](testing.html)), in its second run: in the first, points past about 130 m from V were drawn wrong |
 | B3 | Solid objects: `solid` and `both` | **Passed on 2026-12-31** ([Tests](testing.html)), in its third run: in the first two the solids were black, by their material and then by its brightness |
 | B4 | Walkable objects | **Passed on 2026-12-31** ([Tests](testing.html)), in its first run |
-| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, **passed on 2027-01-01** ([Tests](testing.html), B6), in its second form: solid, with larger points. **The owner picked two looks on 2027-01-01**, and a level names the one it has. Open: whether its glyphs can scramble |
+| B5 | The Blackwall, as a cloud of our own at the edges | Built on 2026-12-31, **passed on 2027-01-01** ([Tests](testing.html), B6), in its second form: solid, with larger points. **The owner picked two looks on 2027-01-01**, and a level names the one it has. A third, of glyphs that scramble, was seen to work in the game the same day (B7); its second build is for test B8 |
 
 ### B3, solid objects: built
 
@@ -671,6 +671,7 @@ A level whose boundary is the Blackwall gets a wall of points, 45 m tall, along 
 Open:
 
 - The owner's wish (2027-01-01): the small glyphs of the wall change, as if they scramble and unscramble. The clouds' points do not: plain squares that stand still. Read from the game's files that day, not tried: the material a level's solids have, `television_ad.mt`, plays a picture as up to 32 frames (`TilesWidth`, `TilesHeight`, `PlaySpeed`). So a third kind of wall is built for a test level (`src/glyphs.ts`, test B7): small panes with a picture of our own glyphs, each whole for a while and another one in each of the other frames. If it is right in the game, the wall gets it.
+- **Seen in the game on 2027-01-01** (test B7, EDGEweb's run): the glyphs scramble and settle, each on its own clock, and read as a wall from 400 m. `PlaySpeed` is frames a second, or near it: at 5 and at 10 the glyphs stood still about as long as the picture says. A material is see-through only with `enableMask` 1 (the game's own cut-out materials have it beside their `AlphaThreshold`); the first build had it off. The threshold has to be low: from afar the small copies of the picture average a glyph with what is around it. Both are in test B8's level. The clouds' `Mask` does not show on a point
 - A choice for each side (the owner, 2026-12-14) needs format 2 of the level file. The maker takes a look for each side already.
 
 After that: zip lines, links, the sunlight on V, format 2, motion, and the way in through a tub. A moving object needs an entity of its own, so motion takes it out of the shared chunks.

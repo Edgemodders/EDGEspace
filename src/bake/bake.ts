@@ -35,7 +35,7 @@ export interface BakeInput {
   work: string;
   /** The Blackwall's look on each side, for a test level; else the level's own style. */
   wall?: WallSides;
-  /** Panes of glyphs on a side in place of its points, for a test level (test B7). */
+  /** Panes of glyphs on a side in place of its points, for a test level (tests B7 and B8). */
   glyphs?: (GlyphLook | undefined)[];
   decode?: (file: PictureFile) => Promise<Pixels>;
   /** What is being done now, a few words. */
@@ -232,8 +232,8 @@ export async function bakeLevel(input: BakeInput): Promise<Baked> {
         if (!look) continue;
         const base = `${levelFolder(level.id)}\\glyphs_${side}`, panes = glyphPanes(level.ground.size, side, look);
         files.push(`${base}.xbm`);
-        await writer.writePicture({ path: `${base}.xbm`, exact: false, png: () => encodePng(glyphPicture(look.cut)) });
-        await write({ path: `${base}.mesh`, from: LOOK_SOURCES.plane, glb: () => shapeGlb(panes), finish: (json) => wear(json, panes.map(() => picture(`${base}.xbm`, look.ev, { TilesWidth: FRAMES[0], TilesHeight: FRAMES[1], PlaySpeed: look.speed, ...(look.cut ? { AlphaThreshold: 0.5 } : {}) }))) });
+        await writer.writePicture({ path: `${base}.xbm`, exact: false, png: () => encodePng(glyphPicture(!!look.cut)) });
+        await write({ path: `${base}.mesh`, from: LOOK_SOURCES.plane, glb: () => shapeGlb(panes), finish: (json) => wear(json, panes.map(() => picture(`${base}.xbm`, look.ev, { TilesWidth: FRAMES[0], TilesHeight: FRAMES[1], PlaySpeed: look.speed, ...(look.cut ? { AlphaThreshold: look.cut } : {}) }))) });
         parts.push({ id: `glyphs_${side}`, kind: "mesh", resource: `${base}.mesh`, position: [0, 0, 0], yaw: 0, scale: [1, 1, 1] });
       }
       for (const w of wallPoints(level.ground.size, (input.wall ?? allSides(level.boundary.style)).map((s, i) => (input.glyphs?.[i] ? undefined : s)))) for (const f of packer.add(w, { position: [0, 0, 0], yaw: 0 }, w.size)) await write(f);

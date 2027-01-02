@@ -1,6 +1,6 @@
 // The Blackwall made of glyphs that scramble (the owner's wish of 2027-01-01): small panes along
 // the wall, each showing one place of a picture that the game's television material plays as 32
-// frames. Our own glyphs, drawn here. For a test level so far (test B7). Pure.
+// frames. Our own glyphs, drawn here. For a test level so far (tests B7 and B8). Pure.
 import { hashText, seeded } from "./points";
 import { WALL_HEIGHT, WALL_RED, columnHeights } from "./wall";
 import type { Vec2 } from "./model";
@@ -28,8 +28,11 @@ export interface GlyphLook {
   speed: number;
   /** Brightness, in EV. */
   ev: number;
-  /** Only the glyph shows, not the black pane behind it: whether the material can is not known. */
-  cut?: boolean;
+  /**
+   * Only the glyph shows, not the black pane behind it: the material's `AlphaThreshold`. Keep it low:
+   * from afar a glyph and what is around it are one average, and a pane below the threshold is gone.
+   */
+  cut?: number;
 }
 
 /** One glyph, 5 by 7 dots: a few straight strokes between the points of a grid of 3 by 4. */
@@ -82,7 +85,8 @@ export function glyphPanes([sx, sy]: Vec2, side: number, look: GlyphLook): (Shap
   const shapes = [shape];
   const pane = (along: number, up: number) => {
     if (shape.positions.length / 3 + 4 > MOST_CORNERS) shapes.push((shape = piece()));
-    const first = shape.positions.length / 3, u = Math.floor(random() * CELLS), v = Math.floor(random() * CELLS);
+    // Never a glyph at a frame's own edge: the game drew a fine red line along such a pane (test B7).
+    const first = shape.positions.length / 3, u = 1 + Math.floor(random() * (CELLS - 2)), v = 1 + Math.floor(random() * (CELLS - 2));
     for (const [r, z] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
       const a = along + (r - 0.5) * PANE;
       shape.positions.push(out[0] * off + right[0] * a, out[1] * off + right[1] * a, up + z * PANE);

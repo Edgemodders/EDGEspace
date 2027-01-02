@@ -2,6 +2,7 @@ import { test } from "node:test";
 import * as assert from "node:assert/strict";
 import { FRAMES, glyphPanes, glyphPicture } from "../src/glyphs";
 import { WALL_HEIGHT } from "../src/wall";
+import { picture } from "../src/bake/materials";
 
 test("every glyph is whole for a while, scrambles in the other frames, and is the same each time", () => {
   const p = glyphPicture(), frames = FRAMES[0] * FRAMES[1], side = p.width / FRAMES[0], cell = side / 16;
@@ -52,8 +53,15 @@ test("the panes stand on the ground's edge, face the level, and show one glyph e
         assert.ok(Math.abs(x * out[0] + y * out[1] - (out[0] ? 100 : 150)) < 1e-9 && z >= 0 && s.positions[i + 8] <= WALL_HEIGHT + 1e-9);
         // From within, its first corner is on the left and below: the left and lower edge of its glyph.
         const uv = s.uvs.slice((i / 3) * 2, (i / 3) * 2 + 8);
-        assert.ok(Math.abs(uv[2] - uv[0] - 1 / 16) < 1e-9 && Math.abs(uv[1] - uv[5] - 1 / 16) < 1e-9 && uv.every((v) => v >= 0 && v <= 1));
+        assert.ok(Math.abs(uv[2] - uv[0] - 1 / 16) < 1e-9 && Math.abs(uv[1] - uv[5] - 1 / 16) < 1e-9 && uv.every((v) => v >= 1 / 16 - 1e-9 && v <= 15 / 16 + 1e-9), "a glyph at the frame's edge");
         assert.ok((s.positions[i + 3] - x) * out[1] - (s.positions[i + 4] - y) * out[0] > 0, `side ${side} is mirrored`);
       }
     }
+});
+
+test("a see-through picture has the material's mask on, and no other has", () => {
+  assert.equal(picture("a.xbm", 3).enableMask, 0);
+  const cut = picture("a.xbm", 3, { AlphaThreshold: 0.1 });
+  assert.equal(cut.enableMask, 1);
+  assert.ok(cut.values.some((v: Record<string, unknown>) => v.AlphaThreshold === 0.1));
 });

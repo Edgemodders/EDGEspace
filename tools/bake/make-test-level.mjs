@@ -10,8 +10,7 @@
 //                  a row of crates that try other brightnesses (`looks` below)
 //   walkable       test B4: ramps, stairs and platforms V walks on, solid and as points, one crate
 //                  that V passes through, and three spares that try another way (`holds` below)
-//   glyphs         test B7: three walls of glyphs that scramble, and one of points with a glyph as their mask
-//                  (`glyphSides` below)
+//   glyphs         tests B7 and B8: four walls of glyphs that scramble (`glyphSides` below)
 //   blackwall      test B6: V in the middle of four solid walls of points, each with another look (`walls` below)
 //   far-points     what lifts far points: twelve boxes 400 m from V, each with one setting of the
 //                  points' material changed (`tries` below)
@@ -123,28 +122,11 @@ const levels = {
 /** The looks of test B6's four sides: ahead of V, then on V's right, behind and on the left. Test B5's are in docs/testing.md. */
 const walls = [{ pattern: "columns", glow: 6, size: 0.05 }, { pattern: "columns", glow: 3, size: 0.1 }, { pattern: "columns", glow: 1.5, size: 0.2 }, { pattern: "dots", glow: 3, size: 0.1 }];
 /**
- * Test B7's sides, in the same order. The fourth has Bake Level's columns of points, each with one
- * of our glyphs as the material's `Mask`: whether a point shows it is not known.
+ * Test B8's sides, in the same order: see-through between the strokes at two thresholds (from afar
+ * a pane below its threshold would be gone), the same everywhere on the wall, and not see-through.
+ * Test B7's are in docs/testing.md.
  */
-const glyphSides = [{ columns: true, apart: 3, speed: 10, ev: 1.5 }, { columns: true, apart: 1.5, speed: 5, ev: 3, cut: true }, { columns: false, apart: 1.2, speed: 10, ev: 1.5 }, undefined];
-async function putMask(baked, work) {
-  const mask = `${bake.levelFolder(level.id)}\\glyph_mask.xbm`, json = path.join(work, "mask.json"), side = 64;
-  // One glyph, white on black, large: an F, so its turn shows too.
-  const data = new Uint8Array(side * side * 4).fill(255), on = (x, y) => (x >= 14 && x < 24 && y >= 8 && y < 56) || (x >= 14 && x < 50 && y >= 8 && y < 18) || (x >= 14 && x < 42 && y >= 28 && y < 37);
-  for (let i = 0; i < side * side; i++) if (!on(i % side, Math.floor(i / side))) data.fill(0, i * 4, i * 4 + 3);
-  fs.mkdirSync(path.join(work, "mask"));
-  await new bake.BakeWriter(bridge.call, baked.archive, path.join(work, "mask")).writePicture({ path: mask, exact: true, png: () => bake.encodePng({ data, width: side, height: side }) });
-  for (const mesh of baked.files.filter((f) => /points_\d+\.mesh$/.test(f))) {
-    const file = bake.onDisk(baked.archive, mesh);
-    await bridge.call("cr2w.fileToJson", { file, outFile: json });
-    const root = JSON.parse(fs.readFileSync(json, "utf8"));
-    for (const m of bake.cloudMaterials(root)) m.values.push({ $type: "rRef:ITexture", Mask: { DepotPath: { $type: "ResourcePath", $storage: "string", $value: mask }, Flags: "Default" } });
-    fs.writeFileSync(json, JSON.stringify(root));
-    await bridge.call("cr2w.fromJson", { outFile: file, jsonFile: json });
-    await bridge.call("cr2w.fileToJson", { file, outFile: json });
-    for (const m of bake.cloudMaterials(JSON.parse(fs.readFileSync(json, "utf8")))) if (m.values.find((v) => v.Mask)?.Mask.DepotPath.$value !== mask) throw new Error(`${mesh} has no mask in the file`);
-  }
-}
+const glyphSides = [{ columns: true, apart: 1.5, speed: 5, ev: 3, cut: 0.1 }, { columns: true, apart: 1.5, speed: 5, ev: 3, cut: 0.35 }, { columns: false, apart: 1.2, speed: 5, ev: 3, cut: 0.1 }, { columns: true, apart: 1.5, speed: 5, ev: 3 }];
 /**
  * Spares for test B4, on V's left: should V fall through Bake Level's ramps, these say what is at
  * fault. Two are the same ramp with one setting of its entity changed; the third is a plain box, as
@@ -333,7 +315,6 @@ try {
   }
   if (which === "solids") await putLooks(baked, out);
   if (which === "walkable") await putHolds(baked, out);
-  if (which === "glyphs") await putMask(baked, out);
   const packed = await bridge.call("project.pack", { dir: baked.archive, outDir: path.join(out, "packed"), modName: `edgespace_${level.id}` });
   if (packed.warnings.length) throw new Error(packed.warnings.join("; "));
   fs.copyFileSync(packed.archive, path.join(mods, `edgespace_${level.id}.archive`));

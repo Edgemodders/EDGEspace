@@ -36,7 +36,8 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | **Passed by EDGEweb's runs on 2027-01-01** (5719eb1, and step 6 again at b7a81f3), all 6 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
-| B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | Not run yet. Built on 2027-01-01; the level is in the game since that evening, on the owner's yes. EDGEweb runs it in the next test session the owner allows |
+| B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | **Run by EDGEweb on 2027-01-01** (REDnode 0.107.6), all 9 steps: the glyphs scramble. Two findings: the panes behind them are not see-through (step 4), and a point shows no glyph of its own (step 6). The first goes on in B8 |
+| B8 | The glyph wall, see-through between the strokes, in the game (the level Glyph Wall, second build) | Not run yet. Built on 2027-01-01; not in the game |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
@@ -515,6 +516,48 @@ Before: load a save, V on a street, out of any vehicle and out of combat.
 7. Look: which of sides 1 to 3 looks best, near and from 400 m? Too bright, too dark, too fast, too slow?
 8. Walk into each side. V is stopped there.
 9. Click **Leave**. V stands on the street.
+
+**Run by EDGEweb on 2027-01-01, 20:02 to 20:06** (app 0.1.1, REDnode 0.107.6), all 9 steps:
+
+| Step | Seen |
+|---|---|
+| 1, 8, 9 | Passed: in the level within 15 seconds, V stopped half a metre before all four sides, and back where they stood |
+| 2 | Passed: side 1 reads as a wall from 400 m, a dim one, the faintest of the three |
+| 3 | Passed. In 14 seconds of film every glyph changed, each at its own time and never all at once, and then stood still: half of them for 1.7 seconds or more |
+| 4 | The glyphs change as at side 1, slower. **Not see-through:** each glyph stands on a dark pane, and the sky shows only between the columns |
+| 5 | Passed, with dark panes here too |
+| 6 | **Plain squares, no F:** the clouds' `Mask` does not show on the points. So points cannot be glyphs this way |
+| 7 | EDGEweb's pick, near and far, is side 2: bright, close columns, an uneven top, and a calmer pace. Side 3 is an even dark band from afar, side 1 too thin. None is too bright. The owner has the last word |
+
+Also seen: a fine red line along the edge of some panes at sides 2 and 3, now and then.
+
+What was behind it, from the files: the solids' material can be see-through, but a material of ours had its mask switched off (`enableMask` 0), so its `AlphaThreshold` did nothing. The red lines are as wide as a whole pane, so they are thought to come from panes that show a glyph at the edge of a frame, where the picture's place jumps; no pane does since. Both are mended in the second build, and not seen in the game yet.
+
+### B8: the glyph wall, see-through between the strokes, in the game
+
+The level Glyph Wall again, its second build of 2027-01-01 (`tools/bake/make-test-level.mjs --level glyphs`). All four sides have glyphs that scramble, 5 frames a second, EV 3.
+
+| Side | Where, from the arrival | What it tries |
+|---|---|---|
+| 1 | Ahead | Columns 1.5 m apart, see-through between the strokes (`AlphaThreshold` 0.1) |
+| 2 | On V's right | The same with `AlphaThreshold` 0.35: may be sharper near, and may fade or go from afar |
+| 3 | Behind | Glyphs everywhere, 1.2 m apart, see-through (0.1) |
+| 4 | On V's left | Columns 1.5 m apart on dark panes: B7's side 2, for comparison |
+
+Needs: the app 0.1.1, and the second build in place of the first, deployed in EDGEdeck **before** the game starts. No permission switch.
+
+Before: load a save, V on a street, out of any vehicle and out of combat.
+
+1. Press F10, open **EDGEspace**, and click **Enter** beside `Glyph Wall`. V stands in the level within about 15 seconds.
+2. From the arrival, take a picture of each side. Look: does each read as a wall from 400 m? Write if one is fainter than side 4, has holes, or is gone.
+3. Go to 15 m before side 1. Take a picture. Look: does the sky show between the strokes of a glyph?
+4. The same at side 2. Look: are its strokes cleaner or more ragged than side 1's?
+5. The same at side 3.
+6. The same at side 4. Here each glyph stands on a dark pane.
+7. At sides 1 and 4, film about 10 seconds. Look: do the glyphs scramble, and is there any fine red line along a pane's edge?
+8. Walk from side 1 back to the arrival, looking at it. Look: does it flicker, or do its glyphs come and go on the way?
+9. Look: which side looks best, near and from 400 m?
+10. Click **Leave**. V stands on the street.
 
 ### B2-FAR: what lifts far points, in the game
 
