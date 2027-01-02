@@ -34,7 +34,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | E5 | The opening view fits what is in the level; the light and the points on a solid (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 134a66f), all 6 steps |
 | E6 | The view goes to an added model that is too small to see (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2026-12-31** (0.1.0, 300e9ef), all 4 steps |
 | E7 | The Blackwall's two styles in the editor (EDGEspace 0.1.0) | **Passed by EDGEweb's runs on 2027-01-01** (5719eb1, and step 6 again at b7a81f3), all 6 steps |
-| E8 | The Blackwall's glyphs in the editor (EDGEspace 0.1.0) | Not run yet. Built on 2027-01-01 |
+| E8 | The Blackwall's glyphs in the editor (EDGEspace 0.1.0) | **Passed by EDGEweb's run on 2027-01-02** (2d3562f), all 8 steps |
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | **Run by EDGEweb on 2027-01-01** (REDnode 0.107.6), all 9 steps: the glyphs scramble. Two findings: the panes behind them are not see-through (step 4), and a point shows no glyph of its own (step 6). The first goes on in B8 |
@@ -208,6 +208,8 @@ Needs: a scratch Desk. No project, no game, no REDcode. Built on 2027-01-01.
 6. Switch **Cyberspace look** off. The glyphs still show red. Switch it on again.
 7. Press Ctrl+Z: columns of points, and the status strip counts points again. Press Ctrl+Y: glyphs. Save, close the tab and open the level: glyphs.
 8. Set the ground's size to `300` by `300` (click **Ground** in the Level view), and go near an edge. Look: are the glyphs smaller and closer together than in step 2?
+
+**Passed by EDGEweb's run on 2027-01-02** (2d3562f) by script, all 8 steps, its pictures of steps 2 and 5 looked at here too. In 4.4 seconds of watching, most glyphs changed once to three times and a few never, each at its own time and for about a second. With **Motion** off nothing in the picture changed in 2.5 seconds.
 
 ### B1: the first visit to a level, in the game
 
