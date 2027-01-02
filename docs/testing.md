@@ -38,7 +38,7 @@ Every test of EDGEspace, with its steps for running again and each run's result.
 | B1 | The first visit to a baked level, in the game (EDGEspace for REDnode 0.1.0) | **Passed by EDGEweb's run on 2026-12-29** (REDnode 0.106.3, game 2.51), all 13 steps: steps 6 to 8, the ring, in a second run with the mended level |
 | B2 | A level of many objects, in the game (EDGEspace for REDnode 0.1.0, the level Many Objects) | **Passed by EDGEweb's runs on 2026-12-30** (game 2.51), all 12 steps: 5 to 7 and 9 to 12 in a second run (REDnode 0.107.0), after the far points were mended (B2-FAR) |
 | B7 | A Blackwall whose glyphs scramble, in the game (EDGEspace for REDnode 0.1.1, the level Glyph Wall) | **Run by EDGEweb on 2027-01-01** (REDnode 0.107.6), all 9 steps: the glyphs scramble. Two findings: the panes behind them are not see-through (step 4), and a point shows no glyph of its own (step 6). The first goes on in B8 |
-| B8 | The glyph wall, see-through between the strokes, in the game (the level Glyph Wall, second build) | Not run yet. Built on 2027-01-01. In the dev PC's game since 2027-01-02, on the owner's yes. EDGEweb runs it in the next test session the owner allows |
+| B8 | The glyph wall, see-through between the strokes, in the game (the level Glyph Wall, second build) | **Passed by EDGEweb's run on 2027-01-02** (REDnode 0.108.0), all 10 steps. Which side becomes the style is the owner's pick |
 | B2-FAR | What lifts far points, in the game (the level Far Points) | **Run by EDGEweb on 2026-12-30: found.** `UnRevealTime` does it; below 0, far points stand |
 | B3 | Solid objects, in the game (EDGEspace for REDnode 0.1.0, the level Solid Objects) | **Passed by EDGEweb's runs on 2026-12-31** (game 2.51), all 15 steps and 9b: 3, 7, 10, 12 and 14 in run 1, the rest in run 3 (REDnode 0.107.2), after the solids' material and then its brightness were mended |
 | B4 | Walkable objects, in the game (EDGEspace for REDnode 0.1.0, the level Walkable Objects) | **Passed by EDGEweb's run on 2026-12-31** (game 2.51, REDnode 0.107.2), in its first run |
@@ -574,6 +574,21 @@ Before: load a save, V on a street, out of any vehicle and out of combat.
 8. Walk from side 1 back to the arrival, looking at it. Look: does it flicker, or do its glyphs come and go on the way?
 9. Look: which side looks best, near and from 400 m?
 10. Click **Leave**. V stands on the street.
+
+For step 8, start a few metres to one side: the crate stands between the wall's middle and the arrival, and V stops at it.
+
+**Passed by EDGEweb's run on 2027-01-02, 10:58 to 11:08** (app 0.1.1, REDnode 0.108.0), all 10 steps; its sheet of the four sides looked at here too.
+
+| Steps | Seen |
+|---|---|
+| 2 | All four sides read as a wall from 400 m, without holes. Side 1 is as bright as side 4, side 2 the faintest, side 3 an even bright band. Sides 1 to 3 are pinker than side 4: the blue sky shows through them |
+| 3 to 5 | See-through: the sky and the horizon show between the strokes, with no pane. Side 2's strokes are no cleaner than side 1's |
+| 6 | Each glyph on a dark pane, as in B7 |
+| 7 | The glyphs scramble one by one. No red line on any pane's edge, in 13 seconds of film at each side |
+| 8 | 262 m walked backwards: no flicker, and no glyph comes or goes |
+| 9 | EDGEweb's pick is side 1: see-through, bright, an uneven top. A threshold of 0.35 gains nothing near and costs brightness from afar |
+
+Also seen, once: red curved streaks on the floor at side 3, six seconds after V was moved there. They look like the glyphs' glow smeared by the move; the other sides had none.
 
 ### B2-FAR: what lifts far points, in the game
 
