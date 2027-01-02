@@ -1,5 +1,6 @@
 // The Blackwall at a level's edges, as points: the game's own does not show outside its scene, so
-// ours is a cloud (docs/design.md, B5). Each side can have a look of its own. Pure.
+// ours is a cloud (docs/design.md, B5). Each side can have a look of its own. The style of glyphs is
+// no cloud: glyphs.ts has it. Pure.
 import { MOST_OBJECT_POINTS, hashText, seeded } from "./points";
 import type { Vec2, Vec3, WallStyle } from "./model";
 
@@ -16,9 +17,11 @@ const STEP = 3;
 /** A dot's radius, metres. */
 const DOT = 0.6;
 
+/** The styles that are points. */
+export type PointStyle = Exclude<WallStyle, "glyphs">;
 export interface WallSide {
   /** `columns`: lines of uneven height. `dots`: rows of round spots, each row shifted by half. */
-  pattern: WallStyle;
+  pattern: PointStyle;
   /** Times the colour. */
   glow: number;
   /** How large its points are, as the material's `ParticleSize`. Larger ones stand farther apart. */
@@ -28,15 +31,15 @@ export interface WallSide {
 const THICK = 4;
 
 /** The two looks, as test B6 showed them on its sides 3 and 4. */
-export const WALLS: Record<WallStyle, WallSide> = { columns: { pattern: "columns", glow: 1.5, size: 0.2 }, dots: { pattern: "dots", glow: 3, size: 0.1 } };
+export const WALLS: Record<PointStyle, WallSide> = { columns: { pattern: "columns", glow: 1.5, size: 0.2 }, dots: { pattern: "dots", glow: 3, size: 0.1 } };
 /** How wide the game draws a point, metres, for its `size` (from test B6's pictures). */
 export const drawnWidth = (size: number): number => 2 * size;
 /** The sides in order: +Y, +X, -Y, -X. One without a look has no points. */
 export type WallSides = (WallSide | undefined)[];
 /** How tall each of so many columns is, a share of the wall's height. */
 export const columnHeights = (columns: number, random: () => number): number[] => Array.from({ length: columns }, () => 0.55 + 0.45 * random());
-/** The same look on all four. */
-export const allSides = (style: WallStyle): WallSides => [WALLS[style], WALLS[style], WALLS[style], WALLS[style]];
+/** The same look on all four; no points in the style of glyphs. */
+export const allSides = (style: WallStyle): WallSides => new Array(4).fill(style === "glyphs" ? undefined : WALLS[style]);
 
 /** The points of the sides that have points of one size. */
 export interface WallPoints {

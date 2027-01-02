@@ -28,7 +28,7 @@ How to keep it (the Edgemodders convention):
 - The Project view: the open WolvenKit project's levels. Add to Project copies a level and its models folder into the project's `source/raw/edgespace`.
 - Bake Level, on a level in the Project view: makes the level's game files in the project, with the ground, the floor's lines, the sky, the sun, the darkness and every object, as points, as a solid or both. A solid has the light the editor draws on it. The objects share the game's chunks of points, so many small ones cost no more than a large one. It says what it leaves out. It needs REDcode, and the mod needs ArchiveXL. The way in is an app pack, EDGEspace for REDnode.
 - An object with Walkable on holds V up and stops V in the game, by the model's own surface: ramps, stairs, platforms and walls, shown as points, as a solid or both.
-- The Blackwall stands at a level's edges in the game, as a wall of red points 45 m tall that stops V. It has two looks, columns of uneven height or rows of dots, to pick in Properties. The editor draws the same points and counts them.
+- The Blackwall stands at a level's edges in the game, as a red wall 45 m tall that stops V. It has three looks to pick in Properties: points in columns of uneven height, points in rows of dots, or columns of small glyphs that scramble and settle. The editor draws the same wall, and counts its points.
 - Show What to Know, on a baked level's right-click menu in the Project view: what the last bake said, at any time after its message has closed.
 - The view goes to a model just added when it would be too small to see, or out of view.
 - A model added where something already stands goes beside it, to the right as you see it when there is room.

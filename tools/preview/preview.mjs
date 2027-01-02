@@ -5,6 +5,7 @@
 //
 //   npm run build
 //   node tools/preview/preview.mjs [a level file] [--look x,y,z,tx,ty,tz]     look: one more picture, from a place to a place
+//   ... --only look,cyber     only these pictures: each is a browser of its own, slow on a busy PC
 //   node tools/preview/preview.mjs --check     a few clicks and keys on the sample, and what the page sent for each
 //
 // Pictures, in tools/preview/out/ (not committed):
@@ -20,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
 const out = path.join(here, "out");
-const levelFile = path.resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--look") ?? path.join(repo, "test", "fixtures", "sample.edgespace.json"));
+const levelFile = path.resolve(process.argv.slice(2).find((a, i, all) => !a.startsWith("--") && !["--look", "--only"].includes(all[i - 1])) ?? path.join(repo, "test", "fixtures", "sample.edgespace.json"));
 const lookAt = process.argv.indexOf("--look"), look = lookAt < 0 ? undefined : process.argv[lookAt + 1].split(",").map(Number);
 const script = path.join(repo, "dist", "webview", "level.js");
 if (!fs.existsSync(script)) throw new Error("dist/webview/level.js is missing: run npm run build first.");
@@ -328,7 +329,9 @@ if (process.argv.includes("--check")) {
 }
 
 // The pictures, side by side, each taken once the models are read, their points are made and two seconds have passed.
-await Promise.all(Object.keys(shots).map(async (name) => {
+const onlyAt = process.argv.indexOf("--only"), only = onlyAt < 0 ? Object.keys(shots) : process.argv[onlyAt + 1].split(",");
+for (const name of only) if (!Object.hasOwn(shots, name)) throw new Error(`--only takes ${Object.keys(shots).join(", ")}`);
+await Promise.all(only.map(async (name) => {
   const target = path.join(out, `${name}.png`);
   fs.rmSync(target, { force: true });
   const { data, errors } = await inBrowser(`shot=${name}`, name, "its picture", async ({ send, value, wait }) => {

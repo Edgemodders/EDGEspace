@@ -155,6 +155,43 @@ export function sunMaterial(): THREE.ShaderMaterial {
 }
 
 /**
+ * The Blackwall's glyphs: each pane shows its place of one frame of their picture (../glyphs.ts), as
+ * the game's material plays it. `cut`: what is fainter is see-through; 0 leaves the dark pane. From
+ * outside the level a pane is never there, only its glyph, so the wall does not hide the level. The
+ * game draws nothing from there.
+ */
+export function glyphMaterial(map: THREE.Texture, [across, down]: [number, number], cut: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { map: { value: map }, tiles: { value: new THREE.Vector2(across, down) }, frame: { value: 0 }, cut: { value: cut } },
+    vertexShader: `
+      ${LOG_VERT_PARS}
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        ${LOG_VERT}
+      }`,
+    fragmentShader: `
+      ${LOG_FRAG_PARS}
+      uniform sampler2D map;
+      uniform vec2 tiles;
+      uniform float frame, cut;
+      varying vec2 vUv;
+      void main() {
+        ${LOG_FRAG}
+        vec3 col = texture2D(map, (vec2(mod(frame, tiles.x), floor(frame / tiles.x)) + vUv) / tiles).rgb;
+        // The picture has no colour but the glyphs' red, so its red says how much of a glyph is here.
+        if (col.r < (gl_FrontFacing ? cut : max(cut, 0.05))) discard;
+        // Brighter, as in the game, and held at the red: past it a glyph would turn pink.
+        col *= 3.0;
+        gl_FragColor = vec4(col / max(1.0, col.r), 1.0);
+        ${TO_SCREEN}
+      }`,
+    side: THREE.DoubleSide,
+  });
+}
+
+/**
  * Points: round dots `size` metres across, never under `minPx` pixels. In the cyberspace look they
  * glow (added to what is behind them) and take some of the level's tint; in the plain look they
  * are flat dots in their own colours. `square`: the Blackwall's, squares in their own colour in

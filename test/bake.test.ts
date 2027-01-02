@@ -431,6 +431,15 @@ test("the Blackwall is baked as points on the ground's edges, in a level with no
     const dots = await baked(level((x) => Object.assign(x, { boundary: { kind: "blackwall", style: "dots" }, ground: { ...x.ground, size: [60, 40] } })), root, 2);
     assert.match(dots.notes.join("\n"), /^Its Blackwall has 7,498 points, 1 chunk of 262,144\.$/m);
     assert.ok(sizes(JSON.parse(fs.readFileSync(path.join(dots.archive, "mod", "edgespace", "test_level", "points_0.mesh"), "utf8"))).includes("0.1"));
+    // The third: glyphs on all four sides, one picture between them, and no points at all.
+    const glyphs = await baked(level((x) => Object.assign(x, { boundary: { kind: "blackwall", style: "glyphs" }, ground: { ...x.ground, size: [60, 40] } })), root, 3);
+    assert.deepEqual(glyphs.files.filter((f) => /glyphs|points/.test(f)).map((f) => f.split("\\").pop()).sort(), ["glyphs_0.mesh", "glyphs_0.xbm", "glyphs_1.mesh", "glyphs_2.mesh", "glyphs_3.mesh"]);
+    assert.match(glyphs.notes.join("\n"), /^Its Blackwall has 5,\d{3} glyphs that scramble\.$/m);
+    for (const n of [0, 1, 2, 3]) {
+      const worn = JSON.parse(fs.readFileSync(path.join(glyphs.archive, "mod", "edgespace", "test_level", `glyphs_${n}.mesh`), "utf8")).Data.RootChunk.localMaterialBuffer.materials;
+      assert.ok(worn.length === 1 && JSON.stringify(worn[0]).includes("glyphs_0.xbm") && JSON.stringify(worn[0]).includes('"PlaySpeed":5'));
+    }
+    assert.ok(glyphs.files.some((f) => f.endsWith("wall_0.ent")), "what stops V is there too");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

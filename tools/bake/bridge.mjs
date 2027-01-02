@@ -37,7 +37,10 @@ export async function bakeCode(out, files) {
 /** A REDbridge of our own: `call(method, params)` and `stop()`. */
 export function startBridge(exe, game) {
   const dotnet = path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "dotnet");
-  const env = fs.existsSync(path.join(dotnet, "shared")) ? { ...process.env, DOTNET_ROOT: dotnet } : process.env;
+  // The .NET of this user, when it has all this REDbridge asks for: 0.26.0 needs the Windows Desktop part too, which may be in the PC's own .NET only.
+  const { frameworks, framework } = readJson(exe.replace(/\.exe$/i, ".runtimeconfig.json")).runtimeOptions, asked = frameworks ?? [framework];
+  const has = asked.every((f) => fs.existsSync(path.join(dotnet, "shared", f.name)) && fs.readdirSync(path.join(dotnet, "shared", f.name)).some((v) => v.split(".")[0] === f.version.split(".")[0]));
+  const env = has ? { ...process.env, DOTNET_ROOT: dotnet } : process.env;
   const child = spawn(exe, ["--game", game], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true, env });
   const waiting = new Map();
   let buffer = Buffer.alloc(0), next = 1;
@@ -47,6 +50,8 @@ export function startBridge(exe, game) {
   };
   child.on("error", (e) => failAll(`REDbridge did not start: ${e.message}`));
   child.on("exit", (c) => failAll(`REDbridge ended (${c})`));
+  // Written to after it ended: the line above says so, better than "write EPIPE".
+  child.stdin.on("error", () => {});
   child.stdout.on("data", (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
     for (;;) {

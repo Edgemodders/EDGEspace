@@ -134,9 +134,12 @@ export type ZipEnd = "from" | "to";
 export type BoundaryKind = "blackwall" | "none";
 export const BOUNDARY_KINDS: BoundaryKind[] = ["blackwall", "none"];
 
-/** The Blackwall's two looks, the owner's pick of 2027-01-01 (test B6): columns of uneven height, or rows of dots. */
-export type WallStyle = "columns" | "dots";
-export const WALL_STYLES: WallStyle[] = ["columns", "dots"];
+/**
+ * The Blackwall's looks: of points, columns of uneven height or rows of dots (the owner's pick of
+ * 2027-01-01, test B6), and columns of small glyphs that scramble (the owner's wish of that day, test B7).
+ */
+export type WallStyle = "columns" | "dots" | "glyphs";
+export const WALL_STYLES: WallStyle[] = ["columns", "dots", "glyphs"];
 
 /** What stands at the ground's four edges. */
 export interface Boundary {

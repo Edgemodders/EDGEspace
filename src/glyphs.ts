@@ -1,11 +1,10 @@
 // The Blackwall made of glyphs that scramble (the owner's wish of 2027-01-01): small panes along
 // the wall, each showing one place of a picture that the game's television material plays as 32
-// frames. Our own glyphs, drawn here. For a test level so far (tests B7 and B8). Pure.
-import { hashText, seeded } from "./points";
+// frames. Our own glyphs, drawn here. The page and the bake both use it. Pure.
+import { MOST_CORNERS, hashText, seeded } from "./points";
 import { WALL_HEIGHT, WALL_RED, columnHeights } from "./wall";
-import type { Vec2 } from "./model";
+import type { Vec2, WallStyle } from "./model";
 import type { Pixels } from "./surface";
-import { MOST_CORNERS, type Shape } from "./bake/shape";
 
 /** The picture's frames, across and down: played row by row, if the game goes as its name says. */
 export const FRAMES: Vec2 = [8, 4];
@@ -17,8 +16,19 @@ const CELL = 16;
 const GLYPHS = 48;
 /** Of the 32 frames, a glyph is whole for so many at least and at most; in the others it scrambles. */
 const WHOLE = [14, 24];
-/** A pane's width and height, metres. */
+/** A pane's width and height, metres, while the wall has no more than MOST_PANES. */
 const PANE = 0.9;
+/** Panes of a whole wall, about: a longer wall has larger ones, farther apart. Test B7's level had 55,000. */
+const MOST_PANES = 100_000;
+
+/** One piece of a mesh of panes, as the bake's shapes are (bake/shape.ts). */
+export interface Panes {
+  positions: number[];
+  normals: number[];
+  uvs: number[];
+  index: number[];
+  oneSided: true;
+}
 
 export interface GlyphLook {
   /** Columns of uneven height so many metres apart, or panes everywhere, so many metres apart. */
@@ -34,6 +44,11 @@ export interface GlyphLook {
    */
   cut?: number;
 }
+
+/** The style `glyphs`: side 2 of test B7, the best there, with its dark panes. Test B8 tries it without them (`cut`). */
+export const GLYPH_STYLE: GlyphLook = { columns: true, apart: 1.5, speed: 5, ev: 3 };
+/** Each side's glyphs in a style: none in those of points. */
+export const styleGlyphs = (style: WallStyle): (GlyphLook | undefined)[] => new Array(4).fill(style === "glyphs" ? GLYPH_STYLE : undefined);
 
 /** One glyph, 5 by 7 dots: a few straight strokes between the points of a grid of 3 by 4. */
 function glyph(random: () => number): boolean[] {
@@ -75,12 +90,19 @@ export function glyphPicture(cut = false): Pixels {
   return { data, width, height };
 }
 
+/** How much larger everything is on a wall too long for MOST_PANES small ones. */
+function growth([sx, sy]: Vec2, look: GlyphLook): number {
+  const rows = WALL_HEIGHT / (look.columns ? PANE : look.apart), panes = ((2 * (sx + sy)) / look.apart) * rows * (look.columns ? 0.775 : 1);
+  return Math.max(1, Math.sqrt(panes / MOST_PANES));
+}
+
 /** The panes of one side of the wall, as the pieces of a mesh: +Y, +X, -Y, -X, as the wall's sides. Each faces the level. */
-export function glyphPanes([sx, sy]: Vec2, side: number, look: GlyphLook): (Shape & { uvs: number[] })[] {
+export function glyphPanes([sx, sy]: Vec2, side: number, look: GlyphLook): Panes[] {
   const long = side % 2 ? sy : sx, off = (side % 2 ? sx : sy) / 2, random = seeded(hashText(`panes ${sx} ${sy} ${side}`));
+  const grow = growth([sx, sy], look), wide = PANE * grow, apart = look.apart * grow;
   // The way out of the level through this side, and what is on the right of who looks that way.
   const out = [[0, 1], [1, 0], [0, -1], [-1, 0]][side], right = [out[1], -out[0]];
-  const piece = () => ({ positions: [] as number[], normals: [] as number[], uvs: [] as number[], index: [] as number[], oneSided: true });
+  const piece = (): Panes => ({ positions: [], normals: [], uvs: [], index: [], oneSided: true });
   let shape = piece();
   const shapes = [shape];
   const pane = (along: number, up: number) => {
@@ -88,14 +110,14 @@ export function glyphPanes([sx, sy]: Vec2, side: number, look: GlyphLook): (Shap
     // Never a glyph at a frame's own edge: the game drew a fine red line along such a pane (test B7).
     const first = shape.positions.length / 3, u = 1 + Math.floor(random() * (CELLS - 2)), v = 1 + Math.floor(random() * (CELLS - 2));
     for (const [r, z] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
-      const a = along + (r - 0.5) * PANE;
-      shape.positions.push(out[0] * off + right[0] * a, out[1] * off + right[1] * a, up + z * PANE);
+      const a = along + (r - 0.5) * wide;
+      shape.positions.push(out[0] * off + right[0] * a, out[1] * off + right[1] * a, up + z * wide);
       shape.normals.push(-out[0], -out[1], 0);
       shape.uvs.push((u + r) / CELLS, (v + 1 - z) / CELLS);
     }
     shape.index.push(first, first + 1, first + 2, first, first + 2, first + 3);
   };
-  const columns = Math.floor(long / look.apart), rise = look.columns ? PANE : look.apart, rows = Math.floor(WALL_HEIGHT / rise), tall = columnHeights(columns, random);
+  const columns = Math.floor(long / apart), rise = look.columns ? wide : apart, rows = Math.floor(WALL_HEIGHT / rise), tall = columnHeights(columns, random);
   for (let c = 0; c < columns; c++) {
     const along = (c + 0.5) * (long / columns) - long / 2;
     for (let r = 0; r < rows; r++) if (!look.columns || r < tall[c] * rows || r === rows - 1) pane(along, r * rise);

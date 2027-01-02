@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import * as assert from "node:assert/strict";
-import { FRAMES, glyphPanes, glyphPicture } from "../src/glyphs";
+import { FRAMES, GLYPH_STYLE, glyphPanes, glyphPicture, styleGlyphs } from "../src/glyphs";
 import { WALL_HEIGHT } from "../src/wall";
 import { picture } from "../src/bake/materials";
 
@@ -35,8 +35,27 @@ test("every glyph is whole for a while, scrambles in the other frames, and is th
 });
 
 test("a wall of many panes goes in several pieces of a mesh", () => {
-  const shapes = glyphPanes([800, 800], 0, { columns: false, apart: 1, speed: 10, ev: 1 });
-  assert.deepEqual([shapes.length, shapes.reduce((n, s) => n + s.index.length / 6, 0)], [3, 800 * 45]);
+  const shapes = glyphPanes([800, 800], 0, { columns: false, apart: 1.2, speed: 10, ev: 1 });
+  assert.ok(shapes.length > 1 && shapes.every((s) => s.positions.length / 3 <= 65535));
+});
+
+test("a long wall has larger glyphs, farther apart, and never many more panes than a short one", () => {
+  const wall = (size: [number, number]) => {
+    const all = [0, 1, 2, 3].flatMap((side) => glyphPanes(size, side, GLYPH_STYLE)), xs = all[0].positions;
+    return { panes: all.reduce((n, s) => n + s.index.length / 6, 0), wide: Math.abs(xs[3] - xs[0]), top: Math.max(...all.map((s) => s.positions.reduce((a, v, i) => (i % 3 === 2 ? Math.max(a, v) : a), 0))) };
+  };
+  // As test B7's level had them.
+  const small = wall([800, 800]);
+  assert.ok(Math.abs(small.wide - 0.9) < 1e-9 && small.panes > 78_000 && small.panes < 88_000, JSON.stringify(small));
+  for (const size of [[2000, 2000], [16000, 16000], [16000, 10]] as [number, number][]) {
+    const w = wall(size);
+    assert.ok(w.panes > 80_000 && w.panes < 115_000 && w.wide > 1.2 && w.wide < 4 && w.top > WALL_HEIGHT - w.wide && w.top <= WALL_HEIGHT + 1e-9, `${size}: ${JSON.stringify(w)}`);
+  }
+});
+
+test("only the style of glyphs has them", () => {
+  assert.deepEqual(styleGlyphs("glyphs"), [GLYPH_STYLE, GLYPH_STYLE, GLYPH_STYLE, GLYPH_STYLE]);
+  for (const style of ["columns", "dots"] as const) assert.ok(styleGlyphs(style).every((s) => !s));
 });
 
 test("the panes stand on the ground's edge, face the level, and show one glyph each, upright", () => {

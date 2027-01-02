@@ -3,6 +3,9 @@
 // VS Code here, so the editor's page, the tests and a later bake share one answer.
 import type { Sun, Vec3 } from "./model";
 
+/** The most corners a piece of a mesh may have in the game: its triangles name them by 16-bit numbers. */
+export const MOST_CORNERS = 65535;
+
 /** The game keeps a point cloud in chunks of one 512 x 512 texture each: 262,144 points. */
 export const CHUNK_POINTS = 262144;
 /** Past this many chunks in a level the editor's count turns to its warning colour. */

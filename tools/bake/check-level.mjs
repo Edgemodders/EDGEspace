@@ -5,7 +5,9 @@
 // where the level has it, and the darkness covers the ground. Then it bakes again, and a second
 // level beside it. The game folder is only read; nothing is installed.
 //
-//   node tools/bake/check-level.mjs --bridge <REDbridge.exe> --game <Cyberpunk 2077> --out <new folder>
+//   node tools/bake/check-level.mjs --bridge <REDbridge.exe> --game <Cyberpunk 2077> --out <new folder> [--part level|glyphs]
+//
+// Two parts that do not need each other: `glyphs` is the Blackwall of glyphs, `level` all the rest.
 //
 // The out folder must not exist: this makes it, and leaves it for a look (files made from the
 // game's are in it, so keep it outside the repo).
@@ -17,6 +19,8 @@ import { bakeCode, checker, readJson, root, setUp, startBridge } from "./bridge.
 const { exe, game, out } = setUp();
 const bake = await bakeCode(out, ["bake/bake", "bake/cloud", "bake/install", "bake/sector", "bake/ground", "bake/spot", "bake/write", "bake/look", "model", "../test/fixtures/cooked"]);
 const { check, end } = checker();
+const partAt = process.argv.indexOf("--part"), part = partAt < 0 ? "all" : process.argv[partAt + 1];
+if (!["all", "level", "glyphs"].includes(part)) throw new Error("--part is level or glyphs; without it, both");
 const near = (a, b, by = 0.01) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= by);
 const xyz = (v) => [v.X, v.Y, v.Z];
 
@@ -48,7 +52,45 @@ function named(json) {
   return [...found];
 }
 
+/** The Blackwall of glyphs: a mesh on each edge, all with one picture that plays, and no points. */
+async function glyphWall() {
+  const third = bake.newLevel("Check level three");
+  third.boundary.style = "glyphs";
+  const glyphs = await bakeOne(third, []);
+  const jsonOf = async (name) => {
+    const outFile = path.join(out, "glyphs.json"), f = glyphs.baked.files.find((x) => x.endsWith(`\\${name}`));
+    await bridge.call("cr2w.fileToJson", { file: bake.onDisk(archiveDir, f), outFile });
+    return readJson(outFile).Data.RootChunk;
+  };
+  const sector3 = await jsonOf("level.streamingsector"), half3 = third.ground.size.map((v) => v / 2), edges = [];
+  for (let side = 0; side < 4; side++) {
+    const m = await jsonOf(`glyphs_${side}.mesh`), { Min, Max } = m.boundingBox, across = side % 2 ? 0 : 1, at3 = (side < 2 ? 1 : -1) * half3[across];
+    const node = sector3.nodes.find((n) => n.Data.mesh?.DepotPath.$value.endsWith(`\\glyphs_${side}.mesh`))?.Data;
+    const mine = near([xyz(Min)[across], xyz(Max)[across]], [at3, at3], 0.1) && near([xyz(Min)[1 - across], xyz(Max)[1 - across]], [-half3[1 - across], half3[1 - across]], 3) && xyz(Min)[2] > -0.1 && xyz(Max)[2] > 42 && xyz(Max)[2] < 45.1;
+    const worn = m.localMaterialBuffer.materials.map((x) => Object.assign({}, ...x.values));
+    check(worn.length > 0 && worn.every((v) => v.AdTexture.DepotPath.$value.endsWith("\\glyphs_0.xbm") && v.TilesWidth === 8 && v.TilesHeight === 4 && v.PlaySpeed === 5), `side ${side}'s glyphs wear something else`);
+    check(node && node.forceAutoHideDistance >= 2 * Math.hypot(...half3), `side ${side}'s glyphs are hidden from ${node?.forceAutoHideDistance} m`);
+    edges.push(mine ? `${"+-"[side >> 1]}${"XY"[across]} (${worn.length} pieces)` : `wrong: ${JSON.stringify([Min, Max])}`);
+    check(mine, `side ${side}'s glyphs stand elsewhere`);
+  }
+  const shown = await jsonOf("glyphs_0.xbm");
+  check(shown.width === 2048 && shown.height === 1024, `the glyphs' picture is ${shown.width} x ${shown.height}`);
+  check(!glyphs.baked.files.some((f) => f.includes("points_")), "a wall of glyphs has points too");
+  console.log(`the Blackwall of glyphs: ${edges.join(", ")}`);
+  bake.removeBake(project, levelFile("check_level_three"));
+  const left = fs.readdirSync(archiveDir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+  check(!left.length, `${left.length} files stay after the bake is removed`);
+}
+
 try {
+  if (part !== "level") await glyphWall();
+  if (part !== "glyphs") await wholeLevel();
+} finally {
+  bridge.stop();
+}
+end("the level bakes, and everything it names is there");
+
+async function wholeLevel() {
   const level = bake.newLevel("Check level");
   Object.assign(level.ground, { size: [2600, 1700], color: "#ff8020" });
   level.markers[0].position = [100, -200, 0];
@@ -217,11 +259,9 @@ try {
   check([...stops].sort().join() === "+X,+Y,-X,-Y", "the Blackwall's solid stands elsewhere");
   const both = await bridge.call("sector.find", { sources: ["project"], project });
   check(both.total === 2, `${both.total} levels in the project`);
+
   bake.removeBake(project, levelFile(level.id));
   bake.removeBake(project, levelFile("check_level_two"));
   const left = fs.readdirSync(archiveDir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
   check(!left.length, `${left.length} files stay after both bakes are removed`);
-} finally {
-  bridge.stop();
 }
-end("the level bakes, and everything it names is there");

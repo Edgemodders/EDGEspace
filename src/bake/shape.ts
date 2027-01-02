@@ -6,6 +6,7 @@
 // a corner can only stand on such a step (1.5 cm on a mesh 1 km across). The corners are put on
 // those steps here, so nothing moves when the game's file is written.
 import type { Vec3 } from "../model";
+import { MOST_CORNERS } from "../points";
 
 /** Triangles in the game's axes, metres, Z up. */
 export interface Shape {
@@ -19,8 +20,7 @@ export interface Shape {
   oneSided?: boolean;
 }
 
-/** The most corners a piece may have: its triangles name them by 16-bit numbers. */
-export const MOST_CORNERS = 65535;
+export { MOST_CORNERS };
 const STEPS = 32767;
 
 /** The box around the shapes' corners. */

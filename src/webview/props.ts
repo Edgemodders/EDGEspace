@@ -153,8 +153,8 @@ function boundarySheet(b: Boundary): HTMLElement[] {
   return [
     el("h2", {}, "Boundary"),
     choice("At the ground's edges", "kind", b.kind, BOUNDARY_KINDS.map((k) => [k, k === "blackwall" ? "Blackwall" : "Nothing"])),
-    hint("The Blackwall is a tall red wall of points along all four edges of the ground. It stops V."),
-    ...(b.kind === "blackwall" ? [choice("Its look", "style", b.style, [["columns", "Columns of uneven height"], ["dots", "Rows of dots"]])] : []),
+    hint("The Blackwall is a tall red wall along all four edges of the ground. It stops V."),
+    ...(b.kind === "blackwall" ? [choice("Its look", "style", b.style, [["columns", "Columns of uneven height"], ["dots", "Rows of dots"], ["glyphs", "Columns of glyphs that scramble"]])] : []),
   ];
 }
 

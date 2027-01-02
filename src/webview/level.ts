@@ -14,10 +14,11 @@ import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LevelFile, LevelObject, MARKER_KINDS, MARKER_NAMES, Marker, MarkerKind, REACH, Selection, Vec3, Zip, ZipEnd, newLevel, zipLength } from "../model";
 import { allSides, drawnWidth, WALL_HEIGHT, wallPoints } from "../wall";
+import { FRAMES, GLYPH_STYLE, glyphPanes, glyphPicture, styleGlyphs } from "../glyphs";
 import { EVEN_LIGHT, sunLight } from "../light";
 import { WARN_CHUNKS, chunkCount, countText, distanceText, drawnPoints, hashText, pointCount, rgb, sunDiameter, sunDirection } from "../points";
 import { FARTHEST, NEAREST } from "../viewState";
-import { groundMaterial, pointsMaterial, skyMaterial, sunMaterial } from "./shaders";
+import { glyphMaterial, groundMaterial, pointsMaterial, skyMaterial, sunMaterial } from "./shaders";
 import { canMakeOut } from "../placing";
 import { readGlb } from "../glb";
 import { PointMaker, SurfacePart, loadPictures } from "../surface";
@@ -72,7 +73,7 @@ document.body.innerHTML = `
   </div>
   <div class="set">
     <button id="look" title="On: close to the game's look, dark with glowing points. Off: plain colours">Cyberspace look</button>
-    <button id="motion" title="Play or pause the objects' motion">Motion</button>
+    <button id="motion" title="Play or pause what moves: the objects' motion and the Blackwall's glyphs">Motion</button>
   </div>
   <div class="set">
     <button id="frame" title="Show the whole level. F frames the selection">Frame all</button>
@@ -255,6 +256,19 @@ const groundMat = groundMaterial();
 let groundKey = "";
 /** The Blackwall's points: what the bake puts in the game (../wall.ts). */
 let wall: { points: THREE.Points; count: number; size: number }[] = [];
+/** The material of its glyphs, made when a level first has them. */
+let glyphMat: THREE.ShaderMaterial | undefined;
+function wallGlyphs(): THREE.ShaderMaterial {
+  if (glyphMat) return glyphMat;
+  const { data, width, height } = glyphPicture(), map = new THREE.DataTexture(new Uint8Array(data), width, height);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  return (glyphMat = glyphMaterial(map, FRAMES, GLYPH_STYLE.cut ?? 0));
+}
 
 function lineMaterial(color: THREE.ColorRepresentation, width: number, opacity = 1): LineMaterial {
   const m = new LineMaterial({ color, linewidth: width, transparent: true, opacity });
@@ -313,6 +327,17 @@ function syncGround(): void {
       points.renderOrder = 4;
       groundRoot.add(points);
       return { points, count, size };
+    });
+    styleGlyphs(level.boundary.style).forEach((look, side) => {
+      for (const { positions, uvs, index } of look ? glyphPanes(g.size, side, look) : []) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(index);
+        const panes = new THREE.Mesh(geo, wallGlyphs());
+        panes.raycast = () => {};
+        groundRoot.add(panes);
+      }
     });
     // Lines along its foot and its top, so it shows from any distance.
     const red = lineMaterial(0xff2a3c, 2, 0.95);
@@ -1272,9 +1297,15 @@ const _centre = new THREE.Vector3();
 function tick(): void {
   requestAnimationFrame(tick);
   const moving = ui.motion && level.objects.some((o) => o.motion);
+  const t = clock.getElapsedTime();
+  // The wall's glyphs change a few times a second: no more frames are drawn for them than that.
+  if (glyphMat && ui.motion && level.boundary.kind === "blackwall" && level.boundary.style === "glyphs") {
+    const frame = Math.floor(t * GLYPH_STYLE.speed) % (FRAMES[0] * FRAMES[1]);
+    if (glyphMat.uniforms.frame.value !== frame) needsRender = true;
+    glyphMat.uniforms.frame.value = frame;
+  }
   if (!needsRender && !moving && working === 0) return;
   needsRender = false;
-  const t = clock.getElapsedTime();
 
   // Labels are placed below, before the frame is drawn, so the camera's matrices must be this
   // frame's own: the renderer only brings them up to date when it draws. Without this a label
