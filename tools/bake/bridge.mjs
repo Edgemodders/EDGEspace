@@ -37,7 +37,7 @@ export async function bakeCode(out, files) {
 /** A REDbridge of our own: `call(method, params)` and `stop()`. */
 export function startBridge(exe, game) {
   const dotnet = path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "dotnet");
-  // The .NET of this user, when it has all this REDbridge asks for: 0.26.0 needs the Windows Desktop part too, which may be in the PC's own .NET only.
+  // The .NET of this user, when it has all this REDbridge asks for: a build of 2027-01-01 asked for the Windows Desktop part too, by mistake, and did not start from it.
   const { frameworks, framework } = readJson(exe.replace(/\.exe$/i, ".runtimeconfig.json")).runtimeOptions, asked = frameworks ?? [framework];
   const has = asked.every((f) => fs.existsSync(path.join(dotnet, "shared", f.name)) && fs.readdirSync(path.join(dotnet, "shared", f.name)).some((v) => v.split(".")[0] === f.version.split(".")[0]));
   const env = has ? { ...process.env, DOTNET_ROOT: dotnet } : process.env;
